@@ -27,8 +27,8 @@ import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
-import org.telegram.ui.ActionBar.ActionBarMenu;
-import org.telegram.ui.ActionBar.ActionBarMenuItem;
+import org.telegram.ui.ActionBar.SimpleActionBarMenu;
+import org.telegram.ui.ActionBar.SimpleActionBarMenuItem;
 import org.telegram.tgnet.TLRPC;
 import org.telegram.ui.ActionBar.ActionBar;
 import org.telegram.ui.ActionBar.AlertDialog;
@@ -185,9 +185,9 @@ public class PrivacyUsersActivity extends BaseFragment implements NotificationCe
 
         if (blockedUsersActivity) {
 
-            ActionBarMenu menu = actionBar.createMenu();
+            SimpleActionBarMenu menu = simpleActionBar.createMenu();
 
-            ActionBarMenuItem otherItem = menu.addItem(0, R.drawable.ic_ab_other);
+            SimpleActionBarMenuItem otherItem = menu.addItem(0, R.drawable.ic_ab_other);
             otherItem.setContentDescription(LocaleController.getString(R.string.AccDescrMoreOptions));
             otherItem.addSubItem(unblock_all, LocaleController.getString(R.string.UnblockAll));
             otherItem.addSubItem(unblock_da, LocaleController.getString(R.string.UnblockDeleted));
