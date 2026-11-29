@@ -290,6 +290,12 @@ public class LocationActivity extends BaseFragment implements NotificationCenter
     public final static int LOCATION_TYPE_GROUP_VIEW = 5;
     public final static int LOCATION_TYPE_LIVE_VIEW = 6;
 
+    // The tip of map_pin_photo is at 0.7305 of the bitmap it is drawn into — below that the asset
+    // is transparent padding. Anchoring exactly there buries the point of the teardrop in the dot
+    // that marks the position, so the pin is lifted by 6dp of the 85dp bitmap: the tip clears the
+    // dot and still points at it, where the stock 0.907f left it hanging 15dp above.
+    private final static float USER_PIN_ANCHOR_Y = (0.7305f * 85 + 6) / 85;
+
     private ActionBarPopupWindow popupWindow;
 
     private Runnable markAsReadRunnable;
@@ -1734,8 +1740,12 @@ public class LocationActivity extends BaseFragment implements NotificationCenter
                 BitmapShader shader = new BitmapShader(bitmap, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP);
                 Matrix matrix = new Matrix();
                 float scale = edge / (float) bitmap.getWidth();
-                matrix.postTranslate(start, start);
+                // scale first: posting the translate before it scaled the offset along with the
+                // photo, so the photo was displaced inside the circle it is clipped to — by how
+                // much and which way depended on the size of the thumbnail that happened to be
+                // loaded — and the drawable underneath showed through along two of the edges
                 matrix.postScale(scale, scale);
+                matrix.postTranslate(start, start);
                 roundPaint.setShader(shader);
                 shader.setLocalMatrix(matrix);
                 bitmapRect.set(start, start, edge + start, edge + start);
@@ -1964,7 +1974,7 @@ public class LocationActivity extends BaseFragment implements NotificationCenter
             try {
                 Bitmap bitmap = createUserBitmap(liveLocation);
                 if (bitmap != null) {
-                    MapPin marker = mapView.addPin(new BitmapDrawable(getParentActivity().getResources(), bitmap), latLng, 0.5f, 0.907f, null);
+                    MapPin marker = mapView.addPin(new BitmapDrawable(getParentActivity().getResources(), bitmap), latLng, 0.5f, USER_PIN_ANCHOR_Y, null);
                     liveLocation.marker = marker;
 
                     if (!UserObject.isUserSelf(liveLocation.user)) {
@@ -2021,7 +2031,7 @@ public class LocationActivity extends BaseFragment implements NotificationCenter
         try {
             Bitmap bitmap = createUserBitmap(liveLocation);
             if (bitmap != null) {
-                MapPin marker = mapView.addPin(new BitmapDrawable(getParentActivity().getResources(), bitmap), latLng, 0.5f, 0.907f, null);
+                MapPin marker = mapView.addPin(new BitmapDrawable(getParentActivity().getResources(), bitmap), latLng, 0.5f, USER_PIN_ANCHOR_Y, null);
                 liveLocation.marker = marker;
 
                 if (!UserObject.isUserSelf(liveLocation.user)) {
