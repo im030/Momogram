@@ -296,6 +296,8 @@ public class ApplicationLoader extends Application {
             }
         }
 
+        FeedReports.resume(account);
+
         Utilities.stageQueue.postRunnable(() -> {
             SendMessagesHelper.getInstance(account).checkUnsentMessages();
             ContactsController.getInstance(account).checkAppAccount();

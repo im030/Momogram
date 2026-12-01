@@ -159,6 +159,14 @@ public class ChatActivityChannelButtonsLayout extends FrameLayout implements Fac
         buttonHolders[buttonId].visibilityAnimator.setValue(show, animated);
     }
 
+    private boolean centerMenuVisible;
+
+    public void setCenterMenuVisible(boolean visible) {
+        centerMenuVisible = visible;
+        container.setAlpha(visible ? 0 : 1);
+        invalidate();
+    }
+
     private BlurredBackgroundDrawable containerDrawable;
     public void setupDrawableForContainer() {
         containerDrawable = blurredBackgroundDrawableViewFactory.create(this)
@@ -429,7 +437,7 @@ public class ChatActivityChannelButtonsLayout extends FrameLayout implements Fac
 
     @Override
     protected boolean drawChild(@NonNull Canvas canvas, View child, long drawingTime) {
-        if (child == container && containerDrawable != null) {
+        if (child == container && containerDrawable != null && !centerMenuVisible) {
             tmpRect.set(
                 totalWidthLeft + dp(1), 0,
                 getMeasuredWidth() - dp(1) - totalWidthRight,
@@ -450,7 +458,7 @@ public class ChatActivityChannelButtonsLayout extends FrameLayout implements Fac
         final boolean removePadding = MomoConfig.removeChatViewPadding.Bool();
         final int offset = (removePadding ? 0 : dp(9));
         final int horizontalInset = compactWrapping ? 0 : dp(10);
-        if (accentAlpha > 0) {
+        if (accentAlpha > 0 && !centerMenuVisible) {
             tmpRect.set(
                 totalWidthLeft + horizontalInset,
                 offset,

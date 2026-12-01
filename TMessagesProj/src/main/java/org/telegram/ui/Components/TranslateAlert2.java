@@ -353,7 +353,7 @@ public class TranslateAlert2 extends BottomSheet implements NotificationCenter.N
             return;
         }
 
-        final String method = MessagesController.getInstance(currentAccount).translationsManualEnabled;
+        final String method = MessagesController.getInstance(currentAccount).config.translationsManualEnabled.get();
         Log.d("030-tx", "method=" + method);
         if ("alternative".equalsIgnoreCase(method) && reqRichMessage == null) {
             translateAlt();

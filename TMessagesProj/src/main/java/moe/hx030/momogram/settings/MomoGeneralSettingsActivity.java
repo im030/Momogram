@@ -452,8 +452,10 @@ public class MomoGeneralSettingsActivity extends MomoSettingsBaseActivity {
                     }
                 }
             } else if (key.equals(MomoConfig.inappCamera.getKey())) {
-                SharedConfig.setInappCamera((boolean) newValue);
-                restartTooltip.showWithAction(0, UndoView.ACTION_NEED_RESTART, null, null);
+                if (SharedConfig.inappCamera != (Boolean) newValue) {
+                    SharedConfig.toggleInappCamera();
+                    restartTooltip.showWithAction(0, UndoView.ACTION_NEED_RESTART, null, null);
+                }
             } else if (key.equals(MomoConfig.transparentStatusBar.getKey())) {
                 restartTooltip.showWithAction(0, UndoView.ACTION_NEED_RESTART, null, null);
             } else if (key.equals(MomoConfig.hideProxySponsorChannel.getKey())) {
