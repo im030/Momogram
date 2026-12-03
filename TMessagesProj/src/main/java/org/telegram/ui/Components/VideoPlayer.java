@@ -182,6 +182,7 @@ public class VideoPlayer implements Player.Listener, VideoListener, AnalyticsLis
 
     private ArrayList<Quality> videoQualities;
     private Quality videoQualityToSelect;
+    private VideoUri currentQualityUri;
     private ArrayList<VideoUri> manifestUris;
     private Uri videoUri, audioUri;
     private String videoType, audioType;
@@ -313,6 +314,7 @@ public class VideoPlayer implements Player.Listener, VideoListener, AnalyticsLis
     public void preparePlayerLoop(Uri videoUri, String videoType, Uri audioUri, String audioType) {
         this.videoQualities = null;
         this.videoQualityToSelect = null;
+        this.currentQualityUri = null;
         this.videoUri = videoUri;
         this.audioUri = audioUri;
         this.videoType = videoType;
@@ -352,6 +354,7 @@ public class VideoPlayer implements Player.Listener, VideoListener, AnalyticsLis
     }
 
     private MediaSource mediaSourceFromUri(VideoUri videoUri, String type) {
+        currentQualityUri = videoUri;
         return mediaSourceFromUri(videoUri.uri, videoUri.fileVideoOffset, type);
     }
 
@@ -388,6 +391,7 @@ public class VideoPlayer implements Player.Listener, VideoListener, AnalyticsLis
     public void preparePlayer(Uri uri, String type, int priority, long videoByteOffset) {
         this.videoQualities = null;
         this.videoQualityToSelect = null;
+        this.currentQualityUri = null;
         this.videoUri = uri;
         this.videoType = type;
         this.audioUri = null;
@@ -410,6 +414,7 @@ public class VideoPlayer implements Player.Listener, VideoListener, AnalyticsLis
     public void preparePlayer(ArrayList<Quality> qualities, Quality select) {
         this.videoQualities = qualities;
         this.videoQualityToSelect = select;
+        this.currentQualityUri = null;
         this.videoUri = null;
         this.videoType = "hls";
         this.audioUri = null;
@@ -591,6 +596,9 @@ public class VideoPlayer implements Player.Listener, VideoListener, AnalyticsLis
 
     public TLRPC.Document getCurrentDocument() {
         if (player == null) return null;
+        if (!currentStreamIsHls && currentQualityUri != null && currentQualityUri.document != null) {
+            return currentQualityUri.document;
+        }
         final Format format = player.getVideoFormat();
         if (format == null || format.documentId == 0)
             return null;
@@ -754,6 +762,7 @@ public class VideoPlayer implements Player.Listener, VideoListener, AnalyticsLis
                 trackSelector.setParameters(trackSelector.getParameters().buildUpon().clearOverrides().build());
                 if (!currentStreamIsHls) {
                     currentStreamIsHls = true;
+                    currentQualityUri = null;
                     player.setMediaSource(mediaSourceFromUri(hlsManifest, 0, "hls"), false);
                     reset = true;
                 }
@@ -781,6 +790,7 @@ public class VideoPlayer implements Player.Listener, VideoListener, AnalyticsLis
             } else {
                 if (!currentStreamIsHls) {
                     currentStreamIsHls = true;
+                    currentQualityUri = null;
                     player.setMediaSource(mediaSourceFromUri(hlsManifest, 0, "hls"), false);
                     reset = true;
                 }
