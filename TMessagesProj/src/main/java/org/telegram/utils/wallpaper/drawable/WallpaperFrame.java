@@ -14,6 +14,9 @@ final class WallpaperFrame {
     /** Drawable alpha, the transparency of the whole wallpaper. */
     int alpha = 255;
 
+    /** Background fade, independent of the pattern strength; 255 means fully opaque. */
+    int backgroundAlpha = 255;
+
     /** Area the renderer fills: the pattern rectangle for a light wallpaper, the bounds for a dark one. */
     final RectF fillRect = new RectF();
 

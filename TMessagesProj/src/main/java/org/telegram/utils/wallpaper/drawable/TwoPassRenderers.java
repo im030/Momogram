@@ -46,7 +46,7 @@ final class TwoPassRenderers {
         final Paint maskPaint = new Paint(Paint.FILTER_BITMAP_FLAG);
 
         final void drawGradient(Canvas canvas, Bitmap gradient, WallpaperFrame f) {
-            gradientPaint.setAlpha(f.alpha);
+            gradientPaint.setAlpha(f.alpha * f.backgroundAlpha / 255);
             canvas.save();
             canvas.concat(f.gradientMatrix);
             canvas.drawBitmap(gradient, 0, 0, gradientPaint);
@@ -55,7 +55,7 @@ final class TwoPassRenderers {
 
         final void drawColor(Canvas canvas, int color, WallpaperFrame f) {
             colorPaint.setColor(color);
-            colorPaint.setAlpha(f.alpha);
+            colorPaint.setAlpha(f.alpha * f.backgroundAlpha / 255);
             canvas.drawRect(f.fillRect, colorPaint);
         }
 

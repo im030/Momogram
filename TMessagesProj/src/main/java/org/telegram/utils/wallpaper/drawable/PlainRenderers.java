@@ -23,7 +23,7 @@ final class PlainRenderers {
         @Override
         public void draw(Canvas canvas, WallpaperFrame f) {
             paint.setColor(f.solidColor);
-            paint.setAlpha(f.alpha);
+            paint.setAlpha(f.alpha * f.backgroundAlpha / 255);
             canvas.drawRect(f.fillRect, paint);
         }
     }
@@ -33,7 +33,7 @@ final class PlainRenderers {
 
         @Override
         public void draw(Canvas canvas, WallpaperFrame f) {
-            paint.setAlpha(f.alpha);
+            paint.setAlpha(f.alpha * f.backgroundAlpha / 255);
             canvas.save();
             canvas.concat(f.gradientMatrix);
             canvas.drawBitmap(f.gradient, 0, 0, paint);

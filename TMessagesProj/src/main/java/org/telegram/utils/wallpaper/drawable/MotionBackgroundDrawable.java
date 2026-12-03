@@ -95,6 +95,8 @@ public class MotionBackgroundDrawable extends Drawable {
     private int patternColor = Color.BLACK;
     private float patternAlpha = 1f;
     private int alpha = 255;
+    /** Gradient/background fade, independent of the pattern strength; 1f means fully opaque. */
+    private float backgroundAlpha = 1f;
 
     private boolean postInvalidateParent;
     private boolean fastAnimation;
@@ -325,6 +327,7 @@ public class MotionBackgroundDrawable extends Drawable {
      */
     public boolean isStatic() {
         return lastHardwareBackend == BACKEND_TWO_PASS
+            && backgroundAlpha >= 1f
             && posAnimationProgress >= 1f
             && !isIndeterminateAnimation
             && patternAlpha >= 1f;
@@ -369,6 +372,23 @@ public class MotionBackgroundDrawable extends Drawable {
         this.patternAlpha = alpha;
         checkStatic();
         invalidateParent();
+    }
+
+    public void setBackgroundAlpha(float alpha) {
+        if (alpha < 0f) {
+            alpha = 0f;
+        } else if (alpha > 1f) {
+            alpha = 1f;
+        }
+        if (this.backgroundAlpha != alpha) {
+            this.backgroundAlpha = alpha;
+            checkStatic();
+            invalidateParent();
+        }
+    }
+
+    public float getBackgroundAlpha() {
+        return backgroundAlpha;
     }
 
     @Override
@@ -552,11 +572,12 @@ public class MotionBackgroundDrawable extends Drawable {
         if (roundPaint == null) {
             roundPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
         }
-        roundPaint.setAlpha(alpha);
+        final int bgAlpha = (int) (alpha * backgroundAlpha);
+        roundPaint.setAlpha(bgAlpha);
         if (isSolid()) {
             roundPaint.setShader(null);
             roundPaint.setColor(solidColor.get(currentBitmap));
-            roundPaint.setAlpha(alpha);
+            roundPaint.setAlpha(bgAlpha);
         } else {
             if (roundShader == null) {
                 roundShader = new BitmapShader(currentBitmap, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP);
@@ -587,6 +608,7 @@ public class MotionBackgroundDrawable extends Drawable {
         final WallpaperFrame f = frame;
         final float w = b.width(), h = b.height();
         f.alpha = alpha;
+        f.backgroundAlpha = (int) (backgroundAlpha * 255f);
         boundsF.set(b);
         f.gradient = currentBitmap;
         f.solid = isSolid();
@@ -627,7 +649,8 @@ public class MotionBackgroundDrawable extends Drawable {
         final float x = b.left + (w - pw * coverScale) / 2;
         final float y = b.top + (h - ph * coverScale) / 2;
         final int strength = (int) (255 * patternAlpha);
-        final int backend = backend(canvas);
+        // a fading background cannot be done by the one-pass renderers, use the two-pass ones
+        final int backend = backgroundAlpha < 1f ? BACKEND_TWO_PASS : backend(canvas);
         if (canvas.isHardwareAccelerated()) {
             lastHardwareBackend = backend;
         }
