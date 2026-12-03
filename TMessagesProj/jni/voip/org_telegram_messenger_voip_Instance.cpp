@@ -684,7 +684,6 @@ JNIEXPORT jlong JNICALL Java_org_telegram_messenger_voip_NativeInstance_makeGrou
             .videoContentType = screencast ? VideoContentType::Screencast : VideoContentType::Generic,
             .initialEnableNoiseSuppression = (bool) noiseSupression,
             .e2eEncryptDecrypt = e2eEncryptDecrypt,
-            .outgoingAudioBitrateKbit = customBitrate,
             .isConference = (bool) conference,
     };
     // a screencast's audio is the app audio it is handed (addExternalAudioSamples), tgcalls records it itself

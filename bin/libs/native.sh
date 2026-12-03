@@ -2,13 +2,11 @@
 
 source "bin/init/env.sh"
 
-# OUT=TMessagesProj/build/intermediates/stripped_native_libs/miniFoss/out/lib # old path
-# OUT=TMessagesProj/build/intermediates/stripped_native_libs/miniFoss/stripMiniFossDebugSymbols/out/lib
-OUT=TMessagesProj/build/intermediates/stripped_native_libs/foss/stripFossDebugSymbols/out/lib
+OUT=TMessagesProj/build/intermediates/stripped_native_libs/release/stripReleaseDebugSymbols/out/lib
 DIR=TMessagesProj/src/main/libs
 
 export COMPILE_NATIVE=1
-./gradlew TMessagesProj:stripFossDebugSymbols || exit 1
+./gradlew TMessagesProj:stripReleaseDebugSymbols || exit 1
 
 function install() {
   local ABI="$1"
