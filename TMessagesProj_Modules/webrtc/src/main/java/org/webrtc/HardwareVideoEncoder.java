@@ -31,7 +31,6 @@ import java.util.concurrent.LinkedBlockingDeque;
 import java.util.concurrent.TimeUnit;
 import org.webrtc.ThreadUtils.ThreadChecker;
 
-import moe.hx030.momogram.utils.BufferUtil;
 
 /**
  * Android hardware video encoder.

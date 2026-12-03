@@ -149,7 +149,6 @@ import org.telegram.ui.VoIPPermissionActivity;
 import org.telegram.messenger.voip.render.TextureViewRenderer;
 import org.webrtc.VideoFrame;
 import org.webrtc.VideoSink;
-import org.webrtc.voiceengine.WebRtcAudioTrack;
 
 import java.io.BufferedReader;
 import java.io.ByteArrayOutputStream;
@@ -5096,7 +5095,6 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
 			if (Build.VERSION.SDK_INT >= 21)
 				CallAudioDevice.setPlayoutUsage(AudioAttributes.USAGE_VOICE_COMMUNICATION);
 		}
-		WebRtcAudioTrack.setAudioStreamType(currentStreamType);
 		Utilities.globalQueue.postRunnable(() -> {
 			soundPool = new SoundPool(1, currentStreamType, 0);
 			spConnectingId = soundPool.load(this, R.raw.voip_connecting, 1);

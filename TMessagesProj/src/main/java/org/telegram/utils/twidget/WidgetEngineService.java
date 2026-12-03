@@ -206,7 +206,7 @@ public class WidgetEngineService extends Service {
             if (unfiltered || Build.VERSION.SDK_INT < 29) return;
             fileGate(gate);
             // The self-test opens files: from Android 10 through the gate, which comes only now.
-            if (org.telegram.messenger.BuildConfig.DEBUG_PRIVATE_VERSION) selfTest();
+            if (org.telegram.messenger.BuildVars.DEBUG_PRIVATE_VERSION) selfTest();
         }
 
         @Override
@@ -331,10 +331,10 @@ public class WidgetEngineService extends Service {
     public IBinder onBind(Intent intent) {
         // Debug (WidgetConformanceActivity --ez noFilter true): as on a kernel that has no filter, to see the client
         // take the refusal. The filter itself stays on.
-        if (org.telegram.messenger.BuildConfig.DEBUG_PRIVATE_VERSION && intent.getBooleanExtra("noFilter", false)) unfiltered = true;
+        if (org.telegram.messenger.BuildVars.DEBUG_PRIVATE_VERSION && intent.getBooleanExtra("noFilter", false)) unfiltered = true;
         // Before Android 10 every widget runs in the one process; from 10 the client says so where it does.
         String[] probes = null;
-        if (org.telegram.messenger.BuildConfig.DEBUG_PRIVATE_VERSION) {
+        if (org.telegram.messenger.BuildVars.DEBUG_PRIVATE_VERSION) {
             // The self-test's: the app's own places and the shared storage, none of which may open here.
             // Paths, not Environment: its storage calls fail in an isolated process before Android 10.
             probes = new String[] {getApplicationInfo().dataDir, "/data/data/" + getPackageName(),

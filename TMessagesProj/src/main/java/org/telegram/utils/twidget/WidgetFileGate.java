@@ -157,12 +157,12 @@ final class WidgetFileGate extends Binder {
         }
         known = resolved.toArray(new String[0]);
         roots = known;
-        if (org.telegram.messenger.BuildConfig.DEBUG_PRIVATE_VERSION) Log.i("WidgetFiles", "font directories: " + String.join(", ", known));
+        if (org.telegram.messenger.BuildVars.DEBUG_PRIVATE_VERSION) Log.i("WidgetFiles", "font directories: " + String.join(", ", known));
         return known;
     }
 
     private static void log(String call, String path, int error) {
-        if (!org.telegram.messenger.BuildConfig.DEBUG_PRIVATE_VERSION) return;
+        if (!org.telegram.messenger.BuildVars.DEBUG_PRIVATE_VERSION) return;
         if (error == 0) Log.d("WidgetFiles", call + " " + path);
         else Log.i("WidgetFiles", call + " " + path + " -> " + android.system.Os.strerror(error));
     }

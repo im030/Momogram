@@ -1111,7 +1111,7 @@ public class ConnectionsManager extends BaseController {
     }
 
     public static void onInternalPushReceived(final int currentAccount) {
-        if (MessagesController.getInstance(currentAccount).backgroundConnection) {
+        if (MessagesController.getInstance(currentAccount).config.backgroundConnection.get()) {
             KeepAliveJob.startJob();
         }
     }

@@ -4247,7 +4247,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         };
 
         int pagesCount = folderId == 0 && communityId == 0 && ((initialDialogsType == DIALOGS_TYPE_DEFAULT && !onlySelect) || initialDialogsType == DIALOGS_TYPE_FORWARD)
-                || (getMessagesController().filtersEnabled && (getMessagesController().dialogFilters.size() > 1)) ? 2 : 1;
+                || (getMessagesController().config.filtersEnabled.get() && (getMessagesController().dialogFilters.size() > 1)) ? 2 : 1;
         viewPages = new ViewPage[pagesCount];
         for (int a = 0; a < pagesCount; a++) {
             final ViewPage viewPage = new ViewPage(context);
@@ -8276,8 +8276,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 if (loadFinal) {
                     int count = 100;
                     if (loadAll) {
-                        if (getUserConfig().isPremium()) count = getMessagesController().dialogFiltersChatsLimitPremium;
-                        else count = getMessagesController().dialogFiltersChatsLimitDefault;
+                        if (getUserConfig().isPremium()) count = getMessagesController().config.dialogFiltersChatsLimitPremium.get();
+                        else count = getMessagesController().config.dialogFiltersChatsLimitDefault.get();
                     }
                     getMessagesController().loadDialogs(folderId, -1, count, loadFromCacheFinal);
                 }
