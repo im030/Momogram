@@ -1,15 +1,9 @@
 import java.nio.charset.StandardCharsets
-import com.android.build.api.dsl.CommonExtension
 
 apply plugin: "com.android.application"
 apply plugin: "kotlin-android"
 apply plugin: "org.telegram.build-plugin"
 apply plugin: "org.telegram.build-app-plugin"
-
-def androidExt = project.extensions.findByType(CommonExtension.class)
-if (androidExt != null) {
-    androidExt.buildFeatures.buildConfig = true
-}
 
 def verName = APP_VERSION_NAME
 def verCode = 11729
@@ -127,235 +121,15 @@ if (!gradle.startParameter.taskNames.isEmpty()) {
 def nativeTarget = System.getenv("NATIVE_TARGET")
 if (nativeTarget == null) nativeTarget = ""
 
-android {
-
-    buildFeatures.aidl = true
-
-    androidResources {
-        noCompress += "pack"
-    }
-
-    defaultConfig.applicationId = APP_PACKAGE
-
-
-    splits {
-
-        abi {
-            if (nativeTarget.isBlank()) {
-                enable = true
-                reset()
-                include 'armeabi-v7a', 'arm64-v8a', 'x86', 'x86_64'
-                universalApk = false
-            } else if (nativeTarget.toLowerCase().equals("universal")) {
-                enable = false
-                universalApk = true
-            } else if (!archs.contains(nativeTarget.toLowerCase())) {
-                enable = false
-                universalApk = false
-            }
-        }
-
-    }
-
-    defaultConfig {
-        minSdkVersion 24
-        //noinspection ExpiredTargetSdkVersion,OldTargetApi
-        targetSdkVersion 34
-
-        versionName verName
-        versionCode verCode
-
-        def appId = "1391584"
-        def appHash = "355c91550b0d658cfb7ff89dcf91a08c"
-        def mySalt = "030?"
-
-        //obtain your own keys at https://core.telegram.org/api/obtaining_api_id
-
-        if (properties != null) {
-            appId = properties.getProperty("TELEGRAM_APP_ID") ?: System.getenv("TELEGRAM_APP_ID") ?: appId
-            appHash = properties.getProperty("TELEGRAM_APP_HASH") ?: System.getenv("TELEGRAM_APP_HASH") ?: appHash
-            mySalt = properties.getProperty("SALT_030") ?: System.getenv("SALT_030") ?: mySalt
-        } else if (System.getenv("TELEGRAM_APP_ID") != null) {
-            appId = System.getenv("TELEGRAM_APP_ID") ?: appId
-            appHash = System.getenv("TELEGRAM_APP_HASH") ?: appHash
-        }
-        // System.out.printf("api_id=%s", appId)
-
-
-        buildConfigField "String", "OFFICIAL_VERSION", "\"" + officialVer + "\""
-        buildConfigField "int", "OFFICIAL_VERSION_CODE", officialCode + ""
-        buildConfigField "int", "APP_ID", appId
-        buildConfigField "String", "APP_HASH", "\"" + appHash + "\""
-        buildConfigField "boolean", "BUNDLE", "false"
-        buildConfigField "int", "VERSION_NUM", "6"
-        buildConfigField "String", "SALT_030", "\"" + mySalt + "\""
-        resValue "string", "package_name", APP_PACKAGE
-
-//        ndk {
-//            abiFilters 'armeabi-v7a', 'arm64-v8a', 'x86', 'x86_64'
-//        }
-
-        externalNativeBuild {
-            cmake {
-                version '3.22.1'
-                def walletEngine = (project.findProperty("WITH_WALLET_ENGINE") ?: System.getenv("WITH_WALLET_ENGINE") ?: "ON").toString()
-                arguments '-DANDROID_STL=c++_static', '-DANDROID_PLATFORM=android-23', "-DWITH_WALLET_ENGINE=${walletEngine}" //, '-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON'
-                targets 'tmessages.49', 'twidget'
-            }
-        }
-
-    }
-
-    bundle {
-        language {
-            enableSplit = false
-        }
-    }
-
-    externalNativeBuild {
-        cmake {
-            path "jni/CMakeLists.txt"
-        }
-    }
-
-
-    dexOptions {
-        jumboMode = true
-    }
-
-    compileOptions {
-        sourceCompatibility JavaVersion.VERSION_17
-        targetCompatibility JavaVersion.VERSION_17
-
-        coreLibraryDesugaringEnabled = true
-    }
-
-    kotlinOptions {
-        jvmTarget = JavaVersion.VERSION_17.toString()
-    }
-
-    testOptions {
-        unitTests.includeAndroidResources = true
-    }
-
-    signingConfigs {
-        release {
-            storeFile keystore
-            storePassword keystorePwd
-            keyAlias alias
-            keyPassword pwd
-        }
-    }
-
-    buildTypes {
-        debug {
-            isDefault = true
-            debuggable = true
-            jniDebuggable = true
-            multiDexEnabled = true
-            signingConfig = (keystorePwd == null ? signingConfigs.debug : signingConfigs.release)
-            ndk.debugSymbolLevel = 'FULL'
-        }
-
-        release {
-            debuggable = false
-            jniDebuggable = false
-            minifyEnabled = true
-            shrinkResources = true
-            multiDexEnabled = true
-            proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
-            matchingFallbacks = ["release", "debug"]
-            signingConfig = (keystorePwd == null ? signingConfigs.debug : signingConfigs.release)
-        }
-
-        foss {
-            debuggable false
-            jniDebuggable = false
-            minifyEnabled = true
-            shrinkResources = true
-            multiDexEnabled = true
-            proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
-            matchingFallbacks = ["release", "debug"]
-        }
-
-        fdroidRelease {
-            initWith foss
-            matchingFallbacks = ["release", "debug"]
-        }
-    }
-
-    sourceSets {
-
-        main {
-            jni.srcDirs = []
-            aidl.srcDirs = ["src/main/aidl"]
-            assets.srcDirs = ["src/main/assets"]
-        }
-
-        debug {
-            java {
-                srcDirs "src/main/java"
-            }
-            jni.srcDirs = ["./jni/"]
-        }
-
-        release {
-            jni.srcDirs = []
-            jniLibs {
-                srcDir "src/main/libs"
-            }
-        }
-
-        foss {
-            jni {
-                srcDirs = ["./jni/"]
-            }
-        }
-
-        fdroidRelease {
-            jni {
-                srcDirs = ["./jni/"]
-            }
-            jniLibs.srcDirs = []
-        }
-
-    }
-
-    flavorDimensions ["version"]
-
-    sourceSets.all { set ->
-        if (set.name.startsWith("full")) {
-            set.dependencies {
-                implementation fileTree("libs")
-            }
-        }
-    }
-
-    tasks.all { task ->
-        if (((task.name.endsWith("Ndk") || task.name.startsWith("generateJsonModel") || task.name.startsWith("externalNativeBuild"))) && !(task.name.contains("Debug") || task.name.contains("Foss") || task.name.contains("Fdroid"))) {
-            task.enabled = false
-        }
-        if (task.name.contains("uploadCrashlyticsMappingFile")) {
-            enabled = false
-        }
-        if (disableCMakeRelWithDebInfo && task.name.contains("CMakeRelWithDebInfo") && !targetTask.contains("fdroid")) {
-            enabled = false
-        }
-    }
-
-    applicationVariants.all { variant ->
-        variant.outputs.all { output ->
-            outputFileName = outputFileName.replace("-mini", "").replace("-release", "").replace("TMessagesProj", "Momo-v" + versionName)
-        }
-    }
-
-}
-
 def fcmVersion = "23.0.7"
 def crashlyticsVersion = "18.2.12"
 def playCoreVersion = "1.10.3"
 
 dependencies {
+
+    testImplementation "junit:junit:4.13.2"
+    testImplementation "androidx.test:core:1.6.1"
+    testImplementation "org.robolectric:robolectric:4.5.1"
 
     implementation "androidx.browser:browser:1.8.0"
     implementation "androidx.core:core-ktx:1.16.0"
@@ -371,7 +145,6 @@ dependencies {
     // with the runtime one, so the version that ships in the APK has to be declared here.
     implementation 'androidx.collection:collection-ktx:1.4.2'
     implementation "androidx.sharetarget:sharetarget:1.2.0"
-    implementation 'androidx.interpolator:interpolator:1.0.0'
     implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.0.0'
     implementation 'androidx.biometric:biometric:1.1.0'
     implementation 'androidx.webkit:webkit:1.14.0'
@@ -405,7 +178,6 @@ dependencies {
 
     implementation 'com.github.UnifiedPush:android-connector:2.3.1'
     implementation "com.squareup.okhttp3:okhttp:5.3.2"
-    implementation 'com.neovisionaries:nv-websocket-client:2.14'
     implementation 'dnsjava:dnsjava:3.6.4'
     implementation "org.dizitart:nitrite:4.3.2"
     implementation 'org.dizitart:nitrite-mvstore-adapter:4.3.2'
@@ -478,10 +250,6 @@ dependencies {
 
     debugImplementation 'com.squareup.leakcanary:leakcanary-android:2.14'
 
-    testImplementation "junit:junit:4.13.2"
-    testImplementation "androidx.test:core:1.6.1"
-    testImplementation "org.robolectric:robolectric:4.5.1"
-
     // Pinned: firebase-pnv alone would pull credentials 1.5.0 (passkeys were built on 1.6.0-alpha04).
     implementation "androidx.credentials:credentials:1.6.0-alpha04"
 //    implementation "androidx.credentials:credentials-play-services-auth:1.6.0-alpha04" // required for older devices but anyway
@@ -496,10 +264,31 @@ dependencies {
 }
 
 android {
+
     compileSdkVersion 36
     buildToolsVersion '36.0.0'
     ndkVersion = rootProject.ext.ndkVersion
 
+    buildFeatures {
+        aidl true
+        buildConfig true
+    }
+
+    externalNativeBuild {
+        cmake {
+            path "jni/CMakeLists.txt"
+        }
+    }
+
+    androidResources {
+        noCompress += "pack"
+    }
+
+    bundle {
+        language {
+            enableSplit = false
+        }
+    }
 
     packagingOptions {
         jniLibs {
@@ -510,20 +299,215 @@ android {
             excludes += ['/fabric/**', '/META-INF/*.version', '/META-INF/*.kotlin_module', '/META-INF/native-image/**', '/builddef.lst', '/*.txt', '/DebugProbesKt.bin', '/okhttp3/internal/publicsuffix/NOTICE', '/META-INF/INDEX.LIST']
         }
     }
+
+    splits {
+
+        abi {
+            if (nativeTarget.isBlank()) {
+                enable = true
+                reset()
+                include 'armeabi-v7a', 'arm64-v8a', 'x86', 'x86_64'
+                universalApk = false
+            } else if (nativeTarget.toLowerCase().equals("universal")) {
+                enable = false
+                universalApk = true
+            } else if (!archs.contains(nativeTarget.toLowerCase())) {
+                enable = false
+                universalApk = false
+            }
+        }
+
+    }
+
     lint {
         disable 'MissingTranslation', 'ExtraTranslation', 'BlockedPrivateApi'
     }
 
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+
+        coreLibraryDesugaringEnabled = true
+    }
+
+    kotlinOptions {
+        jvmTarget = JavaVersion.VERSION_17.toString()
+    }
+
+    dexOptions {
+        jumboMode = true
+    }
+
+    testOptions {
+        unitTests.includeAndroidResources = true
+    }
+
+    signingConfigs {
+        release {
+            storeFile keystore
+            storePassword keystorePwd
+            keyAlias alias
+            keyPassword pwd
+        }
+    }
+
+    defaultConfig {
+        applicationId APP_PACKAGE
+
+        minSdkVersion 24
+        //noinspection ExpiredTargetSdkVersion,OldTargetApi
+        targetSdkVersion 34
+
+        versionName verName
+        versionCode verCode
+
+        def appId = "1391584"
+        def appHash = "355c91550b0d658cfb7ff89dcf91a08c"
+        def mySalt = "030?"
+
+        //obtain your own keys at https://core.telegram.org/api/obtaining_api_id
+
+        if (properties != null) {
+            appId = properties.getProperty("TELEGRAM_APP_ID") ?: System.getenv("TELEGRAM_APP_ID") ?: appId
+            appHash = properties.getProperty("TELEGRAM_APP_HASH") ?: System.getenv("TELEGRAM_APP_HASH") ?: appHash
+            mySalt = properties.getProperty("SALT_030") ?: System.getenv("SALT_030") ?: mySalt
+        } else if (System.getenv("TELEGRAM_APP_ID") != null) {
+            appId = System.getenv("TELEGRAM_APP_ID") ?: appId
+            appHash = System.getenv("TELEGRAM_APP_HASH") ?: appHash
+        }
+        // System.out.printf("api_id=%s", appId)
+
+        buildConfigField "String", "OFFICIAL_VERSION", "\"" + officialVer + "\""
+        buildConfigField "int", "OFFICIAL_VERSION_CODE", officialCode + ""
+        buildConfigField "int", "APP_ID", appId
+        buildConfigField "String", "APP_HASH", "\"" + appHash + "\""
+        buildConfigField "boolean", "BUNDLE", "false"
+        buildConfigField "int", "VERSION_NUM", "6"
+        buildConfigField "String", "SALT_030", "\"" + mySalt + "\""
+        resValue "string", "package_name", APP_PACKAGE
+
+//        ndk {
+//            abiFilters 'armeabi-v7a', 'arm64-v8a', 'x86', 'x86_64'
+//        }
+
+        externalNativeBuild {
+            cmake {
+                version '3.22.1'
+                def walletEngine = (project.findProperty("WITH_WALLET_ENGINE") ?: System.getenv("WITH_WALLET_ENGINE") ?: "ON").toString()
+                arguments '-DANDROID_STL=c++_static', '-DANDROID_PLATFORM=android-23', "-DWITH_WALLET_ENGINE=${walletEngine}" //, '-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON'
+                targets 'tmessages.49', 'twidget'
+            }
+        }
+
+    }
+
+    buildTypes {
+        debug {
+            isDefault = true
+            debuggable = true
+            jniDebuggable = true
+            multiDexEnabled = true
+            signingConfig = (keystorePwd == null ? signingConfigs.debug : signingConfigs.release)
+            ndk.debugSymbolLevel = 'FULL'
+        }
+
+        foss {
+            debuggable false
+            jniDebuggable = false
+            minifyEnabled = true
+            shrinkResources = true
+            multiDexEnabled = true
+            proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
+            matchingFallbacks = ["release", "debug"]
+        }
+
+        fdroidRelease {
+            initWith foss
+            matchingFallbacks = ["release", "debug"]
+        }
+
+        release {
+            debuggable = false
+            jniDebuggable = false
+            minifyEnabled = true
+            shrinkResources = true
+            multiDexEnabled = true
+            proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
+            matchingFallbacks = ["release", "debug"]
+            signingConfig = (keystorePwd == null ? signingConfigs.debug : signingConfigs.release)
+        }
+    }
+
+    sourceSets {
+
+        main {
+            jni.srcDirs = []
+            aidl.srcDirs = ["src/main/aidl"]
+            assets.srcDirs = ["src/main/assets"]
+        }
+
+        debug {
+            java {
+                srcDirs "src/main/java"
+            }
+            jni.srcDirs = ["./jni/"]
+        }
+
+        release {
+            jni.srcDirs = []
+            jniLibs {
+                srcDir "src/main/libs"
+            }
+        }
+
+        foss {
+            jni {
+                srcDirs = ["./jni/"]
+            }
+        }
+
+        fdroidRelease {
+            jni {
+                srcDirs = ["./jni/"]
+            }
+            jniLibs.srcDirs = []
+        }
+
+    }
+
+    flavorDimensions ["version"]
+
+    sourceSets.all { set ->
+        if (set.name.startsWith("full")) {
+            set.dependencies {
+                implementation fileTree("libs")
+            }
+        }
+    }
+
     tasks.all { task ->
-        if (task.name.startsWith("uploadCrashlyticsMappingFile")) {
+        if ((task.name.endsWith("Ndk") || task.name.startsWith("generateJsonModel") || task.name.startsWith("externalNativeBuild")) && !(task.name.contains("Debug") || task.name.contains("Foss") || task.name.contains("Fdroid"))) {
             task.enabled = false
-        } else if (task.name.contains("Crashlytics")) {
+        }
+        if (task.name.contains("uploadCrashlyticsMappingFile")) {
             task.enabled = false
-        } else if (task.name.endsWith("GoogleServices")) {
+        }
+        if (task.name.contains("Crashlytics")) {
+            task.enabled = false
+        }
+        if (task.name.endsWith("GoogleServices")) {
+            task.enabled = false
+        }
+        if (disableCMakeRelWithDebInfo && task.name.contains("CMakeRelWithDebInfo") && !targetTask.contains("fdroid")) {
             task.enabled = false
         }
     }
 
+    applicationVariants.all { variant ->
+        variant.outputs.all { output ->
+            outputFileName = outputFileName.replace("-mini", "").replace("-release", "").replace("TMessagesProj", "Momo-v" + versionName)
+        }
+    }
 
     namespace = 'org.telegram.messenger'
 }
