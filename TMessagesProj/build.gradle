@@ -160,6 +160,7 @@ android {
     defaultConfig {
         minSdkVersion 24
         //noinspection ExpiredTargetSdkVersion,OldTargetApi
+        targetSdkVersion 34
 
         versionName verName
         versionCode verCode
