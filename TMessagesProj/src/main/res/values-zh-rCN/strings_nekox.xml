@@ -193,13 +193,13 @@
     <string name="DisableCustomWallpaperChannel">禁用频道自定义背景图</string>
     <string name="FasterReconnectHack">重启代理开关以快速恢复连接</string>
     <string name="UnsupportedProxy">不支持的代理</string>
-    <string name="FasterReconnectHackAbout">只在良好的网路环境下工作.</string>
+    <string name="FasterReconnectHackAbout">只在良好的网络环境下生效</string>
     <string name="CustomApiId">自定义 API ID</string>
     <string name="CustomApiHash">自定义 API hash</string>
     <string name="AllowDupLogin">允许重复登入同一账号</string>
     <string name="AllowDupLoginInfo">重复登入账号将导致各种问题, 请务必即时登出重复的账号并重启本应用</string>
     <string name="UseOldAppName">使用旧版应用名称 (NekoX)</string>
-    <string name="UseOldAppNameDesc">修改此设置将自动返回桌面,并重设图标</string>
+    <string name="UseOldAppNameDesc">修改此设置将自动返回桌面，并切换图标</string>
     <string name="HideChannelBottomNotiToggle">隐藏频道底部通知开关</string>
     <string name="CustomMaxCacheSize">自定义缓存大小</string>
     <string name="CustomMaxCacheSizeHint">单位: MB (ex. 512)</string>
@@ -242,7 +242,7 @@
     <string name="RecentChatFolderSize">最近打开的对话数量上限</string>
     <string name="CustomStatusInfo">这是一个自定义状态。加入 Momogram 聊天来申请一个吧！</string>
     <string name="MemLeak">内存泄漏</string>
-    <string name="MemLeakInfo">检测到内存泄露达%1$.2fMB，是否重启应用？\n\n注：您可以在【通用设置】中关闭此提醒</string>
+    <string name="MemLeakInfo">检测到当前应用RAM使用达%1$.2fMB，是否重启应用？\n\n注：您可以在【通用设置】中禁用此提醒</string>
     <string name="CheckMemLeak">当应用占用内存异常时提示重启</string>
     <string name="AlwaysLabelAnonAdmin">始终在聊天中标记匿名管理员</string>
     <string name="WhisperLocal">Whisper（本地模型）</string>
@@ -322,7 +322,7 @@
     <string name="ConfirmBanAllJoinRequests">是否拒绝所有加入申请？</string>
     <string name="PasskeyWarning">注意：非官方方法</string>
     <string name="PasskeyWarningDesc">该通行密钥设置方式不同于官方版Telegram，存在安全风险。如果您继续使用，则代表已理解并同意承担相关风险。</string>
-    <string name="RemoveChatViewPadding">隐藏聊天控件的间隙</string>
+    <string name="RemoveChatViewPadding">填满聊天控件的间隙</string>
     <string name="DisableSessionChecker">禁用活动会话检测</string>
     <string name="DisableSessionCheckerDesc">登录不可信的客户端时禁止提示</string>
     <string name="MaliciousClientReasonClosedSource">闭源客户端</string>
