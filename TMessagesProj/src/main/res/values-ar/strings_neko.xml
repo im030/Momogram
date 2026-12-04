@@ -231,7 +231,7 @@
     <string name="ViewStats">الإحصائيات</string>
     <string name="ConvertGroupAlert">هذا الإجراء لا يمكن التراجع عنه. من المستحيل تحويل المجموعة الفائقة مرة أخرى إلى مجموعة عادية.</string>
     <string name="UploadImage">رفع صورة</string>
-    <string name="DebugMenuDisablePauseMusic">إيقاف \"إيقاف تشغيل الوسائط مؤقتًا أثناء التسجيل\"</string>
+    <string name="DebugMenuDisablePauseMusic">تعطيل إيقاف التشغيل المؤقت أثناء التسجيل</string>
     <string name="DebugMenuEnablePauseMusic">تفعيل إيقاف التشغيل الوسائط مؤقتًا أثناء التسجيل</string>
     <string name="NoFilesFound">غير موجود</string>
     <string name="NoFilesInfo">هذا المجلد فارغ</string>
