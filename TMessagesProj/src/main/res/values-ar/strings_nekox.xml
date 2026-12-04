@@ -88,7 +88,7 @@
     <string name="ImportProxyList">استيراد خوادم البروكسي</string>
     <string name="ExportStickers">تصدير الملصقات</string>
     <string name="ImportStickersX">استيراد ملصقات من الملف</string>
-    <string name="ImportStickersList">تصدير الملصقات</string>
+    <string name="ImportStickersList">استيراد الملصقات</string>
     <string name="StickerSets">مجموعات الملصقات</string>
     <string name="InvalidStickersFile">ملف الملصقات غير صالح:</string>
     <string name="ImportedProxies">خوادم الوكيل المستوردة:</string>
