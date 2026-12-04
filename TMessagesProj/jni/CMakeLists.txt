@@ -17,7 +17,6 @@ if(CMAKE_BUILD_TYPE STREQUAL "Debug")
 else()
     set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -O3 -Os -DNDEBUG")
     set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -O3 -Os -DNDEBUG")
-    set(LINKER_FLAGS "${LINKER_FLAGS} -Wl,-exclude-libs,ALL -Wl,--gc-sections -Wl,--strip-all")
 endif()
 
 if (${ANDROID_ABI} STREQUAL "armeabi-v7a" OR ${ANDROID_ABI} STREQUAL "arm64-v8a")
@@ -93,12 +92,6 @@ set_target_properties(crypto PROPERTIES IMPORTED_LOCATION ${CMAKE_HOME_DIRECTORY
 add_library(ssl STATIC IMPORTED)
 set_target_properties(ssl PROPERTIES IMPORTED_LOCATION ${CMAKE_HOME_DIRECTORY}/prebuild/lib/${ANDROID_ABI}/libssl.a)
 
-#aesige
-#add_library(aesige STATIC openssl/aes_ige.c)
-#target_compile_options(aesige PUBLIC -Wall -frtti -finline-functions -ffast-math -Oz)
-#target_include_directories(aesige PUBLIC third_party/boringssl/include openssl/include)
-#target_link_libraries(aesige crypto)
-
 add_library(libvpx STATIC IMPORTED)
 set_target_properties(libvpx PROPERTIES IMPORTED_LOCATION ${CMAKE_HOME_DIRECTORY}/prebuild/lib/${ANDROID_ABI}/libvpx.a)
 
@@ -168,10 +161,6 @@ target_link_libraries(tgnet
 option(WITH_WALLET_ENGINE "Link TON wallet engine into tmessages" ON)
 set(WALLET_ENGINE_INCLUDE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/prebuild/include/wallet-engine)
 if(WITH_WALLET_ENGINE)
-add_library(wallet_engine STATIC IMPORTED)
-set_target_properties(wallet_engine PROPERTIES
-        IMPORTED_LOCATION ${CMAKE_CURRENT_SOURCE_DIR}/prebuild/lib/${ANDROID_ABI}/libwallet_engine.a)
-
 add_library(wallet_engine_cpp STATIC
         ${WALLET_ENGINE_INCLUDE_DIR}/wallet_engine.cpp
         ${WALLET_ENGINE_INCLUDE_DIR}/gram_wallet.cpp)
@@ -237,7 +226,6 @@ target_include_directories(breakpad PUBLIC
         third_party/breakpad/src/common/android/include
         third_party/breakpad/src)
 
-
 #voip
 include(${CMAKE_HOME_DIRECTORY}/voip/CMakeLists.txt)
 
@@ -291,29 +279,20 @@ set_property(SOURCE ${PRISMA_BRIDGE_SOURCES} APPEND PROPERTY
         COMPILE_DEFINITIONS BOOST_REGEX_STANDALONE)
 
 target_compile_options(${NATIVE_LIB} PUBLIC
-        -ffast-math -Oz -funroll-loops -ffast-math -fno-strict-aliasing -fno-math-errno)
+        -ffast-math -Oz -funroll-loops -fno-strict-aliasing -fno-math-errno)
 
 target_compile_definitions(${NATIVE_LIB} PUBLIC
         BSD=1 NULL=0 SOCKLEN_T=socklen_t ANDROID_NDK DISABLE_IMPORTGL AVOID_TABLES ANDROID_TILE_BASED_DECODE __STDC_CONSTANT_MACROS ANDROID_ARMV6_IDCT OPUS_BUILD USE_ALLOCA restrict= __EMX__ LOCALE_NOT_USED HAVE_LRINT HAVE_LRINTF)
 
-target_link_options(${NATIVE_LIB} PRIVATE "-Wl,-z,max-page-size=16384")
-target_link_options(${NATIVE_LIB} PRIVATE "-Wl,-z,common-page-size=16384")
-
+set_target_properties(${NATIVE_LIB} PROPERTIES
+        ANDROID_ARM_NEON FALSE
+        ANDROID_ARM_MODE arm)
 if (${ANDROID_ABI} STREQUAL "armeabi-v7a")
-    set_target_properties(${NATIVE_LIB} PROPERTIES
-            ANDROID_ARM_NEON FALSE
-            ANDROID_ARM_MODE arm)
-    target_compile_definitions(${NATIVE_LIB} PUBLIC
-            ANDROID_ARM_NEON=false)
     target_sources(${NATIVE_LIB} PRIVATE
             third_party/libyuv/source/compare_neon.cc
             third_party/libyuv/source/rotate_neon.cc
             third_party/libyuv/source/row_neon.cc
             third_party/libyuv/source/scale_neon.cc)
-else ()
-    set_target_properties(${NATIVE_LIB} PROPERTIES
-            ANDROID_ARM_NEON FALSE
-            ANDROID_ARM_MODE arm)
 endif ()
 
 if (${ANDROID_ABI} STREQUAL "armeabi-v7a" OR ${ANDROID_ABI} STREQUAL "arm64-v8a")
@@ -349,15 +328,11 @@ target_include_directories(${NATIVE_LIB} PUBLIC
         third_party/ffmpeg/
         third_party/ffmpeg/build/${ANDROID_ABI}/include
         third_party/libvpx/build/${ANDROID_ABI}/include
-        emoji
-        exoplayer/include
         intro
         tlottie/include
         tinylid/include
         prebuild/include/tinyasr
         tgcalls/
-        webrtc/
-        td/include
         td/tde2e
         td/tde2e/td/e2e
 )
@@ -366,7 +341,7 @@ target_link_options(${NATIVE_LIB} PRIVATE "-Wl,-z,max-page-size=16384")
 target_link_options(${NATIVE_LIB} PRIVATE "-Wl,-z,common-page-size=16384")
 target_link_options(${NATIVE_LIB} PRIVATE "-Wl,--version-script=${CMAKE_CURRENT_SOURCE_DIR}/exports.map")
 target_link_libraries(${NATIVE_LIB}
-        -Wl,--whole-archive rnnoise openh264 voipandroid -Wl,--no-whole-archive -Wl,-z,max-page-size=16384 -Wl,-z,common-page-size=16384
+        -Wl,--whole-archive rnnoise openh264 voipandroid -Wl,--no-whole-archive
         webrtc_absl
         tgcalls
         tgcalls_tp
@@ -398,7 +373,6 @@ target_link_libraries(${NATIVE_LIB}
         OpenSLES
         cpufeatures
         breakpad)
-
 
 include(AndroidNdkModules)
 android_ndk_import_module_cpufeatures()
