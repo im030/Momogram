@@ -290,7 +290,7 @@
     <string name="SecretChatBackupPasswordRequired">请设置备份密码</string>
     <string name="SecretChatRestore">恢复加密对话</string>
     <string name="SecretChatRestoreSuccess">已恢复加密对话</string>
-    <string name="MarqueeForLongMomoOptions">轮播显示过长的Momo设置名称</string>
+    <string name="MarqueeForLongMomoOptions">轮播显示较长的Momo设置名称</string>
     <string name="SecretChatRestorePasswordPrompt">设置备份密码</string>
     <string name="AlwaysTryHevcCodec">始终使用HEVC格式压缩视频</string>
     <string name="MomoSettingNotFound">无匹配的设置选项</string>
