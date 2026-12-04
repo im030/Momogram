@@ -82,6 +82,7 @@ import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.DispatchQueue;
 import org.telegram.messenger.FileLoader;
 import org.telegram.messenger.FileLog;
+import org.telegram.messenger.FilePathDatabase;
 import org.telegram.messenger.FourierTransform;
 import org.telegram.messenger.MessageObject;
 import org.telegram.messenger.MessagesController;
@@ -877,7 +878,7 @@ public class VideoPlayer implements Player.Listener, VideoListener, AnalyticsLis
                 ) {
                     continue;
                 }
-                VideoUri q = VideoUri.of(currentAccount, document, manifests.get(document.id), reference);
+                VideoUri q = VideoUri.of(currentAccount, document, manifests.get(document.id), reference, useFileDatabaseQueue, false);
                 if (q.width <= 0 || q.height <= 0) {
                     continue;
                 }
@@ -912,6 +913,10 @@ public class VideoPlayer implements Player.Listener, VideoListener, AnalyticsLis
             qualities.addAll(result);
         else
             qualities.addAll(filtered);
+
+        for (int i = 0; i < qualities.size(); ++i) {
+            qualities.get(i).updateCached(useFileDatabaseQueue);
+        }
 
         return Quality.group(qualities);
     }
@@ -1255,22 +1260,22 @@ public class VideoPlayer implements Player.Listener, VideoListener, AnalyticsLis
         public void updateCached(boolean useFileDatabaseQueue) {
             if (!isCached() && document != null) {
                 File file = FileLoader.getInstance(currentAccount).getPathToAttach(document, null, false, useFileDatabaseQueue);
-                if (file != null && file.exists()) {
+                if (FilePathDatabase.fileExists(file)) {
                     this.uri = Uri.fromFile(file);
                 } else {
                     file = FileLoader.getInstance(currentAccount).getPathToAttach(document, null, true, useFileDatabaseQueue);
-                    if (file != null && file.exists()) {
+                    if (FilePathDatabase.fileExists(file)) {
                         this.uri = Uri.fromFile(file);
                     }
                 }
             }
             if (!isManifestCached() && manifestDocument != null) {
                 File file = FileLoader.getInstance(currentAccount).getPathToAttach(manifestDocument, null, false, useFileDatabaseQueue);
-                if (file != null && file.exists()) {
+                if (FilePathDatabase.fileExists(file)) {
                     this.m3u8uri = Uri.fromFile(file);
                 } else {
                     file = FileLoader.getInstance(currentAccount).getPathToAttach(manifestDocument, null, true, useFileDatabaseQueue);
-                    if (file != null && file.exists()) {
+                    if (FilePathDatabase.fileExists(file)) {
                         this.m3u8uri = Uri.fromFile(file);
                     }
                 }
@@ -1299,7 +1304,11 @@ public class VideoPlayer implements Player.Listener, VideoListener, AnalyticsLis
             return Uri.parse("tg://" + MessageObject.getFileName(document) + params);
         }
 
-        public static VideoUri of(int currentAccount, TLRPC.Document document, TLRPC.Document manifest, int reference) throws UnsupportedEncodingException {
+        public static VideoUri of(int currentAccount, TLRPC.Document document, TLRPC.Document manifest, int reference, boolean useFileDatabaseQueue) throws UnsupportedEncodingException {
+            return of(currentAccount, document, manifest, reference, useFileDatabaseQueue, true);
+        }
+
+        public static VideoUri of(int currentAccount, TLRPC.Document document, TLRPC.Document manifest, int reference, boolean useFileDatabaseQueue, boolean checkCached) throws UnsupportedEncodingException {
             final VideoUri videoUri = new VideoUri();
             TLRPC.TL_documentAttributeVideo attributeVideo = null;
             for (int i = 0; i < document.attributes.size(); ++i) {
@@ -1348,6 +1357,9 @@ public class VideoPlayer implements Player.Listener, VideoListener, AnalyticsLis
                 if (file != null && file.exists()) {
                     videoUri.uri = Uri.fromFile(file);
                 }
+            }
+            if (checkCached) {
+                videoUri.updateCached(useFileDatabaseQueue);
             }
 
             return videoUri;

@@ -1130,6 +1130,23 @@ public class AndroidUtilities {
         return AndroidUtilities.computePerceivedBrightness(color) < 0.721f;
     }
 
+    private static volatile android.os.Handler pixelCopyHandler;
+
+    private static android.os.Handler getPixelCopyHandler() {
+        android.os.Handler handler = pixelCopyHandler;
+        if (handler == null) {
+            synchronized (AndroidUtilities.class) {
+                handler = pixelCopyHandler;
+                if (handler == null) {
+                    android.os.HandlerThread thread = new android.os.HandlerThread("pixelCopyThread");
+                    thread.start();
+                    handler = pixelCopyHandler = new android.os.Handler(thread.getLooper());
+                }
+            }
+        }
+        return handler;
+    }
+
     @RequiresApi(api = Build.VERSION_CODES.N)
     public static boolean getBitmapFromSurface(SurfaceView surfaceView, Bitmap surfaceBitmap) {
         if (surfaceView == null || !surfaceView.getHolder().getSurface().isValid()) {
@@ -1138,7 +1155,7 @@ public class AndroidUtilities {
         CountDownLatch countDownLatch = new CountDownLatch(1);
         PixelCopy.request(surfaceView, surfaceBitmap, copyResult -> {
             countDownLatch.countDown();
-        }, Utilities.searchQueue.getHandlerSync());
+        }, getPixelCopyHandler());
         boolean ok = false;
         try {
             ok = countDownLatch.await(Looper.myLooper() == Looper.getMainLooper() ? 1000 : 2000, TimeUnit.MILLISECONDS);
@@ -1167,9 +1184,9 @@ public class AndroidUtilities {
         CountDownLatch countDownLatch = new CountDownLatch(1);
         PixelCopy.request(surface, surfaceBitmap, copyResult -> {
             countDownLatch.countDown();
-        }, Utilities.searchQueue.getHandlerSync());
+        }, getPixelCopyHandler());
         try {
-            countDownLatch.await();
+            countDownLatch.await(1, TimeUnit.SECONDS);
         } catch (InterruptedException e) {
             e.printStackTrace();
         }
@@ -1188,17 +1205,20 @@ public class AndroidUtilities {
         PixelCopy.request(window, bitmap, copyResult -> {
             success[0] = copyResult == PixelCopy.SUCCESS;
             countDownLatch.countDown();
-        }, Utilities.searchQueue.getHandlerSync());
+        }, getPixelCopyHandler());
+        boolean finished = false;
         try {
-            countDownLatch.await();
+            finished = countDownLatch.await(1, TimeUnit.SECONDS);
         } catch (InterruptedException e) {
             e.printStackTrace();
         }
 
-        if (success[0]) {
+        if (finished && success[0]) {
             return bitmap;
         } else {
-            bitmap.recycle();
+            if (finished) {
+                bitmap.recycle();
+            }
             return null;
         }
     }
