@@ -843,6 +843,10 @@ public class VideoPlayer implements Player.Listener, VideoListener, AnalyticsLis
     }
 
     public static ArrayList<Quality> getQualities(int currentAccount, TLRPC.Document original, ArrayList<TLRPC.Document> alt_documents, int reference, boolean forThumb) {
+        return getQualities(currentAccount, original, alt_documents, reference, forThumb, true);
+    }
+
+    public static ArrayList<Quality> getQualities(int currentAccount, TLRPC.Document original, ArrayList<TLRPC.Document> alt_documents, int reference, boolean forThumb, boolean useFileDatabaseQueue) {
         ArrayList<TLRPC.Document> documents = new ArrayList<>();
         if (original != null) {
             documents.add(original);
@@ -922,9 +926,13 @@ public class VideoPlayer implements Player.Listener, VideoListener, AnalyticsLis
     }
 
     public static ArrayList<Quality> getQualities(int currentAccount, TLRPC.MessageMedia media) {
+        return getQualities(currentAccount, media, true);
+    }
+
+    public static ArrayList<Quality> getQualities(int currentAccount, TLRPC.MessageMedia media, boolean useFileDatabaseQueue) {
         if (!(media instanceof TLRPC.TL_messageMediaDocument))
             return new ArrayList<>();
-        return getQualities(currentAccount, media.document, media.alt_documents, 0, false);
+        return getQualities(currentAccount, media.document, media.alt_documents, 0, false, useFileDatabaseQueue);
     }
 
     public static boolean hasQualities(int currentAccount, TLRPC.MessageMedia media) {
