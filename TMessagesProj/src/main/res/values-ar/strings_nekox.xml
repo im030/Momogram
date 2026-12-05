@@ -88,7 +88,7 @@
     <string name="ImportProxyList">استيراد خوادم البروكسي</string>
     <string name="ExportStickers">تصدير الملصقات</string>
     <string name="ImportStickersX">استيراد ملصقات من الملف</string>
-    <string name="ImportStickersList">تصدير الملصقات</string>
+    <string name="ImportStickersList">استيراد الملصقات</string>
     <string name="StickerSets">مجموعات الملصقات</string>
     <string name="InvalidStickersFile">ملف الملصقات غير صالح:</string>
     <string name="ImportedProxies">خوادم الوكيل المستوردة:</string>
@@ -371,4 +371,18 @@
     <string name="SwipeLoopChatFilter">تكرار التنقل بين مجلدات الدردشة عند السحب عند أول/آخر مجلد</string>
     <string name="ConfirmTranslateBeforeSend">تفعيل الترجمة قبل الإرسال للمحادثة الحالية؟ اضغط على هذا النص 10 مرات لتخطي المؤقت.</string>
     <string name="AutoDismissSuggestedChatsByRule">القواعد المحددة أعلاه</string>
+    <string name="TriggerFilterForAllStoredChats">تشغيل عامل تصفية طلبات الانضمام لكل الدردشات المخزّنة</string>
+    <string name="AlwaysDeleteAfterSend">الحذف دائمًا بعد الإرسال</string>
+    <string name="NumRounding">تقريب الأرقام</string>
+    <string name="DisableNumRounding">تعطيل التقريب</string>
+    <string name="DisableNumRoundingWithCommas">إضافة الفواصل بدلًا من ذلك</string>
+    <string name="ApplyAutoModToJoinMsgs">تطبيق القواعد أعلاه على رسائل الانضمام</string>
+    <string name="AlwaysTranslateBeforeSendHint">ستُعاد إرسال الرسائل المُعاد توجيهها بنص مترجم وتعليقات الوسائط مترجمة</string>
+    <string name="ShowTranslatedForwardSource">إظهار المصدر في الرسائل المُعاد توجيهها المترجمة تلقائيًا</string>
+    <string name="ShowTranslatedForwardSourceDetails">تضمين اسم المستخدم والمعرّف في مصدر الرسالة المُعاد توجيهها</string>
+    <string name="TranslatedForwardSourceFormat">(مُعاد توجيهها من %1$s، أُرسلت في %2$s)</string>
+    <string name="TranslatedForwardSourceUnknown">مرسل غير معروف</string>
+    <string name="BlockWidgetMessages">حظر رسائل الأدوات</string>
+    <string name="BlockWidgetMessagesDesc">عرض رسائل الأدوات كنص عادي وعدم تشغيل شيفرتها أبدًا.</string>
+    <string name="WidgetMessageBlocked">(تم حظر رسالة الأداة)</string>
 </resources>
