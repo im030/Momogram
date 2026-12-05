@@ -19257,21 +19257,25 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
         leftBlur.destroy();
         rightImage.setImageBitmap((Bitmap) null);
         rightBlur.destroy();
-        containerView.post(() -> {
-            animatingImageView.setImageBitmap(null);
-            if (object != null && !AndroidUtilities.isTablet() && object.animatingImageView != null) {
-                object.animatingImageView.setImageBitmap(null);
-            }
-            try {
-                if (windowView.getParent() != null) {
-                    WindowManager wm = (WindowManager) parentActivity.getSystemService(Context.WINDOW_SERVICE);
-                    wm.removeView(windowView);
-                    onHideView();
+        if (containerView != null) {
+            containerView.post(() -> {
+                if (animatingImageView != null) {
+                    animatingImageView.setImageBitmap(null);
                 }
-            } catch (Exception e) {
-                FileLog.e(e);
-            }
-        });
+                if (object != null && !AndroidUtilities.isTablet() && object.animatingImageView != null) {
+                    object.animatingImageView.setImageBitmap(null);
+                }
+                try {
+                    if (windowView != null && windowView.getParent() != null) {
+                        WindowManager wm = (WindowManager) parentActivity.getSystemService(Context.WINDOW_SERVICE);
+                        wm.removeView(windowView);
+                        onHideView();
+                    }
+                } catch (Exception e) {
+                    FileLog.e(e);
+                }
+            });
+        }
         if (placeProvider != null) {
             placeProvider.willHidePhotoViewer();
         }
@@ -19280,7 +19284,9 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
             placeProvider.onClose();
         }
         placeProvider = null;
-        selectedPhotosAdapter.notifyDataSetChanged();
+        if (selectedPhotosAdapter != null) {
+            selectedPhotosAdapter.notifyDataSetChanged();
+        }
         pageBlocksAdapter = null;
         disableShowCheck = false;
         shownControlsByEnd = false;
