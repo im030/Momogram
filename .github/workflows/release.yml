@@ -88,6 +88,7 @@ jobs:
             TMessagesProj/jni/third_party/ffmpeg/build
             TMessagesProj/jni/third_party/libvpx/build
             TMessagesProj/jni/third_party/dav1d/build
+            TMessagesProj/jni/third_party/ffmpeg/libavutil/avconfig.h
           key: ${{ hashFiles('ogg_status', 'opus_status', 'opusfile_status', 'ffmpeg_status', 'libvpx_status', 'dav1d_status', 'TMessagesProj/jni/third_party/*ffmpeg*.sh', 'TMessagesProj/jni/third_party/*libvpx*.sh', 'TMessagesProj/jni/third_party/*dav1d*.sh', 'TMessagesProj/jni/third_party/patches/ffmpeg/*') }}
       - name: Setup Android SDK Tools
         uses: android-actions/setup-android@v3
@@ -127,6 +128,14 @@ jobs:
         with:
           path: |
             TMessagesProj/jni/third_party/boringssl/build
+            TMessagesProj/jni/prebuild/lib/armeabi-v7a/libssl.a
+            TMessagesProj/jni/prebuild/lib/arm64-v8a/libssl.a
+            TMessagesProj/jni/prebuild/lib/x86/libssl.a
+            TMessagesProj/jni/prebuild/lib/x86_64/libssl.a
+            TMessagesProj/jni/prebuild/lib/armeabi-v7a/libcrypto.a
+            TMessagesProj/jni/prebuild/lib/arm64-v8a/libcrypto.a
+            TMessagesProj/jni/prebuild/lib/x86/libcrypto.a
+            TMessagesProj/jni/prebuild/lib/x86_64/libcrypto.a
           key: ${{ hashFiles('boringssl_status') }}
       - name: Setup Android SDK Tools
         uses: android-actions/setup-android@v3
@@ -148,8 +157,8 @@ jobs:
         run: |
           ./run init action boringssl
           ./run init libs boringssl
-  tlottie:
-    name: Native Build (tlottie)
+  rust-bundle:
+    name: Native Build (rust bundle)
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -157,17 +166,21 @@ jobs:
         with:
           submodules: recursive
       - name: Fetch Status
-        run: git submodule status TMessagesProj/jni/tlottie > tlottie_status
-      - name: tlottie Cache
+        run: |
+          git submodule status TMessagesProj/jni/tlottie > tlottie_status
+          git submodule status TMessagesProj/jni/tlottie > tinyasr_status
+          git submodule status TMessagesProj/jni/tlottie > tinylid_status
+          git submodule status TMessagesProj/jni/tlottie > mp_status
+      - name: Rust Bundle Cache
         id: cache
         uses: actions/cache@v5
         with:
           path: |
-            TMessagesProj/jni/prebuild/lib/arm64-v8a/libtlottie.a
-            TMessagesProj/jni/prebuild/lib/armeabi-v7a/libtlottie.a
-            TMessagesProj/jni/prebuild/lib/x86/libtlottie.a
-            TMessagesProj/jni/prebuild/lib/x86_64/libtlottie.a
-          key: ${{ hashFiles('tlottie_status') }}
+            TMessagesProj/jni/prebuild/lib/arm64-v8a/libtgrust.a
+            TMessagesProj/jni/prebuild/lib/armeabi-v7a/libtgrust.a
+            TMessagesProj/jni/prebuild/lib/x86/libtgrust.a
+            TMessagesProj/jni/prebuild/lib/x86_64/libtgrust.a
+          key: ${{ hashFiles('tlottie_status', 'tinyasr_status', 'tinylid_status', 'mp_status') }}
       - name: Setup Android SDK Tools
         uses: android-actions/setup-android@v3
         if: steps.cache.outputs.cache-hit != 'true'
@@ -189,7 +202,7 @@ jobs:
       - name: Native Build
         if: steps.cache.outputs.cache-hit != 'true'
         run: |
-          ./run init libs tlottie
+          ./run init libs rust-bundle
   h264:
     name: Native Build (openh264)
     runs-on: ubuntu-latest
@@ -231,8 +244,8 @@ jobs:
           sudo apt-get update
           sudo apt-get install yasm nasm meson ninja-build -y || true
           ./run init libs h264
-  wamr:
-    name: Native Build (WAMR)
+  sqlite:
+    name: Native Build (sqlite)
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -240,17 +253,17 @@ jobs:
         with:
           submodules: recursive
       - name: Fetch Status
-        run: git submodule status TMessagesProj/jni/third_party/wamr > wamr_status
-      - name: WAMR Cache
+        run: git submodule status TMessagesProj/jni/third_party/sqlite > sqlite_status
+      - name: openh264 Cache
         id: cache
         uses: actions/cache@v5
         with:
           path: |
-            TMessagesProj/jni/prebuild/lib/arm64-v8a/libiwasm.a
-            TMessagesProj/jni/prebuild/lib/armeabi-v7a/libiwasm.a
-            TMessagesProj/jni/prebuild/lib/x86/libiwasm.a
-            TMessagesProj/jni/prebuild/lib/x86_64/libiwasm.a
-          key: ${{ hashFiles('wamr_status') }}
+            TMessagesProj/jni/prebuild/lib/arm64-v8a/libsqlite.a
+            TMessagesProj/jni/prebuild/lib/armeabi-v7a/libsqlite.a
+            TMessagesProj/jni/prebuild/lib/x86/libsqlite.a
+            TMessagesProj/jni/prebuild/lib/x86_64/libsqlite.a
+          key: ${{ hashFiles('sqlite_status') }}
       - name: Setup Android SDK Tools
         uses: android-actions/setup-android@v3
         if: steps.cache.outputs.cache-hit != 'true'
@@ -270,8 +283,95 @@ jobs:
         if: steps.cache.outputs.cache-hit != 'true'
         run: |
           sudo apt-get update
-          sudo apt-get install cmake ninja-build -y || true
-          ./run init libs wamr
+          sudo apt-get install yasm nasm meson ninja-build -y || true
+          ./run init libs sqlite
+  nova:
+    name: Native Build (nova)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          submodules: recursive
+      - name: Fetch Status
+        run: git submodule status TMessagesProj/jni/twidget/nova > nova_status
+      - name: nova Cache
+        id: cache
+        uses: actions/cache@v5
+        with:
+          path: |
+            TMessagesProj/jni/prebuild/lib/arm64-v8a/libnova_embed_ffi.a
+            TMessagesProj/jni/prebuild/lib/armeabi-v7a/libnova_embed_ffi.a
+            TMessagesProj/jni/prebuild/lib/x86/libnova_embed_ffi.a
+            TMessagesProj/jni/prebuild/lib/x86_64/libnova_embed_ffi.a
+          key: ${{ hashFiles('nova_status') }}
+      - name: Setup Android SDK Tools
+        uses: android-actions/setup-android@v3
+        if: steps.cache.outputs.cache-hit != 'true'
+        with:
+          packages: ''
+      - name: Install NDK & Rust
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          SDK_MANAGER=$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager
+          if [ ! -f "$SDK_MANAGER" ]; then
+            SDK_MANAGER=$ANDROID_HOME/tools/bin/sdkmanager
+          fi
+          yes | sudo $SDK_MANAGER --install "ndk;27.2.12479018" --sdk_root=${ANDROID_SDK_ROOT}
+          echo "sdk.dir=${ANDROID_HOME}" > local.properties
+          echo "ndk.dir=${ANDROID_HOME}/ndk/27.2.12479018" >> local.properties
+          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
+      - name: Install Nova Rust toolchain
+        working-directory: TMessagesProj/jni/twidget/nova
+        shell: bash
+        run: |
+          source "$HOME/.cargo/env"
+          python3 - <<'PY'
+          import os
+          import subprocess
+          import tomllib
+          from pathlib import Path
+
+          config = tomllib.loads(Path("rust-toolchain.toml").read_text())
+          toolchain = config["toolchain"]
+
+          channel = toolchain["channel"]
+          components = toolchain.get("components", [])
+          targets = set(toolchain.get("targets", []))
+
+          # Android targets required by Nova
+          targets.update([
+              "aarch64-linux-android",
+              "armv7-linux-androideabi",
+              "x86_64-linux-android",
+              "i686-linux-android",
+          ])
+
+          print(f"Installing Rust toolchain: {channel}")
+          print(f"Components: {components}")
+          print(f"Targets: {sorted(targets)}")
+
+          subprocess.run([
+              "rustup", "toolchain", "install", channel,
+              "--profile", "minimal",
+              *[arg for component in components
+                for arg in ("--component", component)],
+          ], check=True)
+
+          subprocess.run([
+              "rustup", "target", "add",
+              "--toolchain", channel,
+              *sorted(targets),
+          ], check=True)
+
+          # Pass the pinned toolchain to subsequent CI steps
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              print(f"channel={channel}", file=f)
+          PY
+      - name: Native Build
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          ./run init libs nova
   wallet-engine:
     name: Native Build (wallet engine)
     runs-on: ubuntu-latest
@@ -364,11 +464,19 @@ jobs:
         with:
           path: |
             TMessagesProj/jni/third_party/boringssl/build
+            TMessagesProj/jni/prebuild/lib/armeabi-v7a/libssl.a
+            TMessagesProj/jni/prebuild/lib/arm64-v8a/libssl.a
+            TMessagesProj/jni/prebuild/lib/x86/libssl.a
+            TMessagesProj/jni/prebuild/lib/x86_64/libssl.a
+            TMessagesProj/jni/prebuild/lib/armeabi-v7a/libcrypto.a
+            TMessagesProj/jni/prebuild/lib/arm64-v8a/libcrypto.a
+            TMessagesProj/jni/prebuild/lib/x86/libcrypto.a
+            TMessagesProj/jni/prebuild/lib/x86_64/libcrypto.a
           key: ${{ hashFiles('boringssl_status') }}
       - name: Native Build
         if: steps.cache.outputs.cache-hit != 'true'
         run: |
-          ./run init libs tde2e
+          ./run init libs tdlib
           find -name libtde2e.a
   native:
     name: Native Build (Telegram)
@@ -376,10 +484,11 @@ jobs:
     needs:
       - ffmpeg
       - tdlib
-      - tlottie
+      - rust-bundle
       - h264
-      - wamr
       - wallet-engine
+      - nova
+      - sqlite
     strategy:
       matrix:
         flavor:
@@ -404,16 +513,35 @@ jobs:
           git submodule status TMessagesProj/jni/third_party/boringssl > boringssl_status
           git submodule status TMessagesProj/jni/td > tdlib_status
           git submodule status TMessagesProj/jni/tlottie > tlottie_status
-          git submodule status TMessagesProj/jni/third_party/wamr > wamr_status
           git submodule status TMessagesProj/jni/wallet-engine > we_status
           git submodule status TMessagesProj/jni/third_party/libprisma > prisma_status
+          git submodule status TMessagesProj/jni/third_party/sqlite > sqlite_status
+          git submodule status TMessagesProj/jni/twidget/nova > nova_status
+          git submodule status TMessagesProj/jni/tinyasr > tinyasr_status
+          git submodule status TMessagesProj/jni/tinylid > tinylid_status
+          git submodule status TMessagesProj/jni/mtproto-engine > mp_status
+      - name: Generate Native Cache Hash
+        id: native-hash
+        run: |
+          HASH=$(
+            {
+              git ls-files -s -- TMessagesProj/jni
+              cat ogg_status opus_status opusfile_status \
+                ffmpeg_status libvpx_status dav1d_status \
+                openh264_status boringssl_status tdlib_status \
+                tlottie_status we_status prisma_status \
+                sqlite_status nova_status tinyasr_status \
+                tinylid_status mp_status
+            } | sha256sum | cut -d' ' -f1
+          )
+          echo "hash=$HASH" >> "$GITHUB_OUTPUT"
       - name: Native Cache
         id: cache
         uses: actions/cache@v5
         with:
           path: |
             TMessagesProj/src/main/libs
-          key: ${{ hashFiles('TMessagesProj/jni/**', 'ffmpeg_status', 'libvpx_status', 'boringssl_status', 'dav1d_status', 'tdlib_status', 'openh264_status', 'tlottie_status', 'wamr_status', 'we_status', 'prisma_status') }}-${{ matrix.flavor }}
+          key: ${{ steps.native-hash.outputs.hash }}-${{ matrix.flavor }}
       - name: Checkout Library
         if: steps.cache.outputs.cache-hit != 'true'
         run: |
@@ -428,6 +556,7 @@ jobs:
             TMessagesProj/jni/third_party/ffmpeg/build
             TMessagesProj/jni/third_party/libvpx/build
             TMessagesProj/jni/third_party/dav1d/build
+            TMessagesProj/jni/third_party/ffmpeg/libavutil/avconfig.h
           key: ${{ hashFiles('ogg_status', 'opus_status', 'opusfile_status', 'ffmpeg_status', 'libvpx_status', 'dav1d_status', 'TMessagesProj/jni/third_party/*ffmpeg*.sh', 'TMessagesProj/jni/third_party/*libvpx*.sh', 'TMessagesProj/jni/third_party/*dav1d*.sh', 'TMessagesProj/jni/third_party/patches/ffmpeg/*') }}
       - name: BoringSSL Cache
         uses: actions/cache@v5
@@ -435,6 +564,14 @@ jobs:
         with:
           path: |
             TMessagesProj/jni/third_party/boringssl/build
+            TMessagesProj/jni/prebuild/lib/armeabi-v7a/libssl.a
+            TMessagesProj/jni/prebuild/lib/arm64-v8a/libssl.a
+            TMessagesProj/jni/prebuild/lib/x86/libssl.a
+            TMessagesProj/jni/prebuild/lib/x86_64/libssl.a
+            TMessagesProj/jni/prebuild/lib/armeabi-v7a/libcrypto.a
+            TMessagesProj/jni/prebuild/lib/arm64-v8a/libcrypto.a
+            TMessagesProj/jni/prebuild/lib/x86/libcrypto.a
+            TMessagesProj/jni/prebuild/lib/x86_64/libcrypto.a
           key: ${{ hashFiles('boringssl_status') }}
       - name: TDLib Cache
         uses: actions/cache@v5
@@ -451,16 +588,16 @@ jobs:
             TMessagesProj/jni/prebuild/lib/x86/libtdutils.a
             TMessagesProj/jni/td/build
           key: ${{ hashFiles('boringssl_status', 'tdlib_status') }}
-      - name: tlottie Cache
+      - name: Rust Bundle Cache
         uses: actions/cache@v5
         if: steps.cache.outputs.cache-hit != 'true'
         with:
           path: |
-            TMessagesProj/jni/prebuild/lib/arm64-v8a/libtlottie.a
-            TMessagesProj/jni/prebuild/lib/armeabi-v7a/libtlottie.a
-            TMessagesProj/jni/prebuild/lib/x86/libtlottie.a
-            TMessagesProj/jni/prebuild/lib/x86_64/libtlottie.a
-          key: ${{ hashFiles('tlottie_status') }}
+            TMessagesProj/jni/prebuild/lib/arm64-v8a/libtgrust.a
+            TMessagesProj/jni/prebuild/lib/armeabi-v7a/libtgrust.a
+            TMessagesProj/jni/prebuild/lib/x86/libtgrust.a
+            TMessagesProj/jni/prebuild/lib/x86_64/libtgrust.a
+          key: ${{ hashFiles('tlottie_status', 'tinyasr_status', 'tinylid_status', 'mp_status') }}
       - name: openh264 Cache
         uses: actions/cache@v5
         if: steps.cache.outputs.cache-hit != 'true'
@@ -471,16 +608,6 @@ jobs:
             TMessagesProj/jni/prebuild/lib/x86/libopenh264.a
             TMessagesProj/jni/prebuild/lib/x86_64/libopenh264.a
           key: ${{ hashFiles('openh264_status') }}
-      - name: WAMR Cache
-        uses: actions/cache@v5
-        if: steps.cache.outputs.cache-hit != 'true'
-        with:
-          path: |
-            TMessagesProj/jni/prebuild/lib/arm64-v8a/libiwasm.a
-            TMessagesProj/jni/prebuild/lib/armeabi-v7a/libiwasm.a
-            TMessagesProj/jni/prebuild/lib/x86/libiwasm.a
-            TMessagesProj/jni/prebuild/lib/x86_64/libiwasm.a
-          key: ${{ hashFiles('wamr_status') }}
       - name: Wallet Engine Cache
         uses: actions/cache@v5
         if: steps.cache.outputs.cache-hit != 'true'
@@ -496,6 +623,26 @@ jobs:
         if: steps.cache.outputs.cache-hit != 'true'
         with:
           packages: ''
+      - name: SQLite Cache
+        uses: actions/cache@v5
+        if: steps.cache.outputs.cache-hit != 'true'
+        with:
+          path: |
+            TMessagesProj/jni/prebuild/lib/arm64-v8a/libsqlite.a
+            TMessagesProj/jni/prebuild/lib/armeabi-v7a/libsqlite.a
+            TMessagesProj/jni/prebuild/lib/x86/libsqlite.a
+            TMessagesProj/jni/prebuild/lib/x86_64/libsqlite.a
+          key: ${{ hashFiles('sqlite_status') }}
+      - name: nova Cache
+        uses: actions/cache@v5
+        if: steps.cache.outputs.cache-hit != 'true'
+        with:
+          path: |
+            TMessagesProj/jni/prebuild/lib/arm64-v8a/libnova_embed_ffi.a
+            TMessagesProj/jni/prebuild/lib/armeabi-v7a/libnova_embed_ffi.a
+            TMessagesProj/jni/prebuild/lib/x86/libnova_embed_ffi.a
+            TMessagesProj/jni/prebuild/lib/x86_64/libnova_embed_ffi.a
+          key: ${{ hashFiles('nova_status') }}
       - name: Install NDK
         if: steps.cache.outputs.cache-hit != 'true'
         run: |
@@ -516,20 +663,19 @@ jobs:
         run: |
           cd TMessagesProj/jni/third_party
           ./patch_ffmpeg.sh || true
-      - name: Build TDE2E
+      - name: Build Rust bundle
         if: steps.cache.outputs.cache-hit != 'true'
         run: |
-          if ! ls TMessagesProj/jni/prebuild/lib/*/libtde2e.a >/dev/null 2>&1; then
-            echo ">> libtde2e.a not restored from cache, building from source..."
-            ./run init libs tde2e
+          if ! ls TMessagesProj/jni/prebuild/lib/*/libtgrust.a >/dev/null 2>&1; then
+            echo ">> libtgrust.a not restored from cache, building from source..."
+            ./run init libs rust-bundle
           else
-            echo ">> libtde2e.a present, skip build"
+            echo ">> libtgrust.a present, skip build"
           fi
       - name: Native Build
         if: steps.cache.outputs.cache-hit != 'true'
         run: |
           export NATIVE_TARGET="${{ matrix.flavor }}"
-          run: |
           for a in arm64-v8a armeabi-v7a x86 x86_64; do
             mkdir -p TMessagesProj/jni/ffmpeg/$a
             cp -fv TMessagesProj/jni/third_party/ffmpeg/build/$a/lib/*.a \
@@ -537,7 +683,6 @@ jobs:
             cp -fv TMessagesProj/jni/third_party/libvpx/build/$a/lib/libvpx.a \
             TMessagesProj/jni/prebuild/lib/$a/
           done
-          pushd TMessagesProj/jni/tgcalls && patch -p1 < ../patches/tgcalls/0001-PATCH-Custom-group-voip-audio-bitrate.patch && popd
           ./run libs native
           mkdir -p ~/apks || true
           cp -rfv TMessagesProj/build/outputs/apk ~/apks || true
@@ -571,40 +716,62 @@ jobs:
           echo "ndk.dir=${ANDROID_HOME}/ndk/27.2.12479018" >> local.properties
       - name: Fetch Status
         run: |
+          git submodule status TMessagesProj/jni/third_party/xiph/ogg > ogg_status
+          git submodule status TMessagesProj/jni/third_party/xiph/opus > opus_status
+          git submodule status TMessagesProj/jni/third_party/xiph/opusfile > opusfile_status
           git submodule status TMessagesProj/jni/third_party/ffmpeg > ffmpeg_status
           git submodule status TMessagesProj/jni/third_party/libvpx > libvpx_status
           git submodule status TMessagesProj/jni/third_party/dav1d > dav1d_status
+          git submodule status TMessagesProj/jni/third_party/openh264 > openh264_status
           git submodule status TMessagesProj/jni/third_party/boringssl > boringssl_status
           git submodule status TMessagesProj/jni/td > tdlib_status
           git submodule status TMessagesProj/jni/tlottie > tlottie_status
-          git submodule status TMessagesProj/jni/third_party/openh264 > openh264_status
-          git submodule status TMessagesProj/jni/third_party/wamr > wamr_status
           git submodule status TMessagesProj/jni/wallet-engine > we_status
           git submodule status TMessagesProj/jni/third_party/libprisma > prisma_status
+          git submodule status TMessagesProj/jni/third_party/sqlite > sqlite_status
+          git submodule status TMessagesProj/jni/twidget/nova > nova_status
+          git submodule status TMessagesProj/jni/tinyasr > tinyasr_status
+          git submodule status TMessagesProj/jni/tinylid > tinylid_status
+          git submodule status TMessagesProj/jni/mtproto-engine > mp_status
+      - name: Generate Native Cache Hash
+        id: native-hash
+        run: |
+          HASH=$(
+            {
+              git ls-files -s -- TMessagesProj/jni
+              cat ogg_status opus_status opusfile_status \
+                ffmpeg_status libvpx_status dav1d_status \
+                openh264_status boringssl_status tdlib_status \
+                tlottie_status we_status prisma_status \
+                sqlite_status nova_status tinyasr_status \
+                tinylid_status mp_status
+            } | sha256sum | cut -d' ' -f1
+          )
+          echo "hash=$HASH" >> "$GITHUB_OUTPUT"
       - name: Native Cache (armeabi-v7a)
         uses: actions/cache@v5
         with:
           path: |
             TMessagesProj/src/main/libs
-          key: ${{ hashFiles('TMessagesProj/jni/**', 'ffmpeg_status', 'libvpx_status', 'boringssl_status', 'dav1d_status', 'tdlib_status', 'openh264_status', 'tlottie_status', 'wamr_status', 'we_status', 'prisma_status') }}-armeabi-v7a
+          key: ${{ steps.native-hash.outputs.hash }}-armeabi-v7a
       - name: Native Cache (arm64-v8a)
         uses: actions/cache@v5
         with:
           path: |
             TMessagesProj/src/main/libs
-          key: ${{ hashFiles('TMessagesProj/jni/**', 'ffmpeg_status', 'libvpx_status', 'boringssl_status', 'dav1d_status', 'tdlib_status', 'openh264_status', 'tlottie_status', 'wamr_status', 'we_status', 'prisma_status') }}-arm64-v8a
+          key: ${{ steps.native-hash.outputs.hash }}-arm64-v8a
       - name: Native Cache (x86)
         uses: actions/cache@v5
         with:
           path: |
             TMessagesProj/src/main/libs
-          key: ${{ hashFiles('TMessagesProj/jni/**', 'ffmpeg_status', 'libvpx_status', 'boringssl_status', 'dav1d_status', 'tdlib_status', 'openh264_status', 'tlottie_status', 'wamr_status', 'we_status', 'prisma_status') }}-x86
+          key: ${{ steps.native-hash.outputs.hash }}-x86
       - name: Native Cache (x86_64)
         uses: actions/cache@v5
         with:
           path: |
             TMessagesProj/src/main/libs
-          key: ${{ hashFiles('TMessagesProj/jni/**', 'ffmpeg_status', 'libvpx_status', 'boringssl_status', 'dav1d_status', 'tdlib_status', 'openh264_status', 'tlottie_status', 'wamr_status', 'we_status', 'prisma_status') }}-x86_64
+          key: ${{ steps.native-hash.outputs.hash }}-x86_64
       - name: FFmpeg Cache
         uses: actions/cache@v5
         with:
@@ -613,12 +780,21 @@ jobs:
             TMessagesProj/jni/third_party/ffmpeg/build
             TMessagesProj/jni/third_party/libvpx/build
             TMessagesProj/jni/third_party/dav1d/build
+            TMessagesProj/jni/third_party/ffmpeg/libavutil/avconfig.h
           key: ${{ hashFiles('ogg_status', 'opus_status', 'opusfile_status', 'ffmpeg_status', 'libvpx_status', 'dav1d_status', 'TMessagesProj/jni/third_party/*ffmpeg*.sh', 'TMessagesProj/jni/third_party/*libvpx*.sh', 'TMessagesProj/jni/third_party/*dav1d*.sh', 'TMessagesProj/jni/third_party/patches/ffmpeg/*') }}
       - name: BoringSSL Cache
         uses: actions/cache@v5
         with:
           path: |
             TMessagesProj/jni/third_party/boringssl/build
+            TMessagesProj/jni/prebuild/lib/armeabi-v7a/libssl.a
+            TMessagesProj/jni/prebuild/lib/arm64-v8a/libssl.a
+            TMessagesProj/jni/prebuild/lib/x86/libssl.a
+            TMessagesProj/jni/prebuild/lib/x86_64/libssl.a
+            TMessagesProj/jni/prebuild/lib/armeabi-v7a/libcrypto.a
+            TMessagesProj/jni/prebuild/lib/arm64-v8a/libcrypto.a
+            TMessagesProj/jni/prebuild/lib/x86/libcrypto.a
+            TMessagesProj/jni/prebuild/lib/x86_64/libcrypto.a
           key: ${{ hashFiles('boringssl_status') }}
       - name: TDLib Cache
         uses: actions/cache@v5
@@ -634,15 +810,15 @@ jobs:
             TMessagesProj/jni/prebuild/lib/x86/libtdutils.a
             TMessagesProj/jni/td/build
           key: ${{ hashFiles('boringssl_status', 'tdlib_status') }}
-      - name: tlottie Cache
+      - name: Rust Bundle Cache
         uses: actions/cache@v5
         with:
           path: |
-            TMessagesProj/jni/prebuild/lib/arm64-v8a/libtlottie.a
-            TMessagesProj/jni/prebuild/lib/armeabi-v7a/libtlottie.a
-            TMessagesProj/jni/prebuild/lib/x86/libtlottie.a
-            TMessagesProj/jni/prebuild/lib/x86_64/libtlottie.a
-          key: ${{ hashFiles('tlottie_status') }}
+            TMessagesProj/jni/prebuild/lib/arm64-v8a/libtgrust.a
+            TMessagesProj/jni/prebuild/lib/armeabi-v7a/libtgrust.a
+            TMessagesProj/jni/prebuild/lib/x86/libtgrust.a
+            TMessagesProj/jni/prebuild/lib/x86_64/libtgrust.a
+          key: ${{ hashFiles('tlottie_status', 'tinyasr_status', 'tinylid_status', 'mp_status') }}
       - name: Fix Gradle Memory
         run: |
           sed -i -e "s/16384/6144/g" gradle.properties
