@@ -1137,7 +1137,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
     public String getVersionName() {
         try {
             PackageInfo pInfo = ApplicationLoader.applicationContext.getPackageManager().getPackageInfo(ApplicationLoader.applicationContext.getPackageName(), 0);
-            int code = pInfo.versionCode / 10;
+            int code = pInfo.versionCode;
             String abi = "";
             switch (pInfo.versionCode % 10) {
                 case 1:
@@ -1146,11 +1146,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
                     break;
                 default:
                 case 9:
-                    if (ApplicationLoader.isStandaloneBuild()) {
-                        abi = "direct " + Build.CPU_ABI + " " + Build.CPU_ABI2;
-                    } else {
-                        abi = "universal " + Build.CPU_ABI + " " + Build.CPU_ABI2;
-                    }
+                    abi = "030 " + Build.CPU_ABI + " " + Build.CPU_ABI2;
                     break;
             }
             return formatString(R.string.AppVersion, StrUtil.getAppName(), String.format(Locale.US, "v%s (%d)\n%s", pInfo.versionName, code, abi));
