@@ -211,7 +211,7 @@ public class MomoUpdater {
                 String[] split = lines[0].split(" ");
                 versionName = split[1];
                 versionHash = split[2];
-                versionCode = Integer.parseInt(split[3].split("r")[1]) * 10 + 9;
+                versionCode = Integer.parseInt(split[3].split("r")[1]) * 100 + 39;
                 updateLog = text.replace(lines[0] + "\n\n", "");
             } catch (Exception e) {
                 FileLog.e(e);
