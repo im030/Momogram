@@ -51,24 +51,78 @@ public class NativeLoader {
             return;
         }
 
+        deleteStaleExtractedLibs(context);
+
+        try {
+            String path = FileUtil.findLibInApk(LIB_SO_NAME);
+            if (path == null) {
+                throw new UnsatisfiedLinkError("library " + LIB_SO_NAME + " not found in apk");
+            }
+            System.load(path);
+            nativeLoaded = true;
+            FileLog.d("loaded lib from apk: " + path);
+            return;
+        } catch (Error e) {
+            FileLog.e(e);
+            log.append("apk: ").append(e).append("\n");
+        }
+
+        try {
+            System.load(FileUtil.extLib(LIB_NAME).getPath());
+            FileLog.d("loaded extracted lib");
+            nativeLoaded = true;
+            return;
+        } catch (Error e) {
+            FileLog.e(e);
+            log.append("extracted: ").append(e).append("\n");
+        }
+
         try {
             System.loadLibrary(LIB_NAME);
             nativeLoaded = true;
             if (BuildVars.LOGS_ENABLED) {
                 FileLog.d("loaded normal lib");
             }
-            return;
-        } catch (Error e) {
-            FileLog.e(e);
-        }
-
-        try {
-            System.loadLibrary(FileUtil.extLib(LIB_NAME).getPath());
-            FileLog.d("loaded extracted lib");
-            nativeLoaded = true;
         } catch (Error e) {
             FileLog.e(e);
             log.append("184: ").append(e).append("\n");
+        }
+    }
+
+    private static void deleteStaleExtractedLibs(Context context) {
+        try {
+            ApplicationInfo info = context.getApplicationInfo();
+            long apkTime = new File(info.sourceDir).lastModified();
+            if (info.splitSourceDirs != null) {
+                for (String split : info.splitSourceDirs) {
+                    apkTime = Math.max(apkTime, new File(split).lastModified());
+                }
+            }
+            if (apkTime <= 0) {
+                return;
+            }
+            File cacheLib = new File(ApplicationLoader.getDataDirFixed(), "cache/lib");
+            File filesLib = new File(context.getFilesDir(), "lib");
+            deleteIfStale(cacheLib, LIB_SO_NAME, apkTime);
+            deleteIfStale(filesLib, LIB_SO_NAME, apkTime);
+            deleteIfStale(filesLib, LOCALE_LIB_SO_NAME, apkTime);
+        } catch (Throwable e) {
+            FileLog.e(e);
+        }
+    }
+
+    private static void deleteIfStale(File dir, String name, long apkTime) {
+        File[] files = dir.listFiles();
+        if (files == null) {
+            return;
+        }
+        for (File file : files) {
+            String fileName = file.getName();
+            if ((fileName.equals(name) && file.lastModified() < apkTime) || fileName.startsWith(name) && fileName.endsWith(".tmp")) {
+                if (file.delete() && BuildVars.LOGS_ENABLED) {
+                    FileLog.d("deleted stale lib: " + file);
+                }
+            }
         }
     }
 
@@ -107,6 +161,14 @@ public class NativeLoader {
     }
 
     public static boolean loaded() {
+        return nativeLoaded;
+    }
+
+    public static synchronized boolean ensureLoaded(Context context) {
+        if (nativeLoaded) {
+            return true;
+        }
+        initNativeLibs(context);
         return nativeLoaded;
     }
     //public static native void crash();

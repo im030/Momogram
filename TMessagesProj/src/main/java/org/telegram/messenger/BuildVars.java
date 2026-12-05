@@ -10,10 +10,7 @@ package org.telegram.messenger;
 
 import android.content.Context;
 import android.content.SharedPreferences;
-import android.content.pm.PackageInfo;
-import android.content.pm.PackageManager;
 import android.os.Build;
-import android.util.Log;
 
 @SuppressWarnings("ConstantConditions")
 public class BuildVars {
@@ -24,8 +21,8 @@ public class BuildVars {
     public static boolean LOGS_ENABLED = DEBUG_PRIVATE_VERSION;
     public static boolean USE_CLOUD_STRINGS = true;
     public static boolean NO_SCOPED_STORAGE = Build.VERSION.SDK_INT <= 29;
-    public static int BUILD_VERSION;
-    public static String BUILD_VERSION_STRING = "10.13.0";
+    public static int BUILD_VERSION = BuildConfig.VERSION_CODE;
+    public static String BUILD_VERSION_STRING = BuildConfig.VERSION_NAME;
 
     public static int APP_ID = 4;
     public static String APP_HASH = "014b35b6184100b085b0d0572f9b5103";
@@ -54,24 +51,7 @@ public class BuildVars {
     public static boolean SUPPORTS_FPNV = true;
 
     static {
-        try {
-            init(ApplicationLoader.applicationContext);
-        } catch (Exception e) {
-            Log.e("BuildVars", "", e);
-        }
-    }
-
-    public static void init(Context applicationContext) {
-        try {
-            PackageInfo info = ApplicationLoader.applicationContext.getPackageManager().getPackageInfo(ApplicationLoader.applicationContext.getPackageName(), 0);
-            BUILD_VERSION = info.versionCode;
-            BUILD_VERSION_STRING = info.versionName;
-        } catch (PackageManager.NameNotFoundException e) {
-            BUILD_VERSION = SharedConfig.buildVersion();
-            BUILD_VERSION_STRING = BuildConfig.VERSION_NAME;
-        }
-
-        if (!DEBUG_PRIVATE_VERSION && ApplicationLoader.applicationContext != null) {
+        if (ApplicationLoader.applicationContext != null && !DEBUG_PRIVATE_VERSION) {
             SharedPreferences sharedPreferences = ApplicationLoader.applicationContext.getSharedPreferences("systemConfig", Context.MODE_PRIVATE);
             LOGS_ENABLED = DEBUG_VERSION = sharedPreferences.getBoolean("logsEnabled", DEBUG_VERSION);
             if (LOGS_ENABLED) {

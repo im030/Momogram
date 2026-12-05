@@ -233,6 +233,7 @@ public class ConnectionsManager extends BaseController {
 
     public ConnectionsManager(int instance) {
         super(instance);
+        ensureNativeLibs();
         ConnectionsManager.native_setJava(instance);
         connectionState = native_getConnectionState(currentAccount);
         String deviceModel;
@@ -733,6 +734,7 @@ public class ConnectionsManager extends BaseController {
         native_setPushConnectionEnabled(currentAccount, value);
     }
     public void init(int version, int layer, int apiId, String deviceModel, String systemVersion, String appVersion, String langCode, String systemLangCode, String configPath, String logPath, String regId, String cFingerprint, int timezoneOffset, long userId, boolean userPremium, boolean enablePushConnection) {
+        ensureNativeLibs();
         final SharedPreferences preferences = ApplicationLoader.applicationContext.getSharedPreferences("mainconfig", Activity.MODE_PRIVATE);
         final ProxySettings proxySettings = ProxySettings.fromSharedPreferences(preferences);
         if (preferences.getBoolean("proxy_enabled", false) && proxySettings.isValid()) {
@@ -789,6 +791,12 @@ public class ConnectionsManager extends BaseController {
 
     private static boolean isMtprotoEngineEnabled(int account) {
         return org.telegram.messenger.AppGlobalConfig.mtprotoEngineAtStart(account);
+    }
+
+    private static void ensureNativeLibs() {
+        if (!NativeLoader.ensureLoaded(ApplicationLoader.applicationContext)) {
+            throw new RuntimeException("native libraries are not loaded");
+        }
     }
 
     public static void setLangCode(String langCode) {

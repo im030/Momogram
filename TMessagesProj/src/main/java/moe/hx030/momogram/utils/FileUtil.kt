@@ -1,6 +1,7 @@
 package moe.hx030.momogram.utils
 
 import android.os.Build
+import android.os.Process
 import okhttp3.internal.closeQuietly
 import org.telegram.messenger.ApplicationLoader
 import org.telegram.messenger.FileLog
@@ -168,97 +169,142 @@ object FileUtil {
     }
 
     @JvmStatic
-    fun extLib(name: String): File {
+    fun findLibInApk(name: String): String? {
 
-        val execFile = File(ApplicationLoader.applicationContext.applicationInfo.nativeLibraryDir, "lib$name.so")
+        val appInfo = ApplicationLoader.applicationContext.applicationInfo
 
-        if (execFile.isFile && execFile.canExecute()) return execFile
+        val apks = mutableListOf<String>()
 
-        val newFile = File(ApplicationLoader.getDataDirFixed(), "cache/lib/${execFile.name}")
+        appInfo.sourceDir?.let { apks.add(it) }
 
-        if (newFile.isFile) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
 
-            FileLog.d("lib already extracted: $newFile")
-
-            if (!newFile.canExecute()) {
-
-                newFile.setExecutable(true)
-
-            }
-
-            return newFile
+            appInfo.splitSourceDirs?.let { apks.addAll(it) }
 
         }
 
-        if (execFile.isFile) {
+        val abis = mutableListOf<String>()
 
-            FileLog.w("$execFile not executable")
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
 
-            if (!newFile.isFile) {
+            abis.addAll(Build.SUPPORTED_ABIS)
 
-                execFile.copyTo(newFile)
+        } else {
 
-            }
+            abis.add(Build.CPU_ABI)
 
-            if (!newFile.canExecute()) {
-
-                newFile.setExecutable(true)
-
-            }
-
-            return newFile
+            abis.add(Build.CPU_ABI2)
 
         }
 
-        if (!newFile.isFile) {
+        abis.removeAll { it.isEmpty() }
 
-            if (Build.VERSION.SDK_INT > Build.VERSION_CODES.M) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
 
-                Build.SUPPORTED_ABIS.forEachIndexed { index, abi ->
+            val is64BitProcess = Process.is64Bit()
 
-                    runCatching {
+            abis.sortBy { if (it.contains("64") == is64BitProcess) 0 else 1 }
 
-                        saveNonAsset("lib/$abi/${execFile.name}", execFile)
+        }
 
-                        FileLog.d("lib extracted with default abi$index ($abi): $execFile")
+        for (apk in apks) {
 
-                    }.onFailure {
+            try {
 
-                        FileLog.d("$abi: ${it.message ?: it.javaClass.simpleName}")
+                ZipFile(apk).use { zip ->
+
+                    for (abi in abis.distinct()) {
+
+                        val entry = "lib/$abi/$name"
+
+                        if (zip.getEntry(entry) != null) {
+
+                            FileLog.d("lib found in apk: $apk!/$entry")
+
+                            return "$apk!/$entry"
+
+                        }
 
                     }
 
                 }
 
-                error("library not found ${execFile.name}")
+            } catch (e: Throwable) {
+
+                FileLog.e("failed to open $apk", e)
 
             }
 
+        }
+
+        return null
+
+    }
+
+    @JvmStatic
+    fun extLib(name: String): File {
+
+        val soName = "lib$name.so"
+
+        val newFile = File(ApplicationLoader.getDataDirFixed(), "cache/lib/$soName")
+
+        newFile.parentFile?.mkdirs()
+
+        delete(newFile)
+
+        val abis = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            Build.SUPPORTED_ABIS.toList()
         } else {
+            listOf(Build.CPU_ABI, Build.CPU_ABI2).filter { it.isNotEmpty() }
+        }
 
-            runCatching {
+        val failures = mutableListOf<String>()
 
-                saveNonAsset("lib/${Build.CPU_ABI}/${execFile.name}", execFile)
+        for (abi in abis) {
 
-                FileLog.d("lib extracted with default abi (${Build.CPU_ABI}): $execFile")
+            val tmpFile = File(newFile.parentFile, "${newFile.name}.$abi.tmp")
 
-            }.recover {
+            try {
 
-                saveNonAsset("lib/${Build.CPU_ABI2}/${execFile.name}", execFile)
+                saveNonAsset("lib/$abi/$soName", tmpFile)
 
-                FileLog.d("lib extracted with abi2 (${Build.CPU_ABI2}): $execFile")
+                delete(newFile)
+
+                if (!tmpFile.renameTo(newFile)) {
+
+                    tmpFile.copyTo(newFile, overwrite = true)
+
+                    tmpFile.delete()
+
+                }
+
+                if (!newFile.canExecute()) {
+
+                    newFile.setExecutable(true)
+
+                }
+
+                FileLog.d("lib extracted with abi ($abi): $newFile")
+
+                return newFile
+
+            } catch (e: Throwable) {
+
+                tmpFile.delete()
+
+                delete(newFile)
+
+                val reason = "$abi: ${e.message ?: e.javaClass.simpleName}"
+
+                FileLog.d(reason)
+
+                failures.add(reason)
 
             }
 
         }
 
-        if (!execFile.canExecute()) {
-
-            execFile.setExecutable(true)
-
-        }
-
-        return execFile
+        error("library not found $soName (${failures.joinToString(", ")})")
 
     }
 
