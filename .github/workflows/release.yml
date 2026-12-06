@@ -517,6 +517,8 @@ jobs:
           git submodule status TMessagesProj/jni/third_party/libprisma > prisma_status
           git submodule status TMessagesProj/jni/third_party/sqlite > sqlite_status
           git submodule status TMessagesProj/jni/twidget/nova > nova_status
+          git submodule status TMessagesProj/jni/twidget/twidget > twidget_status
+          git submodule status TMessagesProj/jni/twidget/widget-sandbox > widget_sb_status
           git submodule status TMessagesProj/jni/tinyasr > tinyasr_status
           git submodule status TMessagesProj/jni/tinylid > tinylid_status
           git submodule status TMessagesProj/jni/mtproto-engine > mp_status
@@ -531,7 +533,8 @@ jobs:
                 openh264_status boringssl_status tdlib_status \
                 tlottie_status we_status prisma_status \
                 sqlite_status nova_status tinyasr_status \
-                tinylid_status mp_status
+                tinylid_status mp_status twidget_status \
+                widget_sb_status
             } | sha256sum | cut -d' ' -f1
           )
           echo "hash=$HASH" >> "$GITHUB_OUTPUT"
@@ -733,6 +736,8 @@ jobs:
           git submodule status TMessagesProj/jni/tinyasr > tinyasr_status
           git submodule status TMessagesProj/jni/tinylid > tinylid_status
           git submodule status TMessagesProj/jni/mtproto-engine > mp_status
+          git submodule status TMessagesProj/jni/twidget/twidget > twidget_status
+          git submodule status TMessagesProj/jni/twidget/widget-sandbox > widget_sb_status
       - name: Generate Native Cache Hash
         id: native-hash
         run: |
@@ -744,7 +749,8 @@ jobs:
                 openh264_status boringssl_status tdlib_status \
                 tlottie_status we_status prisma_status \
                 sqlite_status nova_status tinyasr_status \
-                tinylid_status mp_status
+                tinylid_status mp_status twidget_status \
+                widget_sb_status
             } | sha256sum | cut -d' ' -f1
           )
           echo "hash=$HASH" >> "$GITHUB_OUTPUT"

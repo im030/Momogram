@@ -17,6 +17,7 @@ function install() {
   rm -rf $DIR/$ABI
   mkdir -p $DIR/$ABI
   cp $OUT/$ABI/libtmessages*.so $DIR/$ABI
+  cp $OUT/$ABI/libtwidget*.so $DIR/$ABI
   echo ">> Install $DIR/$ABI/$(ls $DIR/$ABI)"
 }
 
