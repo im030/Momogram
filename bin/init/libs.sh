@@ -13,4 +13,4 @@ bin/init/libs/rust-bundle.sh
 bin/init/libs/wallet-engine.sh
 bin/init/libs/tdlib.sh
 bin/init/libs/sqlite.sh
-bin/init/libs/nova.sh
+bin/init/libs/twidget.sh
