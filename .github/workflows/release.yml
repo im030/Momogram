@@ -168,9 +168,12 @@ jobs:
       - name: Fetch Status
         run: |
           git submodule status TMessagesProj/jni/tlottie > tlottie_status
-          git submodule status TMessagesProj/jni/tlottie > tinyasr_status
-          git submodule status TMessagesProj/jni/tlottie > tinylid_status
-          git submodule status TMessagesProj/jni/tlottie > mp_status
+          git submodule status TMessagesProj/jni/tinyasr > tinyasr_status
+          git submodule status TMessagesProj/jni/tinylid > tinylid_status
+          git submodule status TMessagesProj/jni/mtproto-engine > mp_status
+          git submodule status TMessagesProj/jni/twidget/twidget > twidget_status
+          git submodule status TMessagesProj/jni/twidget/widget-sandbox > widget_sb_status
+          git ls-files -s -- TMessagesProj/jni/twidget/rust TMessagesProj/jni/twidget/client > twidget_client_status
       - name: Rust Bundle Cache
         id: cache
         uses: actions/cache@v5
@@ -180,7 +183,7 @@ jobs:
             TMessagesProj/jni/prebuild/lib/armeabi-v7a/libtgrust.a
             TMessagesProj/jni/prebuild/lib/x86/libtgrust.a
             TMessagesProj/jni/prebuild/lib/x86_64/libtgrust.a
-          key: ${{ hashFiles('tlottie_status', 'tinyasr_status', 'tinylid_status', 'mp_status') }}
+          key: ${{ hashFiles('tlottie_status', 'tinyasr_status', 'tinylid_status', 'mp_status', 'twidget_status', 'widget_sb_status', 'twidget_client_status') }}
       - name: Setup Android SDK Tools
         uses: android-actions/setup-android@v3
         if: steps.cache.outputs.cache-hit != 'true'
@@ -285,8 +288,8 @@ jobs:
           sudo apt-get update
           sudo apt-get install yasm nasm meson ninja-build -y || true
           ./run init libs sqlite
-  nova:
-    name: Native Build (nova)
+  twidget:
+    name: Native Build (twidget)
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -294,17 +297,21 @@ jobs:
         with:
           submodules: recursive
       - name: Fetch Status
-        run: git submodule status TMessagesProj/jni/twidget/nova > nova_status
-      - name: nova Cache
+        run: |
+          git submodule status TMessagesProj/jni/twidget/nova-safe > nova_status
+          git submodule status TMessagesProj/jni/twidget/twidget > twidget_status
+          git submodule status TMessagesProj/jni/twidget/widget-sandbox > widget_sb_status
+          git ls-files -s -- TMessagesProj/jni/twidget/rust TMessagesProj/jni/twidget/client > twidget_client_status
+      - name: twidget Cache
         id: cache
         uses: actions/cache@v5
         with:
           path: |
-            TMessagesProj/jni/prebuild/lib/arm64-v8a/libnova_embed_ffi.a
-            TMessagesProj/jni/prebuild/lib/armeabi-v7a/libnova_embed_ffi.a
-            TMessagesProj/jni/prebuild/lib/x86/libnova_embed_ffi.a
-            TMessagesProj/jni/prebuild/lib/x86_64/libnova_embed_ffi.a
-          key: ${{ hashFiles('nova_status') }}
+            TMessagesProj/jni/prebuild/lib/arm64-v8a/libtwidget_rust.a
+            TMessagesProj/jni/prebuild/lib/armeabi-v7a/libtwidget_rust.a
+            TMessagesProj/jni/prebuild/lib/x86/libtwidget_rust.a
+            TMessagesProj/jni/prebuild/lib/x86_64/libtwidget_rust.a
+          key: twidget-${{ hashFiles('nova_status', 'twidget_status', 'widget_sb_status', 'twidget_client_status', 'TMessagesProj/jni/prebuild/build_twidget_rust.sh', 'TMessagesProj/jni/prebuild/common.sh') }}
       - name: Setup Android SDK Tools
         uses: android-actions/setup-android@v3
         if: steps.cache.outputs.cache-hit != 'true'
@@ -321,8 +328,8 @@ jobs:
           echo "sdk.dir=${ANDROID_HOME}" > local.properties
           echo "ndk.dir=${ANDROID_HOME}/ndk/27.2.12479018" >> local.properties
           curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
-      - name: Install Nova Rust toolchain
-        working-directory: TMessagesProj/jni/twidget/nova
+      - name: Install twidget Rust toolchain
+        working-directory: TMessagesProj/jni/twidget/rust
         shell: bash
         run: |
           source "$HOME/.cargo/env"
@@ -339,7 +346,7 @@ jobs:
           components = toolchain.get("components", [])
           targets = set(toolchain.get("targets", []))
 
-          # Android targets required by Nova
+          # Android targets required by twidget
           targets.update([
               "aarch64-linux-android",
               "armv7-linux-androideabi",
@@ -371,7 +378,7 @@ jobs:
       - name: Native Build
         if: steps.cache.outputs.cache-hit != 'true'
         run: |
-          ./run init libs nova
+          ./run init libs twidget
   wallet-engine:
     name: Native Build (wallet engine)
     runs-on: ubuntu-latest
@@ -487,7 +494,7 @@ jobs:
       - rust-bundle
       - h264
       - wallet-engine
-      - nova
+      - twidget
       - sqlite
     strategy:
       matrix:
@@ -516,9 +523,10 @@ jobs:
           git submodule status TMessagesProj/jni/wallet-engine > we_status
           git submodule status TMessagesProj/jni/third_party/libprisma > prisma_status
           git submodule status TMessagesProj/jni/third_party/sqlite > sqlite_status
-          git submodule status TMessagesProj/jni/twidget/nova > nova_status
+          git submodule status TMessagesProj/jni/twidget/nova-safe > nova_status
           git submodule status TMessagesProj/jni/twidget/twidget > twidget_status
           git submodule status TMessagesProj/jni/twidget/widget-sandbox > widget_sb_status
+          git ls-files -s -- TMessagesProj/jni/twidget/rust TMessagesProj/jni/twidget/client > twidget_client_status
           git submodule status TMessagesProj/jni/tinyasr > tinyasr_status
           git submodule status TMessagesProj/jni/tinylid > tinylid_status
           git submodule status TMessagesProj/jni/mtproto-engine > mp_status
@@ -600,7 +608,7 @@ jobs:
             TMessagesProj/jni/prebuild/lib/armeabi-v7a/libtgrust.a
             TMessagesProj/jni/prebuild/lib/x86/libtgrust.a
             TMessagesProj/jni/prebuild/lib/x86_64/libtgrust.a
-          key: ${{ hashFiles('tlottie_status', 'tinyasr_status', 'tinylid_status', 'mp_status') }}
+          key: ${{ hashFiles('tlottie_status', 'tinyasr_status', 'tinylid_status', 'mp_status', 'twidget_status', 'widget_sb_status', 'twidget_client_status') }}
       - name: openh264 Cache
         uses: actions/cache@v5
         if: steps.cache.outputs.cache-hit != 'true'
@@ -636,16 +644,16 @@ jobs:
             TMessagesProj/jni/prebuild/lib/x86/libsqlite.a
             TMessagesProj/jni/prebuild/lib/x86_64/libsqlite.a
           key: ${{ hashFiles('sqlite_status') }}
-      - name: nova Cache
+      - name: twidget Cache
         uses: actions/cache@v5
         if: steps.cache.outputs.cache-hit != 'true'
         with:
           path: |
-            TMessagesProj/jni/prebuild/lib/arm64-v8a/libnova_embed_ffi.a
-            TMessagesProj/jni/prebuild/lib/armeabi-v7a/libnova_embed_ffi.a
-            TMessagesProj/jni/prebuild/lib/x86/libnova_embed_ffi.a
-            TMessagesProj/jni/prebuild/lib/x86_64/libnova_embed_ffi.a
-          key: ${{ hashFiles('nova_status') }}
+            TMessagesProj/jni/prebuild/lib/arm64-v8a/libtwidget_rust.a
+            TMessagesProj/jni/prebuild/lib/armeabi-v7a/libtwidget_rust.a
+            TMessagesProj/jni/prebuild/lib/x86/libtwidget_rust.a
+            TMessagesProj/jni/prebuild/lib/x86_64/libtwidget_rust.a
+          key: twidget-${{ hashFiles('nova_status', 'twidget_status', 'widget_sb_status', 'twidget_client_status', 'TMessagesProj/jni/prebuild/build_twidget_rust.sh', 'TMessagesProj/jni/prebuild/common.sh') }}
       - name: Install NDK
         if: steps.cache.outputs.cache-hit != 'true'
         run: |
@@ -732,12 +740,13 @@ jobs:
           git submodule status TMessagesProj/jni/wallet-engine > we_status
           git submodule status TMessagesProj/jni/third_party/libprisma > prisma_status
           git submodule status TMessagesProj/jni/third_party/sqlite > sqlite_status
-          git submodule status TMessagesProj/jni/twidget/nova > nova_status
+          git submodule status TMessagesProj/jni/twidget/nova-safe > nova_status
           git submodule status TMessagesProj/jni/tinyasr > tinyasr_status
           git submodule status TMessagesProj/jni/tinylid > tinylid_status
           git submodule status TMessagesProj/jni/mtproto-engine > mp_status
           git submodule status TMessagesProj/jni/twidget/twidget > twidget_status
           git submodule status TMessagesProj/jni/twidget/widget-sandbox > widget_sb_status
+          git ls-files -s -- TMessagesProj/jni/twidget/rust TMessagesProj/jni/twidget/client > twidget_client_status
       - name: Generate Native Cache Hash
         id: native-hash
         run: |
@@ -824,7 +833,7 @@ jobs:
             TMessagesProj/jni/prebuild/lib/armeabi-v7a/libtgrust.a
             TMessagesProj/jni/prebuild/lib/x86/libtgrust.a
             TMessagesProj/jni/prebuild/lib/x86_64/libtgrust.a
-          key: ${{ hashFiles('tlottie_status', 'tinyasr_status', 'tinylid_status', 'mp_status') }}
+          key: ${{ hashFiles('tlottie_status', 'tinyasr_status', 'tinylid_status', 'mp_status', 'twidget_status', 'widget_sb_status', 'twidget_client_status') }}
       - name: Fix Gradle Memory
         run: |
           sed -i -e "s/16384/6144/g" gradle.properties
