@@ -420,6 +420,12 @@ public final class DictationAsr {
         return isAllowed(account) && DictationModels.hasModels();
     }
 
+    /** On a background thread: asks the server for the speech models again, waiting a while for the list (the local
+     *  transcription can be available once it arrives). */
+    public static void fetchModels() {
+        DictationModels.fresh();
+    }
+
     /** Premium picks (default off: the server transcribes); without Premium it's always on the device (Cloud-based is
      *  Premium's), so buying or losing Premium switches to the other's. */
     public static boolean isLocalTranscription(int account) {

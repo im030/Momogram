@@ -250,6 +250,9 @@
     <string name="CheckMemLeak">Prompt to restart app when it uses more memory than it should</string>
     <string name="AlwaysLabelAnonAdmin">Always label anonymous admin in chat</string>
     <string name="WhisperLocal">Whisper (Local)</string>
+    <string name="TelegramLocal">Telegram (Local)</string>
+    <string name="TelegramLocalPreparing">Preparing Telegram (Local)...</string>
+    <string name="TelegramLocalUnavailable">Telegram (Local) speech models aren\'t available</string>
     <string name="WhisperLocalProcessing">Whisper (Local) is processing the message...</string>
     <string name="HideMessageRegex">Hide messages with regex</string>
     <string name="ReplyInPrivate">Reply in private</string>

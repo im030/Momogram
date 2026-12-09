@@ -60,6 +60,7 @@ import java.util.HashMap;
 import java.util.Objects;
 import java.util.function.BiConsumer;
 
+import moe.hx030.momogram.MomoConfig;
 import moe.hx030.momogram.helpers.WhisperHelper;
 
 public class TranscribeButton {
@@ -226,7 +227,7 @@ public class TranscribeButton {
         boolean processClick, toOpen = !shouldBeOpen;
         if (!shouldBeOpen) {
             processClick = !loading;
-            if ((premium || canTranscribeTrial(parent.getMessageObject()) || useLocal(parent.getMessageObject())) && parent.getMessageObject().isSent()) {
+            if ((premium || canTranscribeTrial(parent.getMessageObject()) || useLocal(parent.getMessageObject()) || isTelegramLocal(parent.getMessageObject())) && parent.getMessageObject().isSent()) {
                 setLoading(true, true);
             }
         } else {
@@ -241,7 +242,7 @@ public class TranscribeButton {
         pressed = false;
         if (processClick) {
             if (!premium && toOpen) {
-                if (canTranscribeTrial(parent.getMessageObject()) || useLocal(parent.getMessageObject()) || parent.getMessageObject() != null && parent.getMessageObject().messageOwner != null && !TextUtils.isEmpty(parent.getMessageObject().messageOwner.voiceTranscription)) {
+                if (canTranscribeTrial(parent.getMessageObject()) || useLocal(parent.getMessageObject()) || isTelegramLocal(parent.getMessageObject()) || parent.getMessageObject() != null && parent.getMessageObject().messageOwner != null && !TextUtils.isEmpty(parent.getMessageObject().messageOwner.voiceTranscription)) {
                     transcribePressed(parent.getMessageObject(), toOpen, parent.getDelegate());
                 } else {
                     if (parent.getDelegate() != null) {
@@ -715,6 +716,8 @@ public class TranscribeButton {
                 } else {
                     transcribeLocally(messageObject, delegate);
                 }
+            } else if (isTelegramLocal(messageObject) && !org.telegram.ui.Dictation.DictationAsr.isLocalTranscriptionAvailable(account)) {
+                prepareLocalTranscription(messageObject, open, delegate); // the models aren't known yet: fetch, then go on
             } else if (isSecret(messageObject)) {
                 localFailed(messageObject); // nothing to ask the server about: it has no such message
             } else {
@@ -947,8 +950,17 @@ public class TranscribeButton {
         if (messageObject == null || !messageObject.isVoice() && !messageObject.isRoundVideo()) return false;
         // a secret chat's messages aren't on the server: on the device whatever the setting says, or not at all
         final boolean local = isSecret(messageObject)
+            || MomoConfig.transcribeProvider.Int() == MomoConfig.TRANSCRIBE_TELEGRAM_LOCAL
             || org.telegram.ui.Dictation.DictationAsr.isLocalTranscription(messageObject.currentAccount);
         return local && org.telegram.ui.Dictation.DictationAsr.isLocalTranscriptionAvailable(messageObject.currentAccount)
+            && org.telegram.ui.Dictation.DictationAsr.fitsLocalTranscription(messageObject.getDuration());
+    }
+
+    /** Telegram (Local) picked in the settings for a message the device can transcribe, whether the models are known yet
+     *  or not (the tap then fetches them instead of falling back to the server). */
+    private static boolean isTelegramLocal(MessageObject messageObject) {
+        return MomoConfig.transcribeProvider.Int() == MomoConfig.TRANSCRIBE_TELEGRAM_LOCAL
+            && messageObject != null && (messageObject.isVoice() || messageObject.isRoundVideo())
             && org.telegram.ui.Dictation.DictationAsr.fitsLocalTranscription(messageObject.getDuration());
     }
 
@@ -1030,6 +1042,33 @@ public class TranscribeButton {
         }
         transcribeLocally(messageObject, null);
         NotificationCenter.getInstance(account).postNotificationName(NotificationCenter.voiceTranscriptionUpdate, messageObject);
+    }
+
+    /** Telegram (Local): the server's model list isn't here yet. Ask for it (in the background), say so, and go on with
+     *  the on-device transcription once it arrives. */
+    private static void prepareLocalTranscription(MessageObject messageObject, boolean open, ChatMessageCell.ChatMessageCellDelegate delegate) {
+        final int account = messageObject.currentAccount;
+        final BaseFragment fragment = LaunchActivity.getLastFragment();
+        final AlertDialog progressDlg = fragment == null ? null : new AlertDialog(fragment.getContext(), AlertDialog.ALERT_TYPE_SPINNER);
+        if (progressDlg != null) {
+            progressDlg.setTitle(LocaleController.getString(R.string.TelegramLocalPreparing));
+            progressDlg.setCanCancel(false);
+            progressDlg.show();
+        }
+        new Thread(() -> {
+            org.telegram.ui.Dictation.DictationAsr.fetchModels();
+            AndroidUtilities.runOnUIThread(() -> {
+                if (progressDlg != null) {
+                    progressDlg.dismiss();
+                }
+                if (org.telegram.ui.Dictation.DictationAsr.isLocalTranscriptionAvailable(account)) {
+                    transcribePressed(messageObject, open, delegate);
+                } else {
+                    localFailed(messageObject);
+                    WhisperHelper.showErrorDialog(new Exception(LocaleController.getString(R.string.TelegramLocalUnavailable)));
+                }
+            });
+        }, "TelegramLocalPrepare").start();
     }
 
     /** The voice file (downloaded first when it isn't yet) → tinyasr, the text growing piece by piece. */
@@ -1308,7 +1347,7 @@ public class TranscribeButton {
         if (WhisperHelper.useWorkersAi(messageObject.currentAccount) || WhisperHelper.useLocalModel(messageObject.currentAccount)) {
             return false;
         }
-        if (isFreeTranscribeInChat(messageObject) || useLocal(messageObject)) {
+        if (isFreeTranscribeInChat(messageObject) || useLocal(messageObject) || isTelegramLocal(messageObject)) {
             return false;
         }
         if (!TextUtils.isEmpty(messageObject.messageOwner.voiceTranscription)) {

@@ -84,6 +84,7 @@ public class MomoConfig {
     public static final int TRANSCRIBE_PREMIUM = 1;
     public static final int TRANSCRIBE_WORKERSAI = 2;
     public static final int TRANSCRIBE_LOCAL = 3;
+    public static final int TRANSCRIBE_TELEGRAM_LOCAL = 4;
 
     public static final int AUTO_DISMISS_DISABLED = 0;
     public static final int AUTO_DISMISS_ALL = 1;
@@ -838,7 +839,8 @@ public class MomoConfig {
                 getString(R.string.TranscribeProviderAuto),
                 getString(R.string.TelegramPremium),
                 getString(R.string.TranscribeProviderWorkersAI),
-                getString(R.string.WhisperLocal)
+                getString(R.string.WhisperLocal),
+                getString(R.string.TelegramLocal)
         };
         titleFolderIconOptions = new String[] {
                 getString(R.string.Disable),
