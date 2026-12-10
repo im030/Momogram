@@ -16,7 +16,9 @@ import org.telegram.tgnet.TLRPC;
 import org.telegram.tgnet.tl.TL_iv;
 import org.telegram.tgnet.tl.TL_keyboard;
 
+import java.io.File;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 
@@ -35,8 +37,22 @@ public class RichMessageForwardHelper {
     }
 
     public static boolean isEligible(ArrayList<MessageObject> messages) {
-        return messages != null && messages.size() == 1 && messages.get(0) != null &&
-                messages.get(0).messageOwner != null && messages.get(0).messageOwner.rich_message != null;
+        if (messages == null || messages.isEmpty()) {
+            return false;
+        }
+        int mediaCount = 0;
+        for (MessageObject message : messages) {
+            if (message == null || message.messageOwner == null || message.messageOwner.rich_message == null) {
+                return false;
+            }
+            TL_iv.RichMessage richMessage = message.messageOwner.rich_message;
+            boolean hasMedia = (richMessage.photos != null && !richMessage.photos.isEmpty())
+                    || (richMessage.documents != null && !richMessage.documents.isEmpty());
+            if (hasMedia && ++mediaCount > 1) {
+                return false;
+            }
+        }
+        return true;
     }
 
     public static boolean trySend(int account, ArrayList<MessageObject> messages, long peer, boolean notify, int scheduleDate,
@@ -46,7 +62,25 @@ public class RichMessageForwardHelper {
         if (!canUse(account) || !isEligible(messages)) {
             return false;
         }
-        TL_iv.RichMessage richMessage = messages.get(0).messageOwner.rich_message;
+        ArrayList<MessageObject> sorted = new ArrayList<>(messages);
+        Collections.sort(sorted, (o1, o2) -> {
+            int dateCompare = Integer.compare(o1.messageOwner.date, o2.messageOwner.date);
+            return dateCompare != 0 ? dateCompare : Integer.compare(o1.messageOwner.id, o2.messageOwner.id);
+        });
+        boolean anySent = false;
+        for (MessageObject message : sorted) {
+            if (sendSingleRichMessage(account, message.messageOwner.rich_message, peer, notify, scheduleDate,
+                    scheduleRepeatPeriod, replyToTopMsg, monoForumPeer, chatArguments, suggestionParams)) {
+                anySent = true;
+            }
+        }
+        return anySent;
+    }
+
+    private static boolean sendSingleRichMessage(int account, TL_iv.RichMessage richMessage, long peer, boolean notify,
+                                                 int scheduleDate, int scheduleRepeatPeriod, MessageObject replyToTopMsg,
+                                                 long monoForumPeer, SendMessageChatArguments chatArguments,
+                                                 MessageSuggestionParams suggestionParams) {
         ArrayList<MediaItem> media = collectMedia(account, richMessage);
         FormattedText text = toFormattedText(richMessage);
         if (media.isEmpty() && text.length() == 0) {
@@ -255,8 +289,9 @@ public class RichMessageForwardHelper {
     private static FormattedText formatBlocks(List<TL_iv.PageBlock> blocks) {
         TextBuilder builder = new TextBuilder();
         if (blocks != null) {
-            for (int i = 0; i < blocks.size(); i++) {
-                appendBlock(builder, blocks.get(i));
+            ArrayList<TL_iv.PageBlock> unwrapped = TL_iv.pageBlockGroup.unwrap(new ArrayList<>(blocks));
+            for (int i = 0; i < unwrapped.size(); i++) {
+                appendBlock(builder, unwrapped.get(i));
             }
         }
         return builder.build();
@@ -1037,8 +1072,11 @@ public class RichMessageForwardHelper {
                 for (int i = photo.sizes.size() - 1; i >= 0; i--) {
                     TLRPC.PhotoSize size = photo.sizes.get(i);
                     if (size != null && size.location != null) {
-                        item.path = FileLoader.getInstance(account).getPathToAttach(size.location, true).toString();
-                        break;
+                        File path = FileLoader.getInstance(account).getPathToAttach(size.location, true);
+                        if (path != null && path.length() > 0) {
+                            item.path = path.toString();
+                            break;
+                        }
                     }
                 }
             }
