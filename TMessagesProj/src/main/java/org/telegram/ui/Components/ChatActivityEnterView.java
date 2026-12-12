@@ -22934,8 +22934,20 @@ public class ChatActivityEnterView extends FrameLayout implements
     }
 
     public static void initDelAfterSend(String str) {
+        if (TextUtils.isEmpty(str) || TextUtils.isEmpty(str.trim())) {
+            return;
+        }
         String[] spl = str.split(",");
-        for (String s : spl) alwaysDeleteAfterSend.put(Long.valueOf(s), true);
+        for (String s : spl) {
+            if (TextUtils.isEmpty(s.trim())) {
+                continue;
+            }
+            try {
+                alwaysDeleteAfterSend.put(Long.valueOf(s.trim()), true);
+            } catch (NumberFormatException e) {
+                FileLog.e(e);
+            }
+        }
     }
 
     private static void setDelAfterSend(long did, boolean val) {
