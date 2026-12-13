@@ -38,6 +38,9 @@ public class SimBindController extends BaseController {
     private static final SimBindController[] Instance = new SimBindController[UserConfig.MAX_ACCOUNT_COUNT];
 
     public static SimBindController getInstance(int num) {
+        if (num < 0 || num >= Instance.length) {
+            num = Utilities.clamp(UserConfig.selectedAccount, Instance.length - 1, 0);
+        }
         SimBindController local = Instance[num];
         if (local == null) {
             synchronized (SimBindController.class) {
