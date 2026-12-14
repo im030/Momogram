@@ -306,6 +306,15 @@
     <string name="AutoReqStats">Auto banned %1$d and dismissed %2$d accounts</string>
     <string name="AutoReqStatsBanned">Auto banned %1$d accounts</string>
     <string name="AutoReqStatsDismissed">Auto dismissed %1$d accounts</string>
+    <string name="CheckFilterBypassChars">Check character ratio for spam</string>
+    <string name="CheckFilterBypassCharsDesc">Flags messages in enabled groups whose message, name or bio meets or exceeds the character ratio threshold. Admins and contacts are skipped.</string>
+    <string name="FilterBypassChars">Characters to count</string>
+    <string name="FilterBypassCharsDesc">Characters counted in message, name and bio</string>
+    <string name="FilterBypassCharsRatio">Character ratio threshold (%)</string>
+    <string name="FilterBypassCharsAction">Action on spam</string>
+    <string name="FilterBypassCharsActionBoth">Delete &amp; Ban</string>
+    <string name="FilterBypassCharsToggleOn">Char ratio filter: On</string>
+    <string name="FilterBypassCharsToggleOff">Char ratio filter: Off</string>
     <string name="UseSlowWhisperModel">Use bigger Whisper model</string>
     <string name="UseSlowWhisperModelDesc">Requires large amount of RAM, disable this option if the app crashes on transcribe</string>
     <string name="ConfirmDismissAllJoinRequests">Dismiss all join requests?</string>

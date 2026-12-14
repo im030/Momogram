@@ -515,6 +515,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
     private ActionBarMenuSubItem allMediaSpoilerItem;
     private ActionBarMenuSubItem muteToggleItem;
     private ActionBarMenuSubItem overrideForumItem;
+    private ActionBarMenuSubItem filterBypassCharsItem;
     private ImageView ttlIconView;
     private ActionBarMenuSubItem autoDeleteItem;
     AutoDeletePopupWrapper autoDeletePopupWrapper;
@@ -681,6 +682,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
     private final static int fban = 1008;
     private final static int mute_acc = 1009;
     private final static int override_forum = 1010;
+    private final static int filter_bypass_chars = 1011;
 
     private Rect rect = new Rect();
 
@@ -3598,6 +3600,22 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                             .create();
 
                     dialog.show();
+                } else if (id == filter_bypass_chars) {
+                    long did = getDialogId();
+                    if (MomoConfig.filterBypassCharsGroupsData.contains(did)) {
+                        MomoConfig.filterBypassCharsGroupsData.remove(did);
+                        if (filterBypassCharsItem != null) {
+                            filterBypassCharsItem.setIcon(R.drawable.outline_shield_plain_24);
+                            filterBypassCharsItem.setText(LocaleController.getString(R.string.FilterBypassCharsToggleOff));
+                        }
+                    } else {
+                        MomoConfig.filterBypassCharsGroupsData.add(did);
+                        if (filterBypassCharsItem != null) {
+                            filterBypassCharsItem.setIcon(R.drawable.outline_shield_check);
+                            filterBypassCharsItem.setText(LocaleController.getString(R.string.FilterBypassCharsToggleOn));
+                        }
+                    }
+                    MomoConfig.saveFilterBypassCharsGroups();
                 }
             }
         });
@@ -14119,6 +14137,19 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 }
                 overrideForumItem = otherItem.addSubItem(override_forum, R.drawable.msg_topics,
                         LocaleController.getString(R.string.OverrideForumStyle));
+            }
+            if (chat != null && chat.megagroup
+                    && (ChatObject.canUserDoAdminAction(chat, ChatObject.ACTION_DELETE_MESSAGES)
+                    || ChatObject.canUserDoAdminAction(chat, ChatObject.ACTION_BLOCK_USERS))) {
+                if (!addedGap) {
+                    addedGap = true;
+                    otherItem.addColoredGap();
+                }
+                boolean filterEnabled = MomoConfig.filterBypassCharsGroupsData.contains(getDialogId());
+                int filterIcon = filterEnabled ? R.drawable.outline_shield_check : R.drawable.outline_shield_plain_24;
+                int filterText = filterEnabled ? R.string.FilterBypassCharsToggleOn : R.string.FilterBypassCharsToggleOff;
+                filterBypassCharsItem = otherItem.addSubItem(filter_bypass_chars, filterIcon,
+                        LocaleController.getString(filterText));
             }
         }
         if (!isPulledDown) {

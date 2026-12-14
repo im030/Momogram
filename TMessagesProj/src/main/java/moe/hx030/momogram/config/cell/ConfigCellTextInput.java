@@ -25,6 +25,7 @@ public class ConfigCellTextInput extends AbstractConfigCell {
     private final String title;
     private final Runnable callback, onClickCustom;
     private final Function<String, String> inputChecker;
+    private boolean enabled = true;
 
     public ConfigCellTextInput(String customTitle, ConfigItem bind, String hint) {
         this(customTitle, bind, hint, null, null);
@@ -62,7 +63,14 @@ public class ConfigCellTextInput extends AbstractConfigCell {
     }
 
     public boolean isEnabled() {
-        return true;
+        return enabled;
+    }
+
+    public void setEnabled(boolean v) {
+        enabled = v;
+        if (cellGroup.listAdapter != null) {
+            cellGroup.listAdapter.notifyDataSetChanged();
+        }
     }
 
     public void onBindViewHolder(RecyclerView.ViewHolder holder) {
@@ -72,9 +80,12 @@ public class ConfigCellTextInput extends AbstractConfigCell {
             value = value.substring(0, 14) + "...";
         }
         cell.setTextAndValue(title, value, cellGroup.needSetDivider(this));
+        cell.setEnabled(enabled);
     }
 
     public void onClick() {
+        if (!enabled) return;
+
         if (onClickCustom != null) {
             try {
                 onClickCustom.run();

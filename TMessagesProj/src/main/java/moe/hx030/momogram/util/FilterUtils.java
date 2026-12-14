@@ -4,6 +4,7 @@ import android.text.TextUtils;
 import android.util.Log;
 
 import org.telegram.messenger.AndroidUtilities;
+import org.telegram.messenger.ChatObject;
 import org.telegram.messenger.ContactsController;
 import org.telegram.messenger.MessageObject;
 import org.telegram.messenger.MessagesController;
@@ -13,11 +14,15 @@ import org.telegram.messenger.UserObject;
 import org.telegram.messenger.Utilities;
 import org.telegram.tgnet.TLObject;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.ui.ChatActivity;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Iterator;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CountDownLatch;
@@ -176,6 +181,142 @@ public class FilterUtils {
             }
         }
         return false;
+    }
+
+    private static String cachedFilterBypassCharsStr = null;
+    private static HashSet<Integer> cachedFilterBypassCharSet = null;
+    private static final LinkedHashSet<String> processedSpamKeys = new LinkedHashSet<>();
+
+    private static HashSet<Integer> getFilterBypassCharSet() {
+        String s = MomoConfig.filterBypassChars.String();
+        if (cachedFilterBypassCharSet != null && Objects.equals(s, cachedFilterBypassCharsStr)) {
+            return cachedFilterBypassCharSet;
+        }
+        cachedFilterBypassCharsStr = s;
+        cachedFilterBypassCharSet = new HashSet<>();
+        if (s != null) {
+            for (int i = 0; i < s.length(); i++) {
+                cachedFilterBypassCharSet.add((int) s.charAt(i));
+            }
+        }
+        return cachedFilterBypassCharSet;
+    }
+
+    private static boolean exceedsRatio(HashSet<Integer> charSet, String str, int thresholdPercent) {
+        if (charSet == null || charSet.isEmpty() || str == null || str.isEmpty()) return false;
+        int count = 0;
+        for (int i = 0; i < str.length(); i++) {
+            if (charSet.contains((int) str.charAt(i))) count++;
+        }
+        return count * 100L >= (long) thresholdPercent * str.length();
+    }
+
+    // Strings too short for the threshold to require more than one bypass char are skipped
+    // (a single bypass char would trip the ratio on every message). Max "short" length = 100 / threshold,
+    // e.g. 30% -> <= 3 chars, 50% -> <= 2, 90% -> <= 1.
+    private static boolean exceedsRatioField(HashSet<Integer> charSet, String str, int thresholdPercent) {
+        if (str == null || str.isEmpty()) return false;
+        if (thresholdPercent > 0 && str.length() <= 100 / thresholdPercent) return false;
+        return exceedsRatio(charSet, str, thresholdPercent);
+    }
+
+    private static synchronized boolean markSpamHandled(long dialogId, int msgId) {
+        String key = dialogId + ":" + msgId;
+        if (!processedSpamKeys.add(key)) return false;
+        if (processedSpamKeys.size() > 200) {
+            Iterator<String> it = processedSpamKeys.iterator();
+            if (it.hasNext()) {
+                it.next();
+                it.remove();
+            }
+        }
+        return true;
+    }
+
+    private static void actOnSpam(int currentAccount, MessageObject messageObject, TLRPC.User user, long chatId, long dialogId) {
+        int action = MomoConfig.filterBypassCharsAction.Int();
+        TLRPC.Chat chat = MessagesController.getInstance(currentAccount).getChat(chatId);
+        boolean canDelete = chat != null && ChatObject.canUserDoAdminAction(chat, ChatObject.ACTION_DELETE_MESSAGES);
+        boolean canBan = chat != null && ChatObject.canUserDoAdminAction(chat, ChatObject.ACTION_BLOCK_USERS);
+
+        boolean doDelete = (action == 0 || action == 2) && canDelete;
+        boolean doBan = (action == 1 || action == 2) && canBan;
+        if (!doDelete && !doBan) return;
+
+        // only mark when an action can fire, so a later permission change still gets retried
+        if (!markSpamHandled(dialogId, messageObject.getId())) return;
+
+        MessagesController messagesController = MessagesController.getInstance(currentAccount);
+
+        if (doDelete) {
+            ArrayList<Integer> ids = new ArrayList<>(1);
+            ids.add(messageObject.getId());
+            messagesController.deleteMessages(ids, null, null, dialogId, (int) messageObject.getTopicId(), true, ChatActivity.MODE_DEFAULT);
+        }
+
+        if (doBan) {
+            messagesController.banUserFromChat(chatId, user, (response, error) -> {
+                if (error != null) {
+                    Log.e("030-filter", String.format("ban err %d: %s", error.code, error.text));
+                }
+            });
+        }
+    }
+
+    public static void filterGroupChars(int currentAccount, MessageObject messageObject, TLRPC.updates_Difference diff) {
+        if (!MomoConfig.checkFilterBypassChars.Bool()) return;
+        if (messageObject == null || messageObject.messageOwner == null) return;
+
+        long dialogId = messageObject.getDialogId();
+        if (!MomoConfig.filterBypassCharsGroupsData.contains(dialogId)) return;
+
+        if (messageObject.isOutOwner()) return;
+        if (messageObject.messageOwner.action != null) return;
+        if (!(messageObject.messageOwner.from_id instanceof TLRPC.TL_peerUser)) return;
+
+        long senderId = ((TLRPC.TL_peerUser) messageObject.messageOwner.from_id).user_id;
+        if (senderId <= 0) return;
+
+        MessagesController messagesController = MessagesController.getInstance(currentAccount);
+        TLRPC.User user = messagesController.getUser(senderId);
+        if (user == null && diff != null && diff.users != null) {
+            for (TLRPC.User u : diff.users) {
+                if (u != null && u.id == senderId) {
+                    user = u;
+                    break;
+                }
+            }
+        }
+        if (user == null) return;
+        final TLRPC.User senderUser = user;
+
+        long chatId = messageObject.getChatId();
+        if (messagesController.isAdmin(chatId, senderId)) return;
+        if (ContactsController.getInstance(currentAccount).isContact(senderId)) return;
+
+        HashSet<Integer> charSet = getFilterBypassCharSet();
+        if (charSet == null || charSet.isEmpty()) return;
+        int threshold = MomoConfig.filterBypassCharsRatio.Int();
+
+        String text = messageObject.messageOwner.message;
+        boolean syncSpam = exceedsRatioField(charSet, text, threshold)
+                || exceedsRatioField(charSet, senderUser.first_name, threshold)
+                || exceedsRatioField(charSet, senderUser.last_name, threshold);
+
+        TLRPC.UserFull uf = messagesController.getUserFull(senderId);
+        if (uf != null) {
+            if (syncSpam || exceedsRatioField(charSet, uf.about, threshold)) {
+                actOnSpam(currentAccount, messageObject, senderUser, chatId, dialogId);
+            }
+        } else if (syncSpam) {
+            actOnSpam(currentAccount, messageObject, senderUser, chatId, dialogId);
+        } else {
+            messagesController.loadFullUser(senderUser, 0, true, full -> {
+                if (full != null && exceedsRatioField(charSet, full.about, threshold)) {
+                    actOnSpam(currentAccount, messageObject, senderUser, chatId, dialogId);
+                }
+            });
+        }
     }
 
 }

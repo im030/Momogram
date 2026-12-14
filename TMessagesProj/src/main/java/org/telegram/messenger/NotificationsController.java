@@ -1213,6 +1213,8 @@ public class NotificationsController extends BaseController implements Notificat
 
                 if (FilterUtils.filterPM(currentAccount, messageObject, diff) == FilterUtils.Result.Blocked) continue;
 
+                FilterUtils.filterGroupChars(currentAccount, messageObject, diff);
+
                 if (messageObject.isStoryPush) {
                     long date = messageObject.messageOwner == null ? System.currentTimeMillis() : messageObject.messageOwner.date * 1000L;
                     long dialogId = messageObject.getDialogId();

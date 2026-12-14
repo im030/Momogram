@@ -110,6 +110,10 @@ public class MomoAntiSpamSettingsActivity extends MomoSettingsBaseActivity {
             MomoConfig.autoDismissSuggestedChats, MomoConfig.autoDismissSuggestedChatsOptions, null));
     private final AbstractConfigCell triggerFilterRow = cellGroup.appendCell(new ConfigCellSelectBox(LocaleController.getString(R.string.TriggerFilterForAllStoredChats), null, null,
             () -> ModUtil.filterJoinRequestsJob(false)));
+    private final AbstractConfigCell checkFilterBypassCharsRow = cellGroup.appendCell(new ConfigCellTextCheck(MomoConfig.checkFilterBypassChars, LocaleController.getString(R.string.CheckFilterBypassCharsDesc)));
+    private final AbstractConfigCell filterBypassCharsRow = cellGroup.appendCell(new ConfigCellTextInput(null, MomoConfig.filterBypassChars, LocaleController.getString(R.string.FilterBypassCharsDesc)));
+    private final AbstractConfigCell filterBypassCharsRatioRow = cellGroup.appendCell(new ConfigCellCustom(CellGroup.ITEM_TYPE_TEXT_SETTINGS_CELL, true));
+    private final AbstractConfigCell filterBypassCharsActionRow = cellGroup.appendCell(new ConfigCellSelectBox(null, MomoConfig.filterBypassCharsAction, MomoConfig.filterBypassCharsActionOptions, null));
     private final AbstractConfigCell dividerAdmins = cellGroup.appendCell(new ConfigCellDivider());
 
     private final AbstractConfigCell headerDebug = cellGroup.appendCell(new ConfigCellHeader(LocaleController.getString(R.string.DebugMenu)));
@@ -122,9 +126,32 @@ public class MomoAntiSpamSettingsActivity extends MomoSettingsBaseActivity {
     public boolean onFragmentCreate() {
         super.onFragmentCreate();
 
+        syncFilterBypassRowsEnabled();
         updateRows();
 
         return true;
+    }
+
+    private void syncFilterBypassRowsEnabled() {
+        boolean on = MomoConfig.checkFilterBypassChars.Bool();
+        if (filterBypassCharsRow instanceof ConfigCellTextInput c) c.setEnabled(on);
+        if (filterBypassCharsRatioRow instanceof ConfigCellCustom c) c.setEnabled(on);
+        if (filterBypassCharsActionRow instanceof ConfigCellSelectBox c) c.setEnabled(on);
+    }
+
+    private void showRatioPicker(View view) {
+        final int[] percentages = {10, 20, 30, 40, 50, 60, 70, 80, 90};
+        String[] options = new String[percentages.length];
+        for (int i = 0; i < percentages.length; i++) options[i] = percentages[i] + "%";
+        PopupBuilder builder = new PopupBuilder(view);
+        builder.setItems(options, (i, s) -> {
+            MomoConfig.filterBypassCharsRatio.setConfigInt(percentages[i]);
+            if (listAdapter != null) {
+                listAdapter.notifyItemChanged(cellGroup.rows.indexOf(filterBypassCharsRatioRow));
+            }
+            return Unit.INSTANCE;
+        });
+        builder.show();
     }
 
     @SuppressLint("NewApi")
@@ -176,6 +203,10 @@ public class MomoAntiSpamSettingsActivity extends MomoSettingsBaseActivity {
                 } else if (position == cellGroup.rows.indexOf(autoBanDelAccFromReqRow)) {
                     ((ConfigCellSelectBox) triggerFilterRow).setEnabled(!MomoConfig.autoDismissJoinReq.Bool());
                     ((ConfigCellTextCheck) a).onClick((TextCheckCell) view);
+                } else if (position == cellGroup.rows.indexOf(checkFilterBypassCharsRow)) {
+                    ((ConfigCellTextCheck) a).onClick((TextCheckCell) view);
+                    syncFilterBypassRowsEnabled();
+                    updateRows();
                 } else {
                     ((ConfigCellTextCheck) a).onClick((TextCheckCell) view);
                 }
@@ -192,6 +223,9 @@ public class MomoAntiSpamSettingsActivity extends MomoSettingsBaseActivity {
                     }
                 }
             } else if (a instanceof ConfigCellCustom) { // Custom onclick
+                if (position == cellGroup.rows.indexOf(filterBypassCharsRatioRow) && a.isEnabled()) {
+                    showRatioPicker(view);
+                }
             }
         });
 
@@ -400,6 +434,12 @@ public class MomoAntiSpamSettingsActivity extends MomoSettingsBaseActivity {
             String currentText = null;
             if (a != null) {
                 if (a instanceof ConfigCellCustom) {
+                    if (position == cellGroup.rows.indexOf(filterBypassCharsRatioRow) && holder.itemView instanceof TextSettingsCell) {
+                        TextSettingsCell textCell = (TextSettingsCell) holder.itemView;
+                        textCell.setTextAndValue(LocaleController.getString(R.string.FilterBypassCharsRatio),
+                                MomoConfig.filterBypassCharsRatio.Int() + "%", cellGroup.needSetDivider(a));
+                        textCell.setEnabled(((ConfigCellCustom) a).isEnabled());
+                    }
                 } else {
                     // Default binds
                     a.onBindViewHolder(holder);

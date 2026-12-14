@@ -437,8 +437,16 @@ public class MomoConfig {
     public static Pattern autoDismissRegexPattern;
     public static ConfigItem autoDismissSuggestedChats = addConfig(R.string.AutoDismissSuggestedChats, "AutoDismissSuggestedChats", configTypeInt, ANTI_SPAM, AUTO_DISMISS_DISABLED);
     public static String[] autoDismissSuggestedChatsOptions = null;
+    public static ConfigItem checkFilterBypassChars = addConfig(R.string.CheckFilterBypassChars, "CheckFilterBypassChars", configTypeBool, ANTI_SPAM, false);
+    public static ConfigItem filterBypassChars = addConfig(R.string.FilterBypassChars, "FilterBypassChars", configTypeString, ANTI_SPAM,
+            " ,'.㊣★☆◆◇♪♫⚡❤❥✿☞①②③④⑤【】〖〗▓░♛ⅠⅡⅢ");
+    public static ConfigItem filterBypassCharsRatio = addConfig(R.string.FilterBypassCharsRatio, "FilterBypassCharsRatio", configTypeInt, ANTI_SPAM, 30);
+    public static ConfigItem filterBypassCharsAction = addConfig(R.string.FilterBypassCharsAction, "FilterBypassCharsAction", configTypeInt, ANTI_SPAM, 2);
+    public static String[] filterBypassCharsActionOptions = null;
 
     // internal
+    public static ConfigItem filterBypassCharsGroups = addConfig("filterBypassCharsGroups", configTypeString, "");
+    public static final java.util.concurrent.CopyOnWriteArrayList<Long> filterBypassCharsGroupsData = new java.util.concurrent.CopyOnWriteArrayList<>();
     public static ConfigItem nextPromptUpdateTime = addConfig("nextPromptUpdateTime", configTypeLong, 0L);
     public static ConfigItem cachePath = addConfig(R.string.StoragePath, "cache_path", configTypeString, "");
     public static ConfigItem customAllChatsName = addConfig("CustomAllChatsName", configTypeString, "");
@@ -857,6 +865,11 @@ public class MomoConfig {
                 getString(R.string.AllChatsShort),
                 getString(R.string.AutoDismissSuggestedChatsByRule)
         };
+        filterBypassCharsActionOptions = new String[] {
+                getString(R.string.Delete),
+                getString(R.string.Ban),
+                getString(R.string.FilterBypassCharsActionBoth)
+        };
         disableNumberRoundingOptions = new String[] {
                 getString(R.string.Enable),
                 getString(R.string.DisableNumRounding),
@@ -992,6 +1005,27 @@ public class MomoConfig {
         searchBlacklist.setConfigString(str.substring(1, str.length() - 1));
     }
 
+    public static void applyFilterBypassCharsGroups() {
+        filterBypassCharsGroupsData.clear();
+        String str = filterBypassCharsGroups.String();
+        if (str == null) return;
+        for (String q : str.split(",")) {
+            if (q.isBlank()) continue;
+            try {
+                filterBypassCharsGroupsData.add(Long.valueOf(q.trim()));
+            } catch (Exception ignored) {}
+        }
+    }
+
+    public static void saveFilterBypassCharsGroups() {
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < filterBypassCharsGroupsData.size(); i++) {
+            if (i > 0) sb.append(',');
+            sb.append(filterBypassCharsGroupsData.get(i));
+        }
+        filterBypassCharsGroups.setConfigString(sb.toString());
+    }
+
     public static void applyPerformanceClassOverride(Integer c) {
         if (c == null && (c = MomoConfig.perfClassOverride.Int()) == -1) return;
         SharedConfig.overrideDevicePerformanceClass((c == 0) ? -1 : (c - 1));
@@ -1111,6 +1145,7 @@ public class MomoConfig {
             updatePreferredTranslateTargetLangList();
             applyCustomGetQueryBlacklist();
             applySearchBlacklist();
+            applyFilterBypassCharsGroups();
             applyPerformanceClassOverride(null);
             loadCustomAllChatsText();
             if (aidlOnLaunch.Bool() && translationProvider.Int() == Translator.providerFirefox) {

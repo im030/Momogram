@@ -61,7 +61,7 @@ public class ConfigCellSelectBox extends AbstractConfigCell {
 
     public void setEnabled(boolean v) {
         enabled = v;
-        cell.setEnabled(v);
+        if (cell != null) cell.setEnabled(v);
     }
 
     public void onBindViewHolder(RecyclerView.ViewHolder holder) {
@@ -71,9 +71,12 @@ public class ConfigCellSelectBox extends AbstractConfigCell {
             valueText = selectList[bindConfig.Int()];
         }
         cell.setTextAndValue(title, valueText, cellGroup.needSetDivider(this));
+        cell.setEnabled(enabled);
     }
 
     public void onClickWithDialog(Context ctx) {
+        if (!enabled) return;
+
         ctxCustom = ctx;
         Context context = ctxCustom != null ? ctxCustom : cellGroup.thisFragment.getParentActivity();
         if (context == null)
@@ -115,6 +118,8 @@ public class ConfigCellSelectBox extends AbstractConfigCell {
     }
 
     public void onClick(View view) {
+        if (!enabled) return;
+
         if (onClickCustom != null) {
             try {
                 onClickCustom.run();
