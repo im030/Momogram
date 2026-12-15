@@ -624,7 +624,7 @@ public class MomoChatSettingsActivity extends MomoSettingsBaseActivity implement
         linearLayoutInviteContainer.setOrientation(LinearLayout.VERTICAL);
         linearLayout.addView(linearLayoutInviteContainer, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
 
-        int count = 7;
+        int count = 8;
         for (int a = 0; a < count; a++) {
             TextCheckCell textCell = new TextCheckCell(context);
             switch (a) {
@@ -657,6 +657,10 @@ public class MomoChatSettingsActivity extends MomoSettingsBaseActivity implement
                 }
                 case 6: {
                     textCell.setTextAndCheck(LocaleController.getString(R.string.FBan), MomoConfig.showFBan.Bool(), false);
+                    break;
+                }
+                case 7: {
+                    textCell.setTextAndCheck(LocaleController.getString(R.string.TranslateFrom), MomoConfig.profileShowTranslateFrom.Bool(), false);
                 }
             }
             textCell.setTag(a);
@@ -691,6 +695,10 @@ public class MomoChatSettingsActivity extends MomoSettingsBaseActivity implement
                     }
                     case 6: {
                         textCell.setChecked(MomoConfig.showFBan.toggleConfigBool());
+                        break;
+                    }
+                    case 7: {
+                        textCell.setChecked(MomoConfig.profileShowTranslateFrom.toggleConfigBool());
                         break;
                     }
                 }

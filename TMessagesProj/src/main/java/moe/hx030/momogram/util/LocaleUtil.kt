@@ -126,6 +126,32 @@ object LocaleUtil {
         return loc;
     }
 
+    /**
+     * Normalizes a language code for comparison: lowercase, '_' separated, with the Chinese
+     * script/region families canonicalized (zh-Hant/zh-HK/zh-MO -> zh_tw, zh-Hans/zh-CN -> zh_cn).
+     */
+    @JvmStatic
+    fun langKey(code: String): String {
+        var c = code.trim().lowercase().replace('-', '_')
+        when (c) {
+            "zh_hant", "zh_hant_tw", "zh_hk", "zh_mo", "zh_tw" -> c = "zh_tw"
+            "zh_hans", "zh_hans_cn", "zh_cn" -> c = "zh_cn"
+        }
+        return c
+    }
+
+    /** Whether [code] matches any entry of the preferred list (exact key or family prefix, e.g. "zh" covers "zh_tw"). */
+    @JvmStatic
+    fun matchesPreferredLang(code: String, preferred: List<String>?): Boolean {
+        if (preferred == null || preferred.isEmpty()) return true
+        val k = langKey(code)
+        for (p in preferred) {
+            if (p.isEmpty()) continue
+            if (k == p || k.startsWith(p + "_")) return true
+        }
+        return false
+    }
+
     @JvmStatic
     fun getSystemDefaultLocaleInfo(fallback: LocaleInfo?): LocaleInfo? {
         val controller = LocaleController.getInstance()

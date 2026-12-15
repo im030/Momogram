@@ -21,13 +21,21 @@ public class ChatLanguage {
 
     public Boolean alwaysTranslateBeforeSend;
 
+    /** Source language code for this chat; null means "not set" (use the global default), "" means explicit Auto. */
+    public String fromLanguage;
+
     public ChatLanguage() {
     }
 
     public ChatLanguage(long chatId, String language, boolean alwaysTranslateBeforeSend) {
+        this(chatId, language, alwaysTranslateBeforeSend, null);
+    }
+
+    public ChatLanguage(long chatId, String language, boolean alwaysTranslateBeforeSend, String fromLanguage) {
         this.chatId = chatId;
         this.language = language;
         this.alwaysTranslateBeforeSend = alwaysTranslateBeforeSend;
+        this.fromLanguage = fromLanguage;
     }
 
     // @Override
@@ -36,6 +44,7 @@ public class ChatLanguage {
         document.put("chatId", chatId);
         document.put("language", language);
         document.put("alwaysTranslateBeforeSend", alwaysTranslateBeforeSend);
+        document.put("fromLanguage", fromLanguage);
         return document;
     }
 
@@ -48,6 +57,7 @@ public class ChatLanguage {
         } else {
             alwaysTranslateBeforeSend = false;
         }
+        fromLanguage = document.containsKey("fromLanguage") ? (String) document.get("fromLanguage") : null;
     }
 
 }

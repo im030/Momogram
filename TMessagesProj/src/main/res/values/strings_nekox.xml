@@ -45,6 +45,9 @@
     <string name="GoogleCloudTransKeyNotice">If you set up a Google Cloud Trans Key, the cloud translation API will be called instead of submitting a fake form to the web version when translating (faster, stable and saving traffic).</string>
     <string name="TransToLang">Translation target language</string>
     <string name="TransInputToLang">Translation input target language</string>
+    <string name="TransFromLang">Translation source language</string>
+    <string name="TranslateFrom">Translate from</string>
+    <string name="TranslateSourceAuto">Auto (detect)</string>
     <string name="More">More</string>
     <string name="NekoXUpdatesChannel">Updates Channel</string>
     <string name="ShowIdAndDc">Show ID / DC in profile</string>

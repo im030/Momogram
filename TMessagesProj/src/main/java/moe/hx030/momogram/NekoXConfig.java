@@ -46,6 +46,7 @@ import java.util.stream.Collectors;
 import moe.hx030.momogram.util.ArrayUtil;
 import moe.hx030.momogram.database.NitritesKt;
 import moe.hx030.momogram.helpers.CustomStatusHelper;
+import moe.hx030.momogram.transtale.TranslatorKt;
 import moe.hx030.momogram.util.StrUtil;
 
 public class NekoXConfig {
@@ -214,14 +215,11 @@ public class NekoXConfig {
     public static String formatLang(String name) {
         if (name == null || name.isEmpty()) {
             return LocaleController.getString(R.string.Default);
-        } else {
-            if (name.contains("-")) {
-                String sub = StrUtil.getSubString(name, null, "-");
-                return new Locale(sub, sub).getDisplayName(LocaleController.getInstance().currentLocale);
-            } else {
-                return new Locale(name).getDisplayName(LocaleController.getInstance().currentLocale);
-            }
         }
+        // Shared parsing with the translation stack (BCP-47 aware, zh-TW default for bare zh)
+        // so the displayed name matches what translation actually uses.
+        Locale locale = TranslatorKt.getCode2Locale(name);
+        return locale.getDisplayName(LocaleController.getInstance().currentLocale);
     }
 
     public static Typeface getSystemEmojiTypeface() {

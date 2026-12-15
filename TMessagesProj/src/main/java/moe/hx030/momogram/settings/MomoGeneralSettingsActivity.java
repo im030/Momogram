@@ -104,6 +104,7 @@ public class MomoGeneralSettingsActivity extends MomoSettingsBaseActivity {
     private final AbstractConfigCell useTelegramTranslateInChatRow = cellGroup.appendCell(new ConfigCellTextCheck(MomoConfig.useTelegramTranslateInChat));
     private final AbstractConfigCell translateToLangRow = cellGroup.appendCell(new ConfigCellCustom(CellGroup.ITEM_TYPE_TEXT_SETTINGS_CELL, true));
     private final AbstractConfigCell translateInputToLangRow = cellGroup.appendCell(new ConfigCellCustom(CellGroup.ITEM_TYPE_TEXT_SETTINGS_CELL, true));
+    private final AbstractConfigCell translateFromLangRow = cellGroup.appendCell(new ConfigCellCustom(CellGroup.ITEM_TYPE_TEXT_SETTINGS_CELL, true));
     private final AbstractConfigCell googleCloudTranslateKeyRow = cellGroup.appendCell(new ConfigCellTextDetail(MomoConfig.googleCloudTranslateKey, (view, position) -> {
         customDialog_BottomInputString(position, MomoConfig.googleCloudTranslateKey, LocaleController.getString(R.string.GoogleCloudTransKeyNotice), "Key");
     }, LocaleController.getString(R.string.UsernameEmpty)));
@@ -368,6 +369,12 @@ public class MomoGeneralSettingsActivity extends MomoSettingsBaseActivity {
                         return Unit.INSTANCE;
                     });
                     builder.show();
+                } else if (position == cellGroup.rows.indexOf(translateFromLangRow)) {
+                    Translator.showSourceLangSelect(view, code -> {
+                        MomoConfig.translateFromLang.setConfigString(code);
+                        listAdapter.notifyItemChanged(position);
+                        return Unit.INSTANCE;
+                    });
                 } else if (position == cellGroup.rows.indexOf(translateToLangRow) || position == cellGroup.rows.indexOf(translateInputToLangRow)) {
                     Translator.showTargetLangSelect(view, position == cellGroup.rows.indexOf(translateInputToLangRow), (locale) -> {
                         if (position == cellGroup.rows.indexOf(translateToLangRow)) {
@@ -803,6 +810,12 @@ public class MomoGeneralSettingsActivity extends MomoSettingsBaseActivity {
                             textCell.setTextAndValue(LocaleController.getString(R.string.TransToLang), NekoXConfig.formatLang(MomoConfig.translateToLang.String()), true);
                         } else if (position == cellGroup.rows.indexOf(translateInputToLangRow)) {
                             textCell.setTextAndValue(LocaleController.getString(R.string.TransInputToLang), NekoXConfig.formatLang(MomoConfig.translateInputLang.String()), true);
+                        } else if (position == cellGroup.rows.indexOf(translateFromLangRow)) {
+                            final String from = MomoConfig.translateFromLang.String();
+                            textCell.setTextAndValue(LocaleController.getString(R.string.TransFromLang),
+                                    from == null || from.isEmpty() || "auto".equals(from) || "und".equals(from)
+                                            ? LocaleController.getString(R.string.TranslateSourceAuto)
+                                            : NekoXConfig.formatLang(from), true);
                         } else if (position == cellGroup.rows.indexOf(recentChatFolderSizeRow)) {
                             textCell.setTextAndValue(LocaleController.getString(R.string.RecentChatFolderSize),
                                     NekoXConfig.formatLang(MomoConfig.recentChatFolderSize.String()), true);

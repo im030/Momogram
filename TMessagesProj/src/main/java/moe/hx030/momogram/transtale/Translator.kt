@@ -10,13 +10,14 @@ import org.telegram.messenger.LocaleController
 import org.telegram.messenger.MessageObject
 import org.telegram.messenger.NotificationCenter
 import org.telegram.messenger.R
+import org.telegram.messenger.TranslateController
 import org.telegram.tgnet.ConnectionsManager
 import org.telegram.tgnet.TLObject
 import org.telegram.tgnet.TLRPC
 import org.telegram.ui.ChatActivity
 import org.telegram.ui.Components.Bulletin
 import org.telegram.ui.Components.TranslateAlert2
-import moe.hx030.momogram.util.ArrayUtil
+import moe.hx030.momogram.util.LocaleUtil
 import okhttp3.OkHttpClient
 import org.apache.commons.lang3.StringUtils
 import moe.hx030.momogram.MomoConfig
@@ -35,19 +36,32 @@ import kotlin.collections.HashMap
 
 
 val String.code2Locale: Locale by receiveLazy<String, Locale> {
-    var ret: Locale
-    if (this == null || this.isBlank()) {
-        ret = LocaleController.getInstance().currentLocale
+    val code = this
+    if (code == null || code.isBlank()) {
+        LocaleController.getInstance().currentLocale
     } else {
-        val args = replace('-', '_').split('_')
-
-        if (args.size == 1) {
-            ret = Locale(args[0])
+        // Parse as a whole BCP-47 tag so script subtags (zh-Hant, zh-Hans) and regions
+        // (pt-BR, zh-TW) land in the right slots instead of a naive two-part split.
+        val tag = code.replace('_', '-')
+        val parsed = try {
+            Locale.forLanguageTag(tag)
+        } catch (e: Exception) {
+            null
+        }
+        val base = if (parsed != null && parsed.language.isNotEmpty()) {
+            parsed
         } else {
-            ret = Locale(args[0], args[1])
+            val args = tag.split('_')
+            if (args.size == 1) Locale(args[0]) else Locale(args[0], args[1])
+        }
+        val fixed = LocaleUtil.fixChineseLocale(base)
+        if (fixed.language == "zh" && fixed.country.isEmpty() && fixed.script.isEmpty()) {
+            // Bare zh with nothing else to determine the variant: default to Traditional.
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA) Locale.of("zh", "TW") else Locale("zh", "TW")
+        } else {
+            fixed
         }
     }
-    ret
 }
 
 val Locale.locale2code by receiveLazy<Locale, String> {
@@ -100,20 +114,29 @@ interface Translator {
         const val providerFirefox = 10
 
         @Throws(Exception::class)
-        suspend fun translate(to: Locale, query: String): String {
+        suspend fun translate(from: String?, to: Locale, query: String): String {
 
             var language = to.language
             var country = to.country
 
             if (language == "in") language = "id"
             if (country.lowercase() == "duang") country = "CN"
+            // Bare zh with nothing else to determine the variant: default to Traditional.
+            if (language == "zh" && country.isEmpty()) country = "TW"
+
+            // null -> global default setting; blank/"auto"/"und" -> provider-side detection
+            var fromLang: String = from ?: MomoConfig.translateFromLang.String() ?: ""
+            if (fromLang.isBlank() || fromLang == "auto" || fromLang == "und") fromLang = "auto"
 
             val provider = MomoConfig.translationProvider.Int()
             when (provider) {
                 providerYouDao -> if (language == "zh") {
                     language = "zh-CHS"
                 }
-                providerDeepLX -> language = language.uppercase()
+                providerDeepLX -> {
+                    language = language.uppercase()
+                    if (fromLang != "auto") fromLang = fromLang.uppercase()
+                }
                 providerMicrosoft,
                 providerGoogle,
                 providerGoogleCN -> if (language == "zh") {
@@ -141,11 +164,11 @@ interface Translator {
 
             // FileLog.d("[Trans] use provider ${translator.javaClass.simpleName}, toLang: $toLang, query: $query")
 
-            val result = translator.doTranslate("auto", language, query).also {
+            val result = translator.doTranslate(fromLang, language, query).also {
                 if (Build.VERSION.SDK_INT < 26) {
                     translatedTexts.computeIfAbsent(to) { HashMap() }[query] = it
                 } else {
-                    to.transDb?.save(query, it)
+                    to.transDb?.save(query, it, if (fromLang == "auto") null else fromLang)
                 }
 
             }
@@ -163,64 +186,58 @@ interface Translator {
 
         }
 
+        @Throws(Exception::class)
+        suspend fun translate(to: Locale, query: String): String = translate(null, to, query)
+
         @JvmStatic
         @JvmOverloads
         fun showTargetLangSelect(anchor: View, input: Boolean = false, full: Boolean = false, callback: (Locale) -> Unit) {
 
             val builder = PopupBuilder(anchor)
 
-            var locales = (if (full) LocaleUtils.availableLocaleList().filter { it.variant.isBlank() }
-                    else LocaleController.getInstance().languages
-                    .map { it.pluralLangCode }
-                    .toSet()
-                    .filter { !it.lowercase().contains("duang") }
-                    .filter { MomoConfig.preferredTranslateTargetLangList.isEmpty() ||
-                                MomoConfig.preferredTranslateTargetLangList.contains(it.lowercase()) }
-                    .map { it.code2Locale })
-                    .toTypedArray()
-
             val currLocale = LocaleController.getInstance().currentLocale
+            val defLang = if (!input) currLocale else Locale.ENGLISH
 
-            for (i in locales.indices) {
+            val locales: MutableList<Locale>
+            val names: MutableList<String>
 
-                val defLang = if (!input) currLocale else Locale.ENGLISH
-
-                if (locales[i] == defLang) {
-
-                    locales = ArrayUtil.remove(locales, i) as Array<Locale>
-                    locales = ArrayUtil.insert(locales, 0, defLang) as Array<Locale>
-
-                    break
-
-                }
-
+            if (full) {
+                val all = LocaleUtils.availableLocaleList().filter { it.variant.isBlank() }
+                locales = all.toMutableList()
+                names = all.map { it.getDisplayName(currLocale) }.toMutableList()
+            } else {
+                // Static universe (no Telegram lang-pack dependency): regional variants like
+                // zh-tw / zh-cn / pt-br are included even without a pack.
+                val langs = TranslateController.getLanguages()
+                    .filter { !it.code.contains("duang") }
+                    .filter { LocaleUtil.matchesPreferredLang(it.code, MomoConfig.preferredTranslateTargetLangList) }
+                locales = langs.map { it.code.code2Locale }.toMutableList()
+                names = langs.map { it.displayName }.toMutableList()
             }
 
-            val localeNames = arrayOfNulls<String>(if (full) locales.size else locales.size + 1)
+            val defIndex = locales.indexOf(defLang)
+            if (defIndex > 0) {
+                locales.add(0, locales.removeAt(defIndex))
+                names.add(0, names.removeAt(defIndex))
+            }
 
+            val isDefaultRow = !full && locales.isNotEmpty() && locales[0] == defLang
+
+            val items = ArrayList<CharSequence>(locales.size + 1)
             for (i in locales.indices) {
-
-                localeNames[i] = if (!full && i == 0) {
-
+                items.add(if (isDefaultRow && i == 0) {
                     LocaleController.getString(R.string.Default) + " ( " + locales[i].getDisplayName(currLocale) + " )"
-
                 } else {
-
-                    locales[i].getDisplayName(currLocale)
-
-                }
-
+                    names[i]
+                })
             }
-
             if (!full) {
-
-                localeNames[localeNames.size - 1] = LocaleController.getString(R.string.More)
-
+                items.add(LocaleController.getString(R.string.More))
             }
 
-            builder.setItems(localeNames.filterIsInstance<CharSequence>().toTypedArray()) { index: Int, _ ->
+            builder.setItems(items.toTypedArray()) { index: Int, _ ->
 
-                if (index == locales.size) {
+                if (!full && index == locales.size) {
 
                     showTargetLangSelect(anchor, input, true, callback)
 
@@ -230,6 +247,66 @@ interface Translator {
 
                 }
 
+            }
+
+            builder.show()
+
+        }
+
+        /**
+         * Source-language picker: "Auto (detect)" first, then the same static universe as
+         * [showTargetLangSelect] filtered by the preferred list. The callback receives a code
+         * string; "" means Auto.
+         */
+        @JvmStatic
+        fun showSourceLangSelect(anchor: View, callback: (String) -> Unit) {
+
+            val builder = PopupBuilder(anchor)
+
+            val langs = TranslateController.getLanguages()
+                .filter { LocaleUtil.matchesPreferredLang(it.code, MomoConfig.preferredTranslateTargetLangList) }
+
+            val codes = ArrayList<String?>(langs.size + 2)
+            val items = ArrayList<CharSequence>(langs.size + 2)
+
+            items.add(LocaleController.getString(R.string.TranslateSourceAuto))
+            codes.add("")
+
+            for (l in langs) {
+                items.add(l.displayName)
+                codes.add(l.code)
+            }
+
+            items.add(LocaleController.getString(R.string.More))
+            codes.add(null)
+
+            builder.setItems(items.toTypedArray()) { index: Int, _ ->
+                val code = codes[index]
+                if (code == null) {
+                    showSourceLangSelectFull(anchor, callback)
+                } else {
+                    callback(code)
+                }
+            }
+
+            builder.show()
+
+        }
+
+        private fun showSourceLangSelectFull(anchor: View, callback: (String) -> Unit) {
+
+            val builder = PopupBuilder(anchor)
+
+            val all = LocaleUtils.availableLocaleList()
+                .filter { it.variant.isBlank() && it.language.isNotEmpty() && it.country.lowercase() != "duang" }
+
+            val items = ArrayList<CharSequence>(all.size)
+            for (l in all) {
+                items.add(l.getDisplayName(LocaleController.getInstance().currentLocale))
+            }
+
+            builder.setItems(items.toTypedArray()) { index: Int, _ ->
+                callback(all[index].locale2code)
             }
 
             builder.show()
@@ -271,11 +348,18 @@ interface Translator {
         fun translate(to: Locale = MomoConfig.translateToLang.String()?.code2Locale
                 ?: LocaleController.getInstance().currentLocale, query: String, translateCallBack: TranslateCallBack) {
 
+            translate(null, to, query, translateCallBack)
+
+        }
+
+        @JvmStatic
+        fun translate(from: String?, to: Locale, query: String, translateCallBack: TranslateCallBack) {
+
             UIUtil.runOnIoDispatcher {
 
                 runCatching {
 
-                    val result = translate(to, query)
+                    val result = translate(from, to, query)
 
                     UIUtil.runOnUIThread(Runnable {
 
@@ -319,6 +403,10 @@ interface Translator {
                 ConnectionsManager.getInstance(currentAccount).cancelRequest(transReqId!!, true)
                 transReqId = null
             }
+
+            // Per-chat source override; the official API ignores it (messages.translateText has
+            // no from_lang), it only matters for the gtx fallback path.
+            val fromLang = maybeChatActivity?.let { TranslateController.getDialogFromLanguage(it.dialogId) }
 
             var localIsSelfOutgoing = isSelfOutgoingMessage
             val pendingCount = AtomicInteger(0)
@@ -365,7 +453,7 @@ interface Translator {
                         }
 
                         pendingCount.incrementAndGet()
-                        doTranslateWithOfficialApi(currentAccount, targetText, targetLang, { result ->
+                        doTranslateWithOfficialApi(currentAccount, targetText, targetLang, fromLang, { result ->
                             // Log.d("030-tx", "fwd: $text -> $result")
                             if (isMsgText) it.messageText = result
                             else it.caption = result
@@ -396,7 +484,7 @@ interface Translator {
             }
 
             pendingCount.incrementAndGet()
-            doTranslateWithOfficialApi(currentAccount, text, targetLang, {
+            doTranslateWithOfficialApi(currentAccount, text, targetLang, fromLang, {
                 result = it
                 maybePost()
             }, {
@@ -420,10 +508,10 @@ interface Translator {
         var translationDisabled = false
 
         @JvmStatic
-        fun doTranslateWithOfficialApi(currentAccount: Int, text: CharSequence?, targetLang: String, onSuccess: ((CharSequence) -> Unit)?, onFailure: ((CharSequence) -> Unit)?) {
+        fun doTranslateWithOfficialApi(currentAccount: Int, text: CharSequence?, targetLang: String, fromLang: String?, onSuccess: ((CharSequence) -> Unit)?, onFailure: ((CharSequence) -> Unit)?) {
             if (text.isNullOrBlank()) return
             if (translationDisabled) {
-                useAlternativeTranslate(text, targetLang, onSuccess, onFailure)
+                useAlternativeTranslate(text, targetLang, fromLang, onSuccess, onFailure)
                 return
             }
 
@@ -471,7 +559,7 @@ interface Translator {
 
                             if (err.code == 406 || err.text == "TRANSLATIONS_DISABLED") {
                                 translationDisabled = true
-                                useAlternativeTranslate(text, targetLang, onSuccess, onFailure)
+                                useAlternativeTranslate(text, targetLang, fromLang, onSuccess, onFailure)
                                 return@runOnUIThread
                             }
                         }
@@ -484,8 +572,8 @@ interface Translator {
             }
         }
 
-        private fun useAlternativeTranslate(text: CharSequence?, targetLang: String, onSuccess: ((CharSequence) -> Unit)?, onFailure: ((CharSequence) -> Unit)?) {
-            TranslateAlert2.alternativeTranslate(text.toString(), "auto", targetLang) { result, rateLimit ->
+        private fun useAlternativeTranslate(text: CharSequence?, targetLang: String, from: String?, onSuccess: ((CharSequence) -> Unit)?, onFailure: ((CharSequence) -> Unit)?) {
+            TranslateAlert2.alternativeTranslate(text.toString(), from, targetLang) { result, rateLimit ->
                 AndroidUtilities.runOnUIThread {
                     if (result != null) {
                         onSuccess?.invoke(result)

@@ -325,7 +325,9 @@ public class TranslateAlert2 extends BottomSheet implements NotificationCenter.N
         }
 
         if (MomoConfig.translationProvider.Int() != Translator.providerTelegram && reqRichMessage == null && !reqSum) {
-            Translator.translate(TranslatorKt.getCode2Locale(toLanguage), reqText == null ? "" : reqText.toString(), new Translator.Companion.TranslateCallBack() {
+            String fromLang = fromLanguage;
+            if (fromLang != null && ("und".equals(fromLang) || "auto".equals(fromLang))) fromLang = null;
+            Translator.translate(fromLang, TranslatorKt.getCode2Locale(toLanguage), reqText == null ? "" : reqText.toString(), new Translator.Companion.TranslateCallBack() {
                 @Override
                 public void onSuccess(@NonNull String translation) {
                     AndroidUtilities.runOnUIThread(() -> {
@@ -572,14 +574,14 @@ public class TranslateAlert2 extends BottomSheet implements NotificationCenter.N
 
     public static void alternativeTranslate(String text, String fromLng, String toLng, Utilities.Callback2<String, Boolean> done) {
         if (done == null) return;
-        if (fromLng == null) {
+        if (fromLng == null || fromLng.isEmpty() || "und".equals(fromLng) || "auto".equals(fromLng)) {
 //            LanguageDetector.detectLanguage(text, lng -> {
 //                alternativeTranslate(text, lng, toLng, done);
 //            }, e -> {
 //                alternativeTranslate(text, "en", toLng, done);
 //            });
 //            return;
-            fromLng = "en"; // "auto"?
+            fromLng = "auto"; // gtx endpoint detects the source language
         }
         final String etext = Uri.encode(text);
         if (etext.length() > 5000) {

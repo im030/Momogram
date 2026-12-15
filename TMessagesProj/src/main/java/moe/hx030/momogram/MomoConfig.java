@@ -62,6 +62,7 @@ import moe.hx030.momogram.settings.MomoExperimentalSettingsActivity;
 import moe.hx030.momogram.settings.MomoGeneralSettingsActivity;
 import moe.hx030.momogram.transtale.Translator;
 import moe.hx030.momogram.transtale.source.FirefoxLocalTranslator;
+import moe.hx030.momogram.util.LocaleUtil;
 import moe.hx030.momogram.util.ModUtil;
 import moe.hx030.momogram.util.FileUtil;
 import moe.hx030.momogram.util.ShareUtil;
@@ -121,6 +122,7 @@ public class MomoConfig {
     public static ConfigItem translationProvider = addConfig(R.string.TranslationProvider, "translationProvider", configTypeInt, GENERAL, 1);
     public static ConfigItem translateToLang = addConfig(R.string.TransToLang, "TransToLang", configTypeString, GENERAL, ""); // "" -> translate to current language (MessageTrans.kt & Translator.kt)
     public static ConfigItem translateInputLang = addConfig(R.string.TransInputToLang, "TransInputToLang", configTypeString, GENERAL, "en");
+    public static ConfigItem translateFromLang = addConfig(R.string.TransFromLang, "TransFromLang", configTypeString, GENERAL, ""); // "" -> auto-detect; per-chat override in TranslateDb (ChatLanguage.fromLanguage)
     public static ConfigItem useTelegramTranslateInChat = addConfig(R.string.useTelegramTranslateInChat, "useTelegramTranslateInChat", configTypeBool, GENERAL, false);
     public static ConfigItem trimCOTFromTranslateResult = addConfig(R.string.TrimCOTFromTranslateResult, "TrimCOTFromTranslateResult", configTypeBool, GENERAL, true);
     public static ConfigItem googleCloudTranslateKey = addConfig(R.string.GoogleCloudTransKey, "GoogleCloudTransKey", configTypeString, GENERAL, "");
@@ -377,6 +379,7 @@ public class MomoConfig {
     public static ConfigItem profileShowClearCache = addConfig("profileShowClearCache", configTypeBool, CHAT, false);
     public static ConfigItem profileShowBlockSearch = addConfig("profileShowBlockSearch", configTypeBool, CHAT, false);
     public static ConfigItem profileShowSpoilerOnAllMedia = addConfig("profileShowSpoilerOnAllMedia", configTypeBool, CHAT, false);
+    public static ConfigItem profileShowTranslateFrom = addConfig("profileShowTranslateFrom", configTypeBool, CHAT, true);
 
     public static ConfigItem customGetQueryBlacklist = addConfig(R.string.BlacklistUrlQueryTitle, "BlacklistUrlQueryTitle", configTypeString, CHAT, "");
     public static ArrayList<String> customGetQueryBlacklistData = new ArrayList<>();
@@ -916,8 +919,8 @@ public class MomoConfig {
             String[] languages = str.split(",");
             if (languages.length == 0 || languages[0].trim().isEmpty()) return;
             for (String lang : languages) {
-                lang = StringUtils.trim(lang).toLowerCase();
-                preferredTranslateTargetLangList.add(lang);
+                lang = LocaleUtil.langKey(StringUtils.trim(lang));
+                if (!lang.isEmpty()) preferredTranslateTargetLangList.add(lang);
             }
         }, 1000);
     }

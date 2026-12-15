@@ -53,7 +53,7 @@ val STATUS_UNFINISHED = 0
 val STATUS_SKIPPED_NO_TEXT = 1
 val STATUS_DONE = 2
 
-fun MessageObject.translateFinished(locale: Locale): Int {
+fun MessageObject.translateFinished(locale: Locale, from: String? = null): Int {
 
     val db = TranslateDb.forLocale(locale)
     val map = if (db != null) null else translatedTexts
@@ -64,7 +64,7 @@ fun MessageObject.translateFinished(locale: Locale): Int {
 
         val pool = (messageOwner.media as TLRPC.TL_messageMediaPoll).poll
 
-        val question = map?.get(locale)?.get(pool.question.text) ?: db?.query(pool.question.text)
+        val question = map?.get(locale)?.get(pool.question.text) ?: db?.query(pool.question.text, from)
         if (question == null) return STATUS_UNFINISHED
 
         pool.translatedQuestion = if (hideOriginalText) question else (pool.question.text + "\n\n--------\n\n" + question)
@@ -75,7 +75,7 @@ fun MessageObject.translateFinished(locale: Locale): Int {
 
         pool.answers.forEach {
 
-            val answer = map?.get(locale)?.get(it.text.text) ?: db?.query(it.text.text)
+            val answer = map?.get(locale)?.get(it.text.text) ?: db?.query(it.text.text, from)
             if (answer == null) return STATUS_UNFINISHED
 
             it.translatedText = if (hideOriginalText) answer else (answer + " | " + it.text.text)
@@ -92,7 +92,7 @@ fun MessageObject.translateFinished(locale: Locale): Int {
         messageOwner.translatedPoll = translatedPoll
     } else if (isTodo) {
         val todo = (messageOwner.media as TLRPC.TL_messageMediaToDo).todo
-        val title = map?.get(locale)?.get(todo.title.text) ?: db?.query(todo.title.text)
+        val title = map?.get(locale)?.get(todo.title.text) ?: db?.query(todo.title.text, from)
         if (title == null) return STATUS_UNFINISHED
 
         todo.translatedTitle = if (hideOriginalText) title.toTextWithEntities() else (title + "\n\n--------\n\n" + todo.title.text).toTextWithEntities()
@@ -103,7 +103,7 @@ fun MessageObject.translateFinished(locale: Locale): Int {
 
         todo.list.forEach {
 
-            val answer = map?.get(locale)?.get(it.title.text) ?: db?.query(it.title.text)
+            val answer = map?.get(locale)?.get(it.title.text) ?: db?.query(it.title.text, from)
             if (answer == null) return STATUS_UNFINISHED
 
             it.translatedTitle = if (hideOriginalText) answer.toTextWithEntities() else (answer + " | " + it.title.text).toTextWithEntities()
@@ -125,7 +125,7 @@ fun MessageObject.translateFinished(locale: Locale): Int {
             else messageOwner.message
 
         val text = map?.get(locale)?.get(originalText)
-            ?: Translator.maybeStripCOT(db?.query(originalText.takeIf { !it.isNullOrBlank() } ?: return STATUS_SKIPPED_NO_TEXT))
+            ?: Translator.maybeStripCOT(db?.query(originalText.takeIf { !it.isNullOrBlank() } ?: return STATUS_SKIPPED_NO_TEXT, from))
             ?: return STATUS_UNFINISHED
 
         messageOwner.translatedMessage =
@@ -181,6 +181,8 @@ fun ChatActivity.translateMessages(target: Locale = MomoConfig.translateToLang.S
 
     }
 
+    val from = TranslateController.getDialogFromLanguage(dialogId)
+
     val status = AlertUtil.showProgress(parentActivity)
 
     val cancel = AtomicBoolean()
@@ -209,7 +211,7 @@ fun ChatActivity.translateMessages(target: Locale = MomoConfig.translateToLang.S
 
         messages.forEachIndexed { _, selectedObject ->
 
-            val state = selectedObject.translateFinished(target)
+            val state = selectedObject.translateFinished(target, from)
 
             if (state == STATUS_SKIPPED_NO_TEXT) {
                 next()
@@ -236,7 +238,7 @@ fun ChatActivity.translateMessages(target: Locale = MomoConfig.translateToLang.S
 
                     val pool = (selectedObject.messageOwner.media as TLRPC.TL_messageMediaPoll).poll
 
-                    var question = map?.get(target)?.get(pool.question.text) ?: db?.query(pool.question.text)
+                    var question = map?.get(target)?.get(pool.question.text) ?: db?.query(pool.question.text, from)
 
                     if (question == null) {
 
@@ -244,7 +246,7 @@ fun ChatActivity.translateMessages(target: Locale = MomoConfig.translateToLang.S
 
                         runCatching {
 
-                            question = Translator.translate(target, pool.question.text)
+                            question = Translator.translate(from, target, pool.question.text)
 
                         }.onFailure {
                             Log.e("nx-trans", "error occurred when translating", it)
@@ -278,7 +280,7 @@ fun ChatActivity.translateMessages(target: Locale = MomoConfig.translateToLang.S
 
                     pool.answers.forEach {
 
-                        var answer = map?.get(target)?.get(it.text.text) ?: db?.query(it.text.text)
+                        var answer = map?.get(target)?.get(it.text.text) ?: db?.query(it.text.text, from)
 
                         if (answer == null) {
 
@@ -286,7 +288,7 @@ fun ChatActivity.translateMessages(target: Locale = MomoConfig.translateToLang.S
 
                             runCatching {
 
-                                answer = Translator.translate(target, it.text.text)
+                                answer = Translator.translate(from, target, it.text.text)
 
                             }.onFailure { e ->
 
@@ -325,7 +327,7 @@ fun ChatActivity.translateMessages(target: Locale = MomoConfig.translateToLang.S
                 } else if (selectedObject.isTodo) {
                     val todo = (selectedObject.messageOwner.media as TLRPC.TL_messageMediaToDo).todo
 
-                    var title = map?.get(target)?.get(todo.title.text) ?: db?.query(todo.title.text)
+                    var title = map?.get(target)?.get(todo.title.text) ?: db?.query(todo.title.text, from)
 
                     if (title == null) {
 
@@ -333,7 +335,7 @@ fun ChatActivity.translateMessages(target: Locale = MomoConfig.translateToLang.S
 
                         runCatching {
 
-                            title = Translator.translate(target, todo.title.text)
+                            title = Translator.translate(from, target, todo.title.text)
 
                         }.onFailure {
                             Log.e("nx-trans", "error occurred when translating", it)
@@ -367,7 +369,7 @@ fun ChatActivity.translateMessages(target: Locale = MomoConfig.translateToLang.S
 
                     todo.list.forEach {
 
-                        var item = map?.get(target)?.get(it.title.text) ?: db?.query(it.title.text)
+                        var item = map?.get(target)?.get(it.title.text) ?: db?.query(it.title.text, from)
 
                         if (item == null) {
 
@@ -375,7 +377,7 @@ fun ChatActivity.translateMessages(target: Locale = MomoConfig.translateToLang.S
 
                             runCatching {
 
-                                item = Translator.translate(target, it.title.text)
+                                item = Translator.translate(from, target, it.title.text)
 
                             }.onFailure { e ->
 
@@ -429,13 +431,13 @@ fun ChatActivity.translateMessages(target: Locale = MomoConfig.translateToLang.S
                     var state = TranslateController.preprocessEntities(textWithEntities)
                     originalText = state.maskedText
 
-                    var text = map?.get(target)?.get(originalText) ?: db?.query(originalText)
+                    var text = map?.get(target)?.get(originalText) ?: db?.query(originalText, from)
 
                     if (text == null) {
 
                         runCatching {
 
-                            text = Translator.translate(target, originalText)
+                            text = Translator.translate(from, target, originalText)
 
                         }.onFailure {
 
@@ -494,7 +496,7 @@ fun ChatActivity.translateMessages(target: Locale = MomoConfig.translateToLang.S
         deferreds.awaitAll()
         transPool.cancel()
 
-        messages.forEach { it.translateFinished(target) }
+        messages.forEach { it.translateFinished(target, from) }
 
         UIUtil.runOnUIThread {
 

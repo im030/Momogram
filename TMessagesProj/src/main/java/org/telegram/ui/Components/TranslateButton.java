@@ -59,7 +59,10 @@ import java.util.List;
 import java.util.HashSet;
 
 import moe.hx030.momogram.MomoConfig;
+import moe.hx030.momogram.transtale.TranslateDb;
 import moe.hx030.momogram.transtale.Translator;
+
+import kotlin.Unit;
 
 public class TranslateButton extends FrameLayout implements Theme.Colorable {
 
@@ -161,6 +164,12 @@ public class TranslateButton extends FrameLayout implements Theme.Colorable {
         textView.setTranslationX(leftMargin / 2f);
     }
 
+    private static CharSequence sourceDisplayName(String code) {
+        if (code == null || code.isEmpty()) return getString(R.string.TranslateSourceAuto);
+        String name = TranslateAlert2.languageName(code);
+        return name == null ? getString(R.string.TranslateSourceAuto) : name;
+    }
+
     protected void onButtonClick() {
 
     }
@@ -221,6 +230,24 @@ public class TranslateButton extends FrameLayout implements Theme.Colorable {
         translateToButton.setSubtext(TranslateAlert2.capitalFirst(TranslateAlert2.languageName(translateController.getDialogTranslateTo(dialogId))));
         translateToButton.setItemHeight(56);
         popupLayout.addView(translateToButton);
+
+        ActionBarMenuSubItem translateFromButton = new ActionBarMenuSubItem(getContext(), true, false, resourcesProvider);
+        translateFromButton.setTextAndIcon(getString(R.string.TranslateFrom), R.drawable.msg2_language);
+        final String fromCode = TranslateController.getDialogFromLanguage(dialogId);
+        translateFromButton.setSubtext(sourceDisplayName(fromCode));
+        translateFromButton.setItemHeight(56);
+        popupLayout.addView(translateFromButton);
+
+        translateFromButton.setOnClickListener(e -> {
+            Translator.showSourceLangSelect(menuView, code -> {
+                final long chatId = dialogId > 0 ? dialogId : -dialogId;
+                TranslateDb.saveChatFromLanguage(chatId, code);
+                popupWindow.dismiss();
+                translateFromButton.setSubtext(sourceDisplayName(code));
+                updateText();
+                return Unit.INSTANCE;
+            });
+        });
 
         ActionBarMenuSubItem backButton = new ActionBarMenuSubItem(getContext(), true, false, resourcesProvider);
         backButton.setTextAndIcon(getString(R.string.Back), R.drawable.ic_ab_back);

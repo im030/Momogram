@@ -57,6 +57,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import moe.hx030.momogram.MomoConfig;
+import moe.hx030.momogram.transtale.TranslateDb;
 import moe.hx030.momogram.transtale.Translator;
 import moe.hx030.momogram.transtale.TranslatorKt;
 
@@ -122,6 +123,21 @@ public class TranslateController extends BaseController {
         return (MomoConfig.useCustomProviderForAutoTranslate.Bool() &&
                 MomoConfig.translationProvider.Int() != Translator.providerLingva &&
                 MomoConfig.translationProvider.Int() != Translator.providerDeepLX);
+    }
+
+    /**
+     * The effective source-language code for a dialog's translation: per-chat override
+     * (TranslateDb ChatLanguage.fromLanguage), else the global default (MomoConfig.translateFromLang).
+     * null / blank / "auto" / "und" mean provider-side detection; Translator.translate resolves them.
+     */
+    @Nullable
+    public static String getDialogFromLanguage(long dialogId) {
+        final long chatId = dialogId > 0 ? dialogId : -dialogId;
+        final String from = TranslateDb.getChatFromLanguage(chatId, null);
+        if (from == null) {
+            return MomoConfig.translateFromLang.String();
+        }
+        return from;
     }
 
     private Boolean chatTranslateEnabled;
@@ -817,7 +833,7 @@ public class TranslateController extends BaseController {
             ) {
                 NotificationCenter.getInstance(currentAccount).postNotificationName(NotificationCenter.messageTranslating, finalMessageObject);
                 if (usingCustomProviderForAutoTranslate()) {
-                    Translator.translate(TranslatorKt.getCode2Locale(language), finalMessageObject.messageOwner.message, new Translator.Companion.TranslateCallBack() {
+                    Translator.translate(getDialogFromLanguage(dialogId), TranslatorKt.getCode2Locale(language), finalMessageObject.messageOwner.message, new Translator.Companion.TranslateCallBack() {
                         @Override
                         public void onSuccess(@NonNull String translation) {
                             // Log.e("030-tx", String.format("result: %s", translation));

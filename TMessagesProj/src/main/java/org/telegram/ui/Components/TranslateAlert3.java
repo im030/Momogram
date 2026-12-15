@@ -474,7 +474,7 @@ public class TranslateAlert3 extends BottomSheetWithRecyclerListView {
             });
         } else {
             Utilities.stageQueue.postRunnable(() -> {
-                Translator.translate(TranslatorKt.getCode2Locale(to_lang), text.toString(),
+                Translator.translate(TranslateController.getDialogFromLanguage(dialogId), TranslatorKt.getCode2Locale(to_lang), text.toString(),
                         new Translator.Companion.TranslateCallBack() {
                     @Override
                     public void onSuccess(@NotNull String translation) {

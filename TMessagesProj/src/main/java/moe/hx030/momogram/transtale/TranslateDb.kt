@@ -141,9 +141,47 @@ class TranslateDb(val code: String) {
                 val repository = chat ?: return@runWithRecovery
                 val lang = getChatLanguage(chatId)
                 val alwaysTranslateBeforeSend = lang?.alwaysTranslateBeforeSend
+                val fromLanguage = lang?.fromLanguage
 
-                repository.update(ChatLanguage(chatId, locale.locale2code, alwaysTranslateBeforeSend == true), true)
+                repository.update(ChatLanguage(chatId, locale.locale2code, alwaysTranslateBeforeSend == true, fromLanguage), true)
             }
+        }
+
+        @JvmStatic
+        fun getChatFromLanguage(chatId: Long, default: String?): String? {
+            if (Build.VERSION.SDK_INT < 26) return getChatFromLanguageFallback(chatId, default)
+            return runWithRecovery {
+                val repository = chat ?: return@runWithRecovery default
+                val cursor = repository.find(FluentFilter.where("chatId").eq(chatId))
+                var result = default
+                cursor.forEach { result = it.fromLanguage ?: default }
+                result
+            } ?: default
+        }
+
+        @JvmStatic
+        private fun getChatFromLanguageFallback(chatId: Long, default: String?): String? {
+            initFallbackPrefs()
+            return fallbackPrefs.getString("chat_from_lang_$chatId", default)
+        }
+
+        @JvmStatic
+        fun saveChatFromLanguage(chatId: Long, code: String) = UIUtil.runOnIoDispatcher {
+            if (Build.VERSION.SDK_INT < 26) {
+                return@runOnIoDispatcher saveChatFromLanguageFallback(chatId, code)
+            }
+            Log.d(StrUtil.get030Tag(TranslateDb), "saveFromLang: ${code}")
+            runWithRecovery {
+                val repository = chat ?: return@runWithRecovery
+                val lang = getChatLanguage(chatId)
+                repository.update(ChatLanguage(chatId, lang?.language ?: "en", lang?.alwaysTranslateBeforeSend == true, code), true)
+            }
+        }
+
+        @JvmStatic
+        fun saveChatFromLanguageFallback(chatId: Long, code: String) = UIUtil.runOnIoDispatcher {
+            initFallbackPrefs()
+            fallbackPrefs.edit { putString("chat_from_lang_$chatId", code) }
         }
 
         @JvmStatic
@@ -248,6 +286,11 @@ class TranslateDb(val code: String) {
             fallbackPrefs = LaunchActivity.instance.getSharedPreferences("nitrites_fallback", Context.MODE_PRIVATE)
         }
 
+        /** Explicit (non-auto) source languages get a source-prefixed key; auto keeps the bare-text key. */
+        @JvmStatic
+        fun cacheKey(text: String, from: String?): String =
+            if (from.isNullOrBlank() || from == "auto" || from == "und") text else "$from\u0000$text"
+
     }
 
     fun clear() = synchronized(this) {
@@ -255,24 +298,30 @@ class TranslateDb(val code: String) {
         runWithRecovery { conn?.drop() }
     }
 
-    fun contains(text: String): Boolean = synchronized(this) {
+    @JvmOverloads
+    fun contains(text: String, from: String? = null): Boolean = synchronized(this) {
         if (Build.VERSION.SDK_INT < 26) return false
+        val key = cacheKey(text, from)
         runWithRecovery {
-            (conn?.find(FluentFilter.where("text").eq(text))?.count() ?: 0) > 0
+            (conn?.find(FluentFilter.where("text").eq(key))?.count() ?: 0) > 0
         } ?: false
     }
 
-    fun save(text: String, trans: String) {
+    @JvmOverloads
+    fun save(text: String, trans: String, from: String? = null) {
         synchronized(this) {
             if (Build.VERSION.SDK_INT < 26) return
-            runWithRecovery { conn?.update(TransItem(text, trans), true) }
+            val key = cacheKey(text, from)
+            runWithRecovery { conn?.update(TransItem(key, trans), true) }
         }
     }
 
-    fun query(text: String): String? = synchronized(this) {
+    @JvmOverloads
+    fun query(text: String, from: String? = null): String? = synchronized(this) {
         if (MomoConfig.ignoreTranslatorCache.Bool() || Build.VERSION.SDK_INT < 26) return null
+        val key = cacheKey(text, from)
         runWithRecovery {
-            val cursor = conn?.find(FluentFilter.where("text").eq(text))
+            val cursor = conn?.find(FluentFilter.where("text").eq(key))
             var result: String? = null
             cursor?.forEach { result = it?.trans }
             result

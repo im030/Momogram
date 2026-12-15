@@ -392,6 +392,8 @@ import moe.hx030.momogram.settings.MomoExperimentalSettingsActivity;
 import moe.hx030.momogram.settings.MomoGeneralSettingsActivity;
 import moe.hx030.momogram.settings.MomoSettingsActivity;
 import moe.hx030.momogram.settings.NekoXSettingActivity;
+import moe.hx030.momogram.transtale.TranslateDb;
+import moe.hx030.momogram.transtale.Translator;
 import moe.hx030.momogram.ui.BottomBuilder;
 import moe.hx030.momogram.util.AlertUtil;
 import moe.hx030.momogram.util.FileUtil;
@@ -518,6 +520,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
     private ActionBarMenuSubItem filterBypassCharsItem;
     private ImageView ttlIconView;
     private ActionBarMenuSubItem autoDeleteItem;
+    private ActionBarMenuSubItem translateFromItem;
     AutoDeletePopupWrapper autoDeletePopupWrapper;
     protected float headerShadowAlpha = 1.0f;
     private int actionBarBackgroundColor;
@@ -683,6 +686,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
     private final static int mute_acc = 1009;
     private final static int override_forum = 1010;
     private final static int filter_bypass_chars = 1011;
+    private final static int translate_from = 1012;
 
     private Rect rect = new Rect();
 
@@ -3616,6 +3620,15 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                         }
                     }
                     MomoConfig.saveFilterBypassCharsGroups();
+                } else if (id == translate_from) {
+                    final long peerId = userId != 0 ? userId : chatId;
+                    Translator.showSourceLangSelect(otherItem, code -> {
+                        TranslateDb.saveChatFromLanguage(peerId, code);
+                        if (translateFromItem != null) {
+                            translateFromItem.setSubtext(getTranslateFromSubtext(peerId));
+                        }
+                        return Unit.INSTANCE;
+                    });
                 }
             }
         });
@@ -13775,6 +13788,13 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         return color;
     }
 
+    private CharSequence getTranslateFromSubtext(long peerId) {
+        final String from = TranslateDb.getChatFromLanguage(peerId, MomoConfig.translateFromLang.String());
+        return from == null || from.isEmpty() || "auto".equals(from) || "und".equals(from)
+                ? LocaleController.getString(R.string.TranslateSourceAuto)
+                : NekoXConfig.formatLang(from);
+    }
+
     private void createActionBarMenu(boolean animated) {
         if (actionBar == null || otherItem == null) {
             return;
@@ -14150,6 +14170,15 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 int filterText = filterEnabled ? R.string.FilterBypassCharsToggleOn : R.string.FilterBypassCharsToggleOff;
                 filterBypassCharsItem = otherItem.addSubItem(filter_bypass_chars, filterIcon,
                         LocaleController.getString(filterText));
+            }
+            if (MomoConfig.profileShowTranslateFrom.Bool()
+                    && getMessagesController().getTranslateController().isDialogTranslatable(getDialogId())) {
+                if (!addedGap) {
+                    addedGap = true;
+                    otherItem.addColoredGap();
+                }
+                translateFromItem = otherItem.addSubItem(translate_from, R.drawable.msg2_language, LocaleController.getString(R.string.TranslateFrom));
+                translateFromItem.setSubtext(getTranslateFromSubtext(userId != 0 ? userId : chatId));
             }
         }
         if (!isPulledDown) {
