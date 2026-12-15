@@ -248,6 +248,7 @@ import moe.hx030.momogram.parts.ArticleTransKt;
 import moe.hx030.momogram.transtale.TranslateDb;
 import moe.hx030.momogram.util.AlertUtil;
 import moe.hx030.momogram.util.ProxyUtil;
+import moe.hx030.momogram.util.RichMessageMarkdown;
 import org.telegram.ui.iv.Latex;
 
 public class ArticleViewer extends IArticleViewer implements NotificationCenter.NotificationCenterDelegate {
@@ -5001,6 +5002,8 @@ public class ArticleViewer extends IArticleViewer implements NotificationCenter.
                 if (loader != null && loader.getWebPage() != null) {
                     addPageToStack(loader.getWebPage(), null, 1);
                 }
+            } else if (id == WebActionBar.copy_markdown_item) {
+                copyCurrentPageAsMarkdown();
             } else if (id == WebActionBar.translate_item) {
                 ArticleTransKt.doTransLATE(this);
             }
@@ -5185,6 +5188,18 @@ public class ArticleViewer extends IArticleViewer implements NotificationCenter.
                 lastFragment.presentFragment(new ChatActivity(args));
             }
         })).show(true);
+    }
+
+    private void copyCurrentPageAsMarkdown() {
+        if (pages[0] == null || !pages[0].isArticle() || pages[0].adapter == null) return;
+        final TLRPC.WebPage webPage = pages[0].adapter.currentPage;
+        if (webPage == null || webPage.cached_page == null || webPage.cached_page.blocks == null || webPage.cached_page.blocks.isEmpty()) return;
+        final String markdown = RichMessageMarkdown.toMarkdown(webPage.cached_page.blocks);
+        if (TextUtils.isEmpty(markdown)) return;
+        AndroidUtilities.addToClipboard(markdown);
+        if (AndroidUtilities.shouldShowClipboardToast()) {
+            BulletinFactory.of(pages[0], getResourcesProvider()).createCopyBulletin(LocaleController.getString(R.string.TextCopied)).show();
+        }
     }
 
     private boolean showRestrictedToastOnResume;
