@@ -372,6 +372,10 @@ public class ModUtil {
             Log.e("030-mod", "no target");
             return;
         }
+        if (currentChat == null) {
+            Log.e("030-mod", String.format("no chat for target %d", target instanceof TLRPC.User ? ((TLRPC.User) target).id : -1));
+            return;
+        }
         MessagesController.getInstance(currentAccount).banUserFromChat(currentChat.id, target, (r, e) -> {
             if (e == null) return;
             Log.e("030-bam", String.format("attempt to ban %s from dialog %d failed, %d %s", target, currentChat.id, e.code, e.text));

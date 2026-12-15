@@ -5224,15 +5224,16 @@ public class MessageObject {
                     if (scanUser > 0 && !checked) {
                         checked = true;
                         MessagesController controller = MessagesController.getInstance(currentAccount);
-                        boolean ban = ChatObject.canBlockUsers(controller.getChat(getChatId()));
-                        boolean del = ChatObject.canUserDoAdminAction(controller.getChat(getChatId()), ChatObject.ACTION_DELETE_MESSAGES);
-                        if (!ban && !del) return;
+                        TLRPC.Chat scanChat = controller.getChat(getChatId());
+                        boolean ban = ChatObject.canBlockUsers(scanChat);
+                        boolean del = ChatObject.canUserDoAdminAction(scanChat, ChatObject.ACTION_DELETE_MESSAGES);
+                        if (scanChat == null || (!ban && !del)) return;
                         if (fromObject instanceof TLRPC.User u) {
                             int finalScanUser = scanUser;
                             Utilities.stageQueue.postRunnable(() -> {
                                 ModUtil.scanUser(currentAccount, getChatId(), u, (r) -> {
                                     if (r > 0) {
-                                        ModUtil.bamHammer(currentAccount, u, controller.getChat(getChatId()), finalScanUser == 2 ? null : this);
+                                        ModUtil.bamHammer(currentAccount, u, scanChat, finalScanUser == 2 ? null : this);
                                         if (r == ModUtil.SCAN_DISMISS) {
                                             controller.unbanUserFromChat(getChatId(), u, null);
                                         }
@@ -5244,10 +5245,11 @@ public class MessageObject {
                                 if (!id.isEmpty()) {
                                     Utilities.stageQueue.postRunnable(() -> {
                                         TLRPC.User u2 = (users == null) ? null : users.get(id.get());
-                                        if (u2 == null && sUsers != null) sUsers.get(id.get());
-                                        ModUtil.scanUser(currentAccount, getChatId(), (u2 == null ? controller.getUser(id.get()) : u2), (r) -> {
+                                        if (u2 == null && sUsers != null) u2 = sUsers.get(id.get());
+                                        final TLRPC.User u3 = u2;
+                                        ModUtil.scanUser(currentAccount, getChatId(), (u3 == null ? controller.getUser(id.get()) : u3), (r) -> {
                                             if (r > 0) {
-                                                ModUtil.bamHammer(currentAccount, u2, controller.getChat(getChatId()), this);
+                                                ModUtil.bamHammer(currentAccount, u3, scanChat, this);
                                                 if (r == ModUtil.SCAN_DISMISS) {
                                                     controller.unbanUserFromChat(getChatId(), u, null);
                                                 }
