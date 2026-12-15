@@ -12,6 +12,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.BuildVars;
+import org.telegram.messenger.FileLog;
 import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.MediaDataController;
 import org.telegram.messenger.MessagesController;
@@ -62,13 +63,13 @@ import moe.hx030.momogram.settings.MomoGeneralSettingsActivity;
 import moe.hx030.momogram.transtale.Translator;
 import moe.hx030.momogram.transtale.source.FirefoxLocalTranslator;
 import moe.hx030.momogram.util.ModUtil;
-import moe.hx030.momogram.utils.FileUtil;
-import moe.hx030.momogram.utils.ShareUtil;
-import moe.hx030.momogram.utils.StrUtil;
+import moe.hx030.momogram.util.FileUtil;
+import moe.hx030.momogram.util.ShareUtil;
+import moe.hx030.momogram.util.StrUtil;
 
 import static moe.hx030.momogram.config.ConfigItem.*;
-import static moe.hx030.momogram.utils.StrUtil.getAppName;
-import static moe.hx030.momogram.utils.StrUtil.isAppName;
+import static moe.hx030.momogram.util.StrUtil.getAppName;
+import static moe.hx030.momogram.util.StrUtil.isAppName;
 
 import androidx.annotation.NonNull;
 
@@ -995,7 +996,9 @@ public class MomoConfig {
             if (q.isBlank()) continue;
             try {
                 searchBlacklistData.add(Long.valueOf(q.trim()));
-            } catch (Exception ignored) {}
+            } catch (Exception e) {
+                FileLog.e("Invalid search blacklist entry: " + q, e);
+            }
         }
         saveSearchBlacklist();
     }
@@ -1013,7 +1016,9 @@ public class MomoConfig {
             if (q.isBlank()) continue;
             try {
                 filterBypassCharsGroupsData.add(Long.valueOf(q.trim()));
-            } catch (Exception ignored) {}
+            } catch (Exception e) {
+                FileLog.e("Invalid filter bypass chars group entry: " + q, e);
+            }
         }
     }
 

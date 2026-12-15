@@ -44,7 +44,7 @@ import org.telegram.ui.Components.RecyclerListView;
 import java.util.ArrayList;
 import java.util.HashSet;
 
-import moe.hx030.momogram.utils.ProxyUtil;
+import moe.hx030.momogram.util.ProxyUtil;
 
 public class GroupInviteActivity extends BaseFragment implements NotificationCenter.NotificationCenterDelegate {
 

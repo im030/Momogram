@@ -120,11 +120,11 @@ import moe.hx030.momogram.MomoConfig;
 import moe.hx030.momogram.MomoConfig;
 import moe.hx030.momogram.ui.BottomBuilder;
 import moe.hx030.momogram.ui.PinnedStickerHelper;
-import moe.hx030.momogram.utils.AlertUtil;
-import moe.hx030.momogram.utils.FileUtil;
-import moe.hx030.momogram.utils.ShareUtil;
-import moe.hx030.momogram.utils.StickersUtil;
-import moe.hx030.momogram.utils.UIUtil;
+import moe.hx030.momogram.util.AlertUtil;
+import moe.hx030.momogram.util.FileUtil;
+import moe.hx030.momogram.util.ShareUtil;
+import moe.hx030.momogram.util.StickersUtil;
+import moe.hx030.momogram.util.UIUtil;
 
 public class StickersActivity extends BaseFragment implements NotificationCenter.NotificationCenterDelegate {
 

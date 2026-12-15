@@ -94,7 +94,7 @@ import java.util.Collections;
 import java.util.List;
 
 import moe.hx030.momogram.MomoConfig;
-import moe.hx030.momogram.utils.VibrateUtil;
+import moe.hx030.momogram.util.VibrateUtil;
 
 public class ActionBarLayout extends FrameLayout implements INavigationLayout, FloatingDebugProvider {
 

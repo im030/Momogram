@@ -62,7 +62,7 @@ import java.util.Map;
 import javax.annotation.Nullable;
 
 import moe.hx030.momogram.MomoConfig;
-import moe.hx030.momogram.utils.TelegramUtil;
+import moe.hx030.momogram.util.TelegramUtil;
 
 public class WebInstantView {
 

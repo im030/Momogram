@@ -8,7 +8,7 @@ import org.telegram.messenger.LocaleController
 import org.telegram.messenger.R
 import moe.hx030.momogram.transtale.Translator
 import moe.hx030.momogram.transtale.Translator.Companion.httpClient
-import moe.hx030.momogram.utils.applyUserAgent
+import moe.hx030.momogram.util.applyUserAgent
 
 object LingoTranslator : Translator {
 

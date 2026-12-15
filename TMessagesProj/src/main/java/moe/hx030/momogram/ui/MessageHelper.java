@@ -1,7 +1,7 @@
 package moe.hx030.momogram.ui;
 
-import static moe.hx030.momogram.utils.LangsKt.uDismiss;
-import static moe.hx030.momogram.utils.LangsKt.uUpdate;
+import static moe.hx030.momogram.util.LangsKt.uDismiss;
+import static moe.hx030.momogram.util.LangsKt.uUpdate;
 
 import android.app.DatePickerDialog;
 import android.app.TimePickerDialog;
@@ -65,7 +65,7 @@ import java.util.HashSet;
 import java.util.Locale;
 import java.util.concurrent.CountDownLatch;
 
-import moe.hx030.momogram.utils.AlertUtil;
+import moe.hx030.momogram.util.AlertUtil;
 
 public class MessageHelper extends BaseController {
 
@@ -571,7 +571,7 @@ public class MessageHelper extends BaseController {
             try {
                 latch.await();
             } catch (Exception e) {
-                e.printStackTrace();
+                FileLog.e("Message search await failed", e);
             }
             if (!messageIds.isEmpty()) {
                 ArrayList<ArrayList<Integer>> lists = new ArrayList<>();

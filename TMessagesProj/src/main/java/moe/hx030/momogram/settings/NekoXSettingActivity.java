@@ -33,12 +33,12 @@ import java.util.ArrayList;
 
 import moe.hx030.momogram.MomoConfig;
 import moe.hx030.momogram.NekoXConfig;
-import moe.hx030.momogram.utils.AlertUtil;
-import moe.hx030.momogram.utils.FileUtil;
-import moe.hx030.momogram.utils.LocaleUtil;
-import moe.hx030.momogram.utils.ShareUtil;
-import moe.hx030.momogram.utils.UIUtil;
-import moe.hx030.momogram.utils.ZipUtil;
+import moe.hx030.momogram.util.AlertUtil;
+import moe.hx030.momogram.util.FileUtil;
+import moe.hx030.momogram.util.LocaleUtil;
+import moe.hx030.momogram.util.ShareUtil;
+import moe.hx030.momogram.util.UIUtil;
+import moe.hx030.momogram.util.ZipUtil;
 
 public class NekoXSettingActivity extends BaseFragment {
 

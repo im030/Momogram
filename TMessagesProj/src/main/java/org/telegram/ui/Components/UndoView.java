@@ -70,7 +70,7 @@ import org.telegram.ui.LaunchActivity;
 import org.telegram.ui.PaymentFormActivity;
 
 import moe.hx030.momogram.MomoConfig;
-import moe.hx030.momogram.utils.TelegramUtil;
+import moe.hx030.momogram.util.TelegramUtil;
 
 import java.util.ArrayList;
 import java.util.HashSet;

@@ -97,8 +97,8 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.LinearSmoothScroller;
 import androidx.recyclerview.widget.RecyclerView;
 
-import moe.hx030.momogram.utils.EnvUtil;
-import moe.hx030.momogram.utils.StrUtil;
+import moe.hx030.momogram.util.EnvUtil;
+import moe.hx030.momogram.util.StrUtil;
 
 public class ChatAttachAlertDocumentLayout extends ChatAttachAlert.AttachAlertLayout {
 

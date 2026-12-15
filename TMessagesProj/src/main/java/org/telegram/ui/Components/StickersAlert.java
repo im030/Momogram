@@ -121,7 +121,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import moe.hx030.momogram.MomoConfig;
-import moe.hx030.momogram.utils.ProxyUtil;
+import moe.hx030.momogram.util.ProxyUtil;
 
 public class StickersAlert extends BottomSheet implements NotificationCenter.NotificationCenterDelegate {
 

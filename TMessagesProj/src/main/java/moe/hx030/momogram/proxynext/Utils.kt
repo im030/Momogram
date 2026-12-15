@@ -1,6 +1,7 @@
 package moe.hx030.momogram.proxynext
 
 import java.net.URLDecoder
+import org.telegram.messenger.FileLog
 
 object Utils {
     fun String.parseInt(): Int {
@@ -11,7 +12,7 @@ object Utils {
         return try {
             URLDecoder.decode(this, "UTF-8")
         } catch (e: Exception) {
-            e.printStackTrace()
+            FileLog.e("urlDecode failed", e)
             this
         }
     }

@@ -34,6 +34,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.openintents.openpgp.OpenPgpError;
 import org.openintents.openpgp.util.OpenPgpApi;
 import org.telegram.messenger.AndroidUtilities;
+import org.telegram.messenger.FileLog;
 import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.BuildVars;
 import org.telegram.messenger.LocaleController;
@@ -82,8 +83,8 @@ import moe.hx030.momogram.ui.PopupBuilder;
 import moe.hx030.momogram.transtale.Translator;
 import moe.hx030.momogram.transtale.TranslatorKt;
 import moe.hx030.momogram.util.ReflectUtil;
-import moe.hx030.momogram.utils.AlertUtil;
-import moe.hx030.momogram.utils.PGPUtil;
+import moe.hx030.momogram.util.AlertUtil;
+import moe.hx030.momogram.util.PGPUtil;
 
 import moe.hx030.momogram.config.ConfigItem;
 import moe.hx030.momogram.config.CellGroup;
@@ -302,6 +303,7 @@ public class MomoGeneralSettingsActivity extends MomoSettingsBaseActivity {
                     try {
                         o.onItemClick(view, position);
                     } catch (Exception e) {
+                        FileLog.e("General settings item click failed", e);
                     }
                 }
             } else if (a instanceof ConfigCellCustom) { // Custom OnClick

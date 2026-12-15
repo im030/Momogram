@@ -16,7 +16,7 @@ import static org.telegram.messenger.LocaleController.formatString;
 import static org.telegram.messenger.LocaleController.getString;
 import static org.telegram.ui.bots.AffiliateProgramFragment.percents;
 
-import static moe.hx030.momogram.utils.StrUtil.getAppName;
+import static moe.hx030.momogram.util.StrUtil.getAppName;
 
 import android.Manifest;
 import android.animation.Animator;
@@ -410,18 +410,18 @@ import moe.hx030.momogram.ui.BottomBuilder;
 import moe.hx030.momogram.ui.MessageDetailsActivity;
 import moe.hx030.momogram.ui.MessageHelper;
 import moe.hx030.momogram.ui.PopupBuilder;
-import moe.hx030.momogram.utils.EnvUtil;
+import moe.hx030.momogram.util.EnvUtil;
 import moe.hx030.momogram.NekoXConfig;
 import moe.hx030.momogram.parts.MessageTransKt;
 import moe.hx030.momogram.parts.PollTransUpdatesKt;
 import moe.hx030.momogram.settings.MomoSettingsActivity;
 import moe.hx030.momogram.transtale.Translator;
-import moe.hx030.momogram.utils.AlertUtil;
-import moe.hx030.momogram.utils.PGPUtil;
-import moe.hx030.momogram.utils.ProxyUtil;
-import moe.hx030.momogram.utils.RichMessageForwardHelper;
-import moe.hx030.momogram.utils.TelegramUtil;
-import moe.hx030.momogram.utils.UrlUtil;
+import moe.hx030.momogram.util.AlertUtil;
+import moe.hx030.momogram.util.PGPUtil;
+import moe.hx030.momogram.util.ProxyUtil;
+import moe.hx030.momogram.util.RichMessageForwardHelper;
+import moe.hx030.momogram.util.TelegramUtil;
+import moe.hx030.momogram.util.UrlUtil;
 
 @SuppressWarnings("unchecked")
 public class ChatActivity extends BaseFragment implements

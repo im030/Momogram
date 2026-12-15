@@ -15,6 +15,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 import org.telegram.messenger.AndroidUtilities;
+import org.telegram.messenger.FileLog;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.SimpleTextView;
 import org.telegram.ui.ActionBar.Theme;
@@ -32,7 +33,7 @@ import moe.hx030.momogram.util.ReflectUtil;
 import moe.hx030.momogram.config.CellGroup;
 import moe.hx030.momogram.config.cell.AbstractConfigCell;
 import moe.hx030.momogram.config.cell.ConfigCellCustom;
-import moe.hx030.momogram.utils.TelegramUtil;
+import moe.hx030.momogram.util.TelegramUtil;
 
 public class MomoSettingsBaseActivity extends BaseFragment {
 
@@ -192,7 +193,9 @@ public class MomoSettingsBaseActivity extends BaseFragment {
                 try {
                     f.setAccessible(true);
                     tv = (TextView) f.get(item);
-                } catch (Throwable ignore) {}
+                } catch (Throwable e) {
+                    FileLog.e("Failed to reflect textView field of " + item.getClass().getName(), e);
+                }
             }
         }
 

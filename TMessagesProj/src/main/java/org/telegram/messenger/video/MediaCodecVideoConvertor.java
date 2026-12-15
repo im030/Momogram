@@ -30,7 +30,7 @@ import java.nio.ByteBuffer;
 import java.util.ArrayList;
 
 import moe.hx030.momogram.MomoConfig;
-import moe.hx030.momogram.utils.BufferUtil;
+import moe.hx030.momogram.util.BufferUtil;
 
 public class MediaCodecVideoConvertor {
 

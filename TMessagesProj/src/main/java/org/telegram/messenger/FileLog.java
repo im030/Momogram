@@ -47,7 +47,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 
-import moe.hx030.momogram.utils.StrUtil;
+import moe.hx030.momogram.util.StrUtil;
 
 
 public class FileLog {

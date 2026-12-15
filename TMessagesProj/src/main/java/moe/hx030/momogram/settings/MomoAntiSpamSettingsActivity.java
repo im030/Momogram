@@ -81,11 +81,11 @@ import moe.hx030.momogram.ui.PopupBuilder;
 import moe.hx030.momogram.util.ModUtil;
 import moe.hx030.momogram.util.ReflectUtil;
 import moe.hx030.momogram.util.SessionsUtil;
-import moe.hx030.momogram.utils.FileUtil;
-import moe.hx030.momogram.utils.ShareUtil;
-import moe.hx030.momogram.utils.StrUtil;
-import moe.hx030.momogram.utils.TelegramUtil;
-import moe.hx030.momogram.utils.ZipUtil;
+import moe.hx030.momogram.util.FileUtil;
+import moe.hx030.momogram.util.ShareUtil;
+import moe.hx030.momogram.util.StrUtil;
+import moe.hx030.momogram.util.TelegramUtil;
+import moe.hx030.momogram.util.ZipUtil;
 
 @SuppressLint("RtlHardcoded")
 public class MomoAntiSpamSettingsActivity extends MomoSettingsBaseActivity {
@@ -220,6 +220,7 @@ public class MomoAntiSpamSettingsActivity extends MomoSettingsBaseActivity {
                     try {
                         o.onItemClick(view, position);
                     } catch (Exception e) {
+                        FileLog.e("Anti-spam settings item click failed", e);
                     }
                 }
             } else if (a instanceof ConfigCellCustom) { // Custom onclick

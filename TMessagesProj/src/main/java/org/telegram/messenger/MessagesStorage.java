@@ -88,7 +88,7 @@ import moe.hx030.momogram.util.FilterUtils;
 import moe.hx030.momogram.MomoConfig;
 import moe.hx030.momogram.MomoConfig;
 import moe.hx030.momogram.transtale.TranslateDb;
-import moe.hx030.momogram.utils.StrUtil;
+import moe.hx030.momogram.util.StrUtil;
 
 public class MessagesStorage extends BaseController {
 

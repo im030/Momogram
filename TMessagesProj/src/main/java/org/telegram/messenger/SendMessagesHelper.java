@@ -133,7 +133,7 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
 import moe.hx030.momogram.MomoConfig;
-import moe.hx030.momogram.utils.StrUtil;
+import moe.hx030.momogram.util.StrUtil;
 
 public class SendMessagesHelper extends BaseController implements NotificationCenter.NotificationCenterDelegate {
 

@@ -246,8 +246,8 @@ import moe.hx030.momogram.ui.BottomBuilder;
 import moe.hx030.momogram.MomoConfig;
 import moe.hx030.momogram.parts.ArticleTransKt;
 import moe.hx030.momogram.transtale.TranslateDb;
-import moe.hx030.momogram.utils.AlertUtil;
-import moe.hx030.momogram.utils.ProxyUtil;
+import moe.hx030.momogram.util.AlertUtil;
+import moe.hx030.momogram.util.ProxyUtil;
 import org.telegram.ui.iv.Latex;
 
 public class ArticleViewer extends IArticleViewer implements NotificationCenter.NotificationCenterDelegate {

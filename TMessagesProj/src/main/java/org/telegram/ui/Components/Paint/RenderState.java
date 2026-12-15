@@ -6,7 +6,7 @@ import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 
 import moe.hx030.momogram.MomoConfig;
-import moe.hx030.momogram.utils.BufferUtil;
+import moe.hx030.momogram.util.BufferUtil;
 
 public class RenderState {
     private static final int DEFAULT_STATE_SIZE = 256;

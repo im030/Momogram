@@ -6,6 +6,7 @@ import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Date;
 import moe.hx030.momogram.MomoConfig;
+import org.telegram.messenger.FileLog;
 
 public class PersianDate {
 
@@ -340,7 +341,7 @@ public class PersianDate {
       date = format.parse(dtStart);
       this.timeInMilliSecond = date.getTime();
     } catch (ParseException e) {
-      e.printStackTrace();
+      FileLog.e("PersianDate parse failed: " + dtStart, e);
     }
   }
 

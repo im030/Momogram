@@ -46,7 +46,7 @@ import java.util.stream.Collectors;
 import moe.hx030.momogram.util.ArrayUtil;
 import moe.hx030.momogram.database.NitritesKt;
 import moe.hx030.momogram.helpers.CustomStatusHelper;
-import moe.hx030.momogram.utils.StrUtil;
+import moe.hx030.momogram.util.StrUtil;
 
 public class NekoXConfig {
 
@@ -147,7 +147,9 @@ public class NekoXConfig {
         String idStr = MomoConfig.customApiId.String();
         try {
             return Integer.parseInt(idStr);
-        } catch (Exception ignored) {}
+        } catch (Exception e) {
+            FileLog.e("Invalid custom api id: " + idStr, e);
+        }
 
         return BuildConfig.APP_ID;
     }
@@ -485,7 +487,9 @@ public class NekoXConfig {
             for (String id : idStr) {
                 try {
                     mutedAccountSet.add(Integer.parseInt(id));
-                } catch (Exception ignored) {}
+                } catch (Exception e) {
+                    FileLog.e("Invalid muted account id: " + id, e);
+                }
             }
         }
         return mutedAccountSet.contains(account);

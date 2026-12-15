@@ -34,7 +34,7 @@ import java.util.zip.GZIPInputStream;
 import java.util.zip.ZipException;
 
 import moe.hx030.momogram.MomoConfig;
-import moe.hx030.momogram.utils.TelegramUtil;
+import moe.hx030.momogram.util.TelegramUtil;
 
 public class FileLoadOperation {
 

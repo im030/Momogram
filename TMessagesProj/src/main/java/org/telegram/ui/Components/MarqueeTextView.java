@@ -16,7 +16,7 @@ import androidx.core.math.MathUtils;
 
 import org.telegram.messenger.AndroidUtilities;
 
-import moe.hx030.momogram.utils.StrUtil;
+import moe.hx030.momogram.util.StrUtil;
 
 @SuppressLint("AppCompatCustomView")
 public class MarqueeTextView extends TextView {

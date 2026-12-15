@@ -17,7 +17,7 @@ import static org.telegram.messenger.LocaleController.formatString;
 import static org.telegram.messenger.LocaleController.getString;
 import static org.telegram.messenger.MessagesController.findUpdatesAndRemove;
 
-import static moe.hx030.momogram.utils.StrUtil.getAppName;
+import static moe.hx030.momogram.util.StrUtil.getAppName;
 
 import android.Manifest;
 import android.animation.Animator;
@@ -242,10 +242,10 @@ import moe.hx030.momogram.MomoConfig;
 import moe.hx030.momogram.NekoXConfig;
 import moe.hx030.momogram.ui.BottomBuilder;
 import moe.hx030.momogram.ui.EditTextAutoFill;
-import moe.hx030.momogram.utils.AlertUtil;
-import moe.hx030.momogram.utils.ProxyUtil;
-import moe.hx030.momogram.utils.StrUtil;
-import moe.hx030.momogram.utils.TelegramUtil;
+import moe.hx030.momogram.util.AlertUtil;
+import moe.hx030.momogram.util.ProxyUtil;
+import moe.hx030.momogram.util.StrUtil;
+import moe.hx030.momogram.util.TelegramUtil;
 
 @SuppressLint("HardwareIds")
 public class LoginActivity extends BaseFragment implements NotificationCenter.NotificationCenterDelegate {

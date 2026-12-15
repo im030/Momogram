@@ -12,10 +12,10 @@ import org.json.JSONObject
 import org.telegram.messenger.FileLog
 import moe.hx030.momogram.transtale.Translator
 import moe.hx030.momogram.transtale.Translator.Companion.httpClient
-import moe.hx030.momogram.utils.TelegramUtil
-import moe.hx030.momogram.utils.applyIf
-import moe.hx030.momogram.utils.applyIfNot
-import moe.hx030.momogram.utils.applyUserAgent
+import moe.hx030.momogram.util.TelegramUtil
+import moe.hx030.momogram.util.applyIf
+import moe.hx030.momogram.util.applyIfNot
+import moe.hx030.momogram.util.applyUserAgent
 import java.net.URLEncoder
 import java.util.UUID
 

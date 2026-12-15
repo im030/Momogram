@@ -5,9 +5,9 @@ import org.telegram.tgnet.TLRPC
 import org.telegram.ui.ArticleViewer
 import moe.hx030.momogram.transtale.TranslateDb
 import moe.hx030.momogram.transtale.Translator
-import moe.hx030.momogram.utils.AlertUtil
-import moe.hx030.momogram.utils.UIUtil
-import moe.hx030.momogram.utils.uUpdate
+import moe.hx030.momogram.util.AlertUtil
+import moe.hx030.momogram.util.UIUtil
+import moe.hx030.momogram.util.uUpdate
 import org.telegram.tgnet.tl.TL_iv
 import java.lang.Runnable
 import java.util.*

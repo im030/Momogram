@@ -1,9 +1,11 @@
-package moe.hx030.momogram.utils
+package moe.hx030.momogram.util
 
+import java.util.concurrent.CopyOnWriteArrayList
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import okhttp3.Call
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -19,6 +21,10 @@ import kotlin.coroutines.resume
 import kotlin.coroutines.suspendCoroutine
 
 object DnsFactory {
+
+    // Shared client so TLS connections are pooled across lookups instead of
+    // being re-established for every DNS query.
+    private val sharedClient = OkHttpClient()
 
     fun providers() = if (MomoConfig.customDoH.String().isNotBlank()) arrayOf(
         MomoConfig.customDoH.String())
@@ -39,11 +45,8 @@ object DnsFactory {
     class CustomException(message: String) : Exception(message)
 
     //cancel blocking
-    private fun cancel(client: OkHttpClient) {
-        for (call in client.dispatcher.queuedCalls()) {
-            call.cancel()
-        }
-        for (call in client.dispatcher.runningCalls()) {
+    private fun cancel(calls: MutableList<Call>) {
+        for (call in calls) {
             call.cancel()
         }
     }
@@ -104,7 +107,7 @@ object DnsFactory {
             val counterGood = AtomicInteger(0)
 
             val ret = runBlocking {
-                val client = OkHttpClient()
+                val calls = CopyOnWriteArrayList<Call>()
 
                 val ret: List<InetAddress>? = suspendCoroutine {
                     for (provider in providers()) {
@@ -114,7 +117,9 @@ object DnsFactory {
                                         .header("accept", "application/dns-message")
                                         .post(message.toRequestBody("application/dns-message".toMediaTypeOrNull()))
                                         .build()
-                                val response = client.newCall(request).execute()
+                                val call = sharedClient.newCall(request)
+                                calls.add(call)
+                                val response = call.execute()
                                 if (!response.isSuccessful) {
                                     throw CustomException("$provider not successful")
                                 }
@@ -144,11 +149,11 @@ object DnsFactory {
 
                     launch {
                         delay(5000L)
-                        cancel(client)
+                        cancel(calls)
                     }
                 }
 
-                cancel(client)
+                cancel(calls)
                 ret
             }
             if (ret != null) return ret
@@ -196,7 +201,7 @@ object DnsFactory {
         var counterGood = AtomicInteger(0)
 
         return runBlocking {
-            val client = OkHttpClient()
+            val calls = CopyOnWriteArrayList<Call>()
 
             val ret: List<String> = suspendCoroutine {
                 for (provider in providers()) {
@@ -206,7 +211,9 @@ object DnsFactory {
                                     .header("accept", "application/dns-message")
                                     .post(message.toRequestBody("application/dns-message".toMediaTypeOrNull()))
                                     .build()
-                            val response = client.newCall(request).execute()
+                            val call = sharedClient.newCall(request)
+                            calls.add(call)
+                            val response = call.execute()
                             if (!response.isSuccessful) {
                                 throw CustomException("$provider not successful")
                             }
@@ -238,11 +245,11 @@ object DnsFactory {
 
                 launch {
                     delay(5000L)
-                    cancel(client)
+                    cancel(calls)
                 }
             }
 
-            cancel(client)
+            cancel(calls)
             ret
         }
     }

@@ -103,13 +103,13 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import kotlin.Unit;
 import moe.hx030.momogram.MomoConfig;
 import moe.hx030.momogram.parts.MessageTransKt;
-import moe.hx030.momogram.utils.EnvUtil;
+import moe.hx030.momogram.util.EnvUtil;
 import moe.hx030.momogram.MomoConfig;
 import moe.hx030.momogram.transtale.TranslateDb;
 import moe.hx030.momogram.transtale.Translator;
 import moe.hx030.momogram.transtale.TranslatorKt;
-import moe.hx030.momogram.utils.AlertUtil;
-import moe.hx030.momogram.utils.StrUtil;
+import moe.hx030.momogram.util.AlertUtil;
+import moe.hx030.momogram.util.StrUtil;
 
 public class DocumentSelectActivity extends BaseFragment {
 

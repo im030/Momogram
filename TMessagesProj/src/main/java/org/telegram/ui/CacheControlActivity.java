@@ -171,11 +171,11 @@ import moe.hx030.momogram.MomoConfig;
 import moe.hx030.momogram.MomoConfig;
 import moe.hx030.momogram.ui.BottomBuilder;
 import moe.hx030.momogram.transtale.TranslateDb;
-import moe.hx030.momogram.utils.EnvUtil;
-import moe.hx030.momogram.utils.FileUtil;
-import moe.hx030.momogram.utils.IoUtil;
-import moe.hx030.momogram.utils.StrUtil;
-import moe.hx030.momogram.utils.UIUtil;
+import moe.hx030.momogram.util.EnvUtil;
+import moe.hx030.momogram.util.FileUtil;
+import moe.hx030.momogram.util.IoUtil;
+import moe.hx030.momogram.util.StrUtil;
+import moe.hx030.momogram.util.UIUtil;
 
 public class CacheControlActivity extends BaseFragment implements NotificationCenter.NotificationCenterDelegate {
 

@@ -34,7 +34,7 @@ import java.util.function.Function;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import moe.hx030.momogram.utils.TelegramUtil;
+import moe.hx030.momogram.util.TelegramUtil;
 
 public class FileLoader extends BaseController {
 

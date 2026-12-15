@@ -53,12 +53,12 @@ import java.util.function.Function;
 
 import kotlin.text.StringsKt;
 import moe.hx030.momogram.MomoConfig;
-import moe.hx030.momogram.utils.AlertUtil;
-import moe.hx030.momogram.utils.FileUtil;
-import moe.hx030.momogram.utils.GsonUtil;
-import moe.hx030.momogram.utils.ShareUtil;
-import moe.hx030.momogram.utils.StrUtil;
-import moe.hx030.momogram.utils.TelegramUtil;
+import moe.hx030.momogram.util.AlertUtil;
+import moe.hx030.momogram.util.FileUtil;
+import moe.hx030.momogram.util.GsonUtil;
+import moe.hx030.momogram.util.ShareUtil;
+import moe.hx030.momogram.util.StrUtil;
+import moe.hx030.momogram.util.TelegramUtil;
 
 @SuppressLint("RtlHardcoded")
 public class MomoSettingsActivity extends BaseFragment {

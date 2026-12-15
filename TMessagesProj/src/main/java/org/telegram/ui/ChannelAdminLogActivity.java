@@ -175,8 +175,8 @@ import kotlin.Unit;
 import moe.hx030.momogram.MomoConfig;
 import moe.hx030.momogram.ui.BottomBuilder;
 import moe.hx030.momogram.ui.MessageDetailsActivity;
-import moe.hx030.momogram.utils.AlertUtil;
-import moe.hx030.momogram.utils.ProxyUtil;
+import moe.hx030.momogram.util.AlertUtil;
+import moe.hx030.momogram.util.ProxyUtil;
 
 public class ChannelAdminLogActivity extends BaseFragment implements NotificationCenter.NotificationCenterDelegate {
 

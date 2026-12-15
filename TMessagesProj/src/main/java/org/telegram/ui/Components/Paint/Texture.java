@@ -12,7 +12,7 @@ import org.telegram.ui.Components.Size;
 import java.nio.ByteBuffer;
 import java.nio.IntBuffer;
 
-import moe.hx030.momogram.utils.BufferUtil;
+import moe.hx030.momogram.util.BufferUtil;
 
 public class Texture {
 

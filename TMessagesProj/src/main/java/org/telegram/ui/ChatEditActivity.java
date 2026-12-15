@@ -122,7 +122,7 @@ import java.util.Locale;
 import java.util.concurrent.CountDownLatch;
 
 import moe.hx030.momogram.MomoConfig;
-import moe.hx030.momogram.utils.VibrateUtil;
+import moe.hx030.momogram.util.VibrateUtil;
 
 public class ChatEditActivity extends BaseFragment implements ImageUpdater.ImageUpdaterDelegate, NotificationCenter.NotificationCenterDelegate {
 

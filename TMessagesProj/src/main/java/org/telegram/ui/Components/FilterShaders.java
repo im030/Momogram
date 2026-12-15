@@ -24,7 +24,7 @@ import java.util.Locale;
 import javax.microedition.khronos.opengles.GL10;
 
 import moe.hx030.momogram.MomoConfig;
-import moe.hx030.momogram.utils.BufferUtil;
+import moe.hx030.momogram.util.BufferUtil;
 
 public class FilterShaders {
 

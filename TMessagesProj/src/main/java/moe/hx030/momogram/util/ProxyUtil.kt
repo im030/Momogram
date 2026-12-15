@@ -1,6 +1,6 @@
 @file:Suppress("UNCHECKED_CAST")
 
-package moe.hx030.momogram.utils
+package moe.hx030.momogram.util
 
 import android.Manifest
 import android.app.Activity
@@ -33,7 +33,7 @@ import org.telegram.messenger.*
 import org.telegram.messenger.browser.Browser
 import org.telegram.utils.proxy.ProxySettings
 import moe.hx030.momogram.ui.BottomBuilder
-import moe.hx030.momogram.utils.AlertUtil.showToast
+import moe.hx030.momogram.util.AlertUtil.showToast
 import java.io.File
 import java.util.*
 import androidx.core.graphics.set

@@ -44,7 +44,7 @@ import javax.microedition.khronos.egl.EGLDisplay;
 import javax.microedition.khronos.egl.EGLSurface;
 import javax.microedition.khronos.opengles.GL10;
 
-import moe.hx030.momogram.utils.BufferUtil;
+import moe.hx030.momogram.util.BufferUtil;
 
 public class StoryWaveEffectView extends TextureView implements TextureView.SurfaceTextureListener  {
 

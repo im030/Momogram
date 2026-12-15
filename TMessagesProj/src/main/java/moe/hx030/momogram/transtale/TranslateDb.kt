@@ -12,8 +12,8 @@ import org.telegram.messenger.LocaleController
 import org.telegram.ui.LaunchActivity
 import moe.hx030.momogram.MomoConfig
 import moe.hx030.momogram.database.mkDatabase
-import moe.hx030.momogram.utils.StrUtil
-import moe.hx030.momogram.utils.UIUtil
+import moe.hx030.momogram.util.StrUtil
+import moe.hx030.momogram.util.UIUtil
 import java.util.*
 import kotlin.collections.HashMap
 

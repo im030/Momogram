@@ -9,7 +9,7 @@ import moe.hx030.momogram.transtale.ChatCCTarget
 import moe.hx030.momogram.transtale.ChatCCTargetConverter
 import moe.hx030.momogram.transtale.ChatLanguageConverter
 import moe.hx030.momogram.transtale.TransItemConverter
-import moe.hx030.momogram.utils.FileUtil
+import moe.hx030.momogram.util.FileUtil
 import java.io.File
 
 @JvmOverloads

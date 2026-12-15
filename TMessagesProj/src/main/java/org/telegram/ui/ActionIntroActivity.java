@@ -65,7 +65,7 @@ import java.util.HashSet;
 
 import kotlin.Unit;
 import moe.hx030.momogram.ui.BottomBuilder;
-import moe.hx030.momogram.utils.StrUtil;
+import moe.hx030.momogram.util.StrUtil;
 
 @TargetApi(23)
 public class ActionIntroActivity extends BaseFragment implements LocationController.LocationFetchCallback {

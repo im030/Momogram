@@ -1,4 +1,4 @@
-package moe.hx030.momogram.utils;
+package moe.hx030.momogram.util;
 
 
 import android.content.Intent;
@@ -83,7 +83,9 @@ public class TelegramUtil {
             SharedConfig.setProxyEnable(true);
             try {
                 Thread.sleep(300);
-            } catch (InterruptedException ignored) {}
+            } catch (InterruptedException e) {
+                FileLog.w("sleep in proxy toggle hack was interrupted");
+            }
             SharedConfig.setProxyEnable(false);
         }
     };

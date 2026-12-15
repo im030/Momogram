@@ -82,8 +82,8 @@ import java.util.HashSet;
 import java.util.Locale;
 
 import moe.hx030.momogram.ui.EditTextAutoFill;
-import moe.hx030.momogram.utils.StrUtil;
-import moe.hx030.momogram.utils.VibrateUtil;
+import moe.hx030.momogram.util.StrUtil;
+import moe.hx030.momogram.util.VibrateUtil;
 
 public class TwoStepVerificationActivity extends BaseFragment implements NotificationCenter.NotificationCenterDelegate {
 

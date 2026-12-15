@@ -89,7 +89,7 @@ import java.util.HashSet;
 
 import moe.hx030.momogram.MomoConfig;
 import moe.hx030.momogram.ui.EditTextAutoFill;
-import moe.hx030.momogram.utils.VibrateUtil;
+import moe.hx030.momogram.util.VibrateUtil;
 
 public class TwoStepVerificationSetupActivity extends BaseFragment {
 

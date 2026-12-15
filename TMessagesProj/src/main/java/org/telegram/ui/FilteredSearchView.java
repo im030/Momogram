@@ -97,8 +97,8 @@ import kotlin.Unit;
 import me.vkryl.android.animator.BoolAnimator;
 import me.vkryl.android.animator.FactorAnimator;
 import moe.hx030.momogram.ui.BottomBuilder;
-import moe.hx030.momogram.utils.AlertUtil;
-import moe.hx030.momogram.utils.ProxyUtil;
+import moe.hx030.momogram.util.AlertUtil;
+import moe.hx030.momogram.util.ProxyUtil;
 
 @SuppressLint("ViewConstructor")
 public class FilteredSearchView extends FrameLayout implements Theme.Colorable, NotificationCenter.NotificationCenterDelegate, FactorAnimator.Target {

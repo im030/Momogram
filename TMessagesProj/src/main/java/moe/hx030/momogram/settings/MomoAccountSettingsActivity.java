@@ -53,9 +53,9 @@ import java.util.Locale;
 
 import moe.hx030.momogram.helpers.SecretChatBackupManager;
 import moe.hx030.momogram.ui.MessageHelper;
-import moe.hx030.momogram.utils.AlertUtil;
-import moe.hx030.momogram.utils.ShareUtil;
-import moe.hx030.momogram.utils.TelegramUtil;
+import moe.hx030.momogram.util.AlertUtil;
+import moe.hx030.momogram.util.ShareUtil;
+import moe.hx030.momogram.util.TelegramUtil;
 
 @SuppressLint("RtlHardcoded")
 public class MomoAccountSettingsActivity extends BaseFragment {

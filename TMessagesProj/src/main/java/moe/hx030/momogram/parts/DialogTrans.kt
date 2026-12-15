@@ -7,9 +7,9 @@ import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
 import moe.hx030.momogram.transtale.TranslateDb
 import moe.hx030.momogram.transtale.Translator
-import moe.hx030.momogram.utils.AlertUtil
-import moe.hx030.momogram.utils.UIUtil
-import moe.hx030.momogram.utils.uDismiss
+import moe.hx030.momogram.util.AlertUtil
+import moe.hx030.momogram.util.UIUtil
+import moe.hx030.momogram.util.uDismiss
 import java.util.HashMap
 import java.util.concurrent.atomic.AtomicBoolean
 

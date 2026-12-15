@@ -22,7 +22,7 @@ import java.util.HashSet;
 import java.util.Iterator;
 
 import me.vkryl.core.BitwiseUtils;
-import moe.hx030.momogram.utils.EnvUtil;
+import moe.hx030.momogram.util.EnvUtil;
 
 public class LiteMode {
 

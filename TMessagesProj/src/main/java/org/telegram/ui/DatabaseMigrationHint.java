@@ -22,7 +22,7 @@ import org.telegram.ui.Components.LayoutHelper;
 import org.telegram.ui.Components.RLottieImageView;
 
 import moe.hx030.momogram.MomoConfig;
-import moe.hx030.momogram.utils.EnvUtil;
+import moe.hx030.momogram.util.EnvUtil;
 import moe.hx030.momogram.MomoConfig;
 
 public class DatabaseMigrationHint extends FrameLayout {

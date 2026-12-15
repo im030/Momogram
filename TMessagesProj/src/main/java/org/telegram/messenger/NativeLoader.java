@@ -15,7 +15,7 @@ import android.os.Build;
 
 import java.io.File;
 
-import moe.hx030.momogram.utils.FileUtil;
+import moe.hx030.momogram.util.FileUtil;
 
 public class NativeLoader {
 

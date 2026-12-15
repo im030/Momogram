@@ -13,7 +13,7 @@ import static org.telegram.messenger.AndroidUtilities.dpf2;
 import static org.telegram.messenger.AndroidUtilities.replaceArrows;
 import static org.telegram.messenger.LocaleController.getString;
 
-import static moe.hx030.momogram.utils.StrUtil.isRTLString;
+import static moe.hx030.momogram.util.StrUtil.isRTLString;
 
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;

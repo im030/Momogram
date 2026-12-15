@@ -144,7 +144,7 @@ import moe.hx030.momogram.MomoConfig;
 import moe.hx030.momogram.MomoConfig;
 import moe.hx030.momogram.NekoXConfig;
 import moe.hx030.momogram.util.ModUtil;
-import moe.hx030.momogram.utils.PGPUtil;
+import moe.hx030.momogram.util.PGPUtil;
 
 public class MessageObject {
     private static final int MESSAGE_ID_RESERVED_BITS_MASK = 0x70000000;

@@ -156,9 +156,9 @@ import moe.hx030.momogram.NekoXConfig;
 import moe.hx030.momogram.settings.MomoSettingsActivity;
 import moe.hx030.momogram.settings.NekoXSettingActivity;
 import moe.hx030.momogram.ui.BottomBuilder;
-import moe.hx030.momogram.utils.AlertUtil;
-import moe.hx030.momogram.utils.StrUtil;
-import moe.hx030.momogram.utils.TelegramUtil;
+import moe.hx030.momogram.util.AlertUtil;
+import moe.hx030.momogram.util.StrUtil;
+import moe.hx030.momogram.util.TelegramUtil;
 
 public class SettingsActivity extends BaseFragment implements NotificationCenter.NotificationCenterDelegate, ImageUpdater.ImageUpdaterDelegate, MainTabsActivity.TabFragmentDelegate, FactorAnimator.Target {
 

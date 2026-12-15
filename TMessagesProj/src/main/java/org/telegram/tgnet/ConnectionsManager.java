@@ -92,8 +92,8 @@ import javax.net.ssl.SSLException;
 import moe.hx030.momogram.MomoConfig;
 import moe.hx030.momogram.NekoXConfig;
 import moe.hx030.momogram.proxynext.Utils;
-import moe.hx030.momogram.utils.DnsFactory;
-import moe.hx030.momogram.utils.TelegramUtil;
+import moe.hx030.momogram.util.DnsFactory;
+import moe.hx030.momogram.util.TelegramUtil;
 
 public class ConnectionsManager extends BaseController {
 

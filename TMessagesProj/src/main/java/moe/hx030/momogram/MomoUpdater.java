@@ -14,7 +14,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-import moe.hx030.momogram.utils.FileUtil;
+import moe.hx030.momogram.util.FileUtil;
 
 //TODO use UpdateAppAlertDialog / BlockingUpdateView?
 

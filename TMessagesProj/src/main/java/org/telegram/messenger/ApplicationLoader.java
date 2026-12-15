@@ -60,8 +60,8 @@ import java.util.LinkedList;
 
 import moe.hx030.momogram.MomoConfig;
 import moe.hx030.momogram.parts.SignturesKt;
-import moe.hx030.momogram.utils.FileUtil;
-import moe.hx030.momogram.utils.TelegramUtil;
+import moe.hx030.momogram.util.FileUtil;
+import moe.hx030.momogram.util.TelegramUtil;
 
 import java.util.Locale;
 

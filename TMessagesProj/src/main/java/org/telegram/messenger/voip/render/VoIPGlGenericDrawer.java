@@ -26,7 +26,7 @@ import java.nio.FloatBuffer;
 
 import javax.microedition.khronos.opengles.GL10;
 
-import moe.hx030.momogram.utils.BufferUtil;
+import moe.hx030.momogram.util.BufferUtil;
 
 /**
  * Helper class to implement an instance of VoIPGlDrawer that can accept multiple input

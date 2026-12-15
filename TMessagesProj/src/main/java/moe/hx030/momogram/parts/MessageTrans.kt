@@ -10,10 +10,10 @@ import moe.hx030.momogram.MomoConfig
 import moe.hx030.momogram.transtale.TranslateDb
 import moe.hx030.momogram.transtale.Translator
 import moe.hx030.momogram.transtale.code2Locale
-import moe.hx030.momogram.utils.AlertUtil
-import moe.hx030.momogram.utils.UIUtil
-import moe.hx030.momogram.utils.uDismiss
-import moe.hx030.momogram.utils.uUpdate
+import moe.hx030.momogram.util.AlertUtil
+import moe.hx030.momogram.util.UIUtil
+import moe.hx030.momogram.util.uDismiss
+import moe.hx030.momogram.util.uUpdate
 import org.apache.commons.lang3.StringUtils
 import java.util.*
 import java.util.concurrent.atomic.AtomicBoolean

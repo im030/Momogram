@@ -1,10 +1,10 @@
-package moe.hx030.momogram.utils
+package moe.hx030.momogram.util
 
 import android.os.Build
 import android.text.TextUtils
 import kotlinx.coroutines.runBlocking
-import moe.hx030.momogram.utils.FileUtil.delete
-import moe.hx030.momogram.utils.FileUtil.initDir
+import moe.hx030.momogram.util.FileUtil.delete
+import moe.hx030.momogram.util.FileUtil.initDir
 import org.telegram.messenger.ApplicationLoader
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.LocaleController.LocaleInfo

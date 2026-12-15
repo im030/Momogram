@@ -306,10 +306,10 @@ import moe.hx030.momogram.MomoConfig;
 import moe.hx030.momogram.NekoXConfig;
 import moe.hx030.momogram.helpers.EvilLeakerKiller;
 import moe.hx030.momogram.ui.CustomChatListBottomSheet;
-import moe.hx030.momogram.utils.PrivacyUtil;
-import moe.hx030.momogram.utils.ProxyUtil;
-import moe.hx030.momogram.utils.TelegramUtil;
-import moe.hx030.momogram.utils.UpdateUtil;
+import moe.hx030.momogram.util.PrivacyUtil;
+import moe.hx030.momogram.util.ProxyUtil;
+import moe.hx030.momogram.util.TelegramUtil;
+import moe.hx030.momogram.util.UpdateUtil;
 
 import me.vkryl.android.animator.BoolAnimator;
 import me.vkryl.android.animator.FactorAnimator;

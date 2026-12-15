@@ -151,8 +151,8 @@ import moe.hx030.momogram.MomoConfig;
 import moe.hx030.momogram.ui.InternalFilters;
 import moe.hx030.momogram.MomoConfig;
 import moe.hx030.momogram.NekoXConfig;
-import moe.hx030.momogram.utils.AlertUtil;
-import moe.hx030.momogram.utils.UIUtil;
+import moe.hx030.momogram.util.AlertUtil;
+import moe.hx030.momogram.util.UIUtil;
 
 public class MessagesController extends BaseController implements NotificationCenter.NotificationCenterDelegate {
 

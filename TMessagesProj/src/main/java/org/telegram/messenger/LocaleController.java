@@ -75,9 +75,9 @@ import java.util.TimeZone;
 
 import moe.hx030.momogram.MomoConfig;
 import moe.hx030.momogram.shamsicalendar.PersianDate;
-import moe.hx030.momogram.utils.FileUtil;
-import moe.hx030.momogram.utils.GsonUtil;
-import moe.hx030.momogram.utils.LocaleUtil;
+import moe.hx030.momogram.util.FileUtil;
+import moe.hx030.momogram.util.GsonUtil;
+import moe.hx030.momogram.util.LocaleUtil;
 
 public class LocaleController {
 

@@ -25,9 +25,9 @@ import moe.hx030.momogram.cc.CCTarget
 import moe.hx030.momogram.parts.translatedTexts
 import moe.hx030.momogram.transtale.source.*
 import moe.hx030.momogram.ui.PopupBuilder
-import moe.hx030.momogram.utils.UIUtil
-import moe.hx030.momogram.utils.receive
-import moe.hx030.momogram.utils.receiveLazy
+import moe.hx030.momogram.util.UIUtil
+import moe.hx030.momogram.util.receive
+import moe.hx030.momogram.util.receiveLazy
 import java.util.*
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger

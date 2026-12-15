@@ -25,7 +25,7 @@ import java.util.List;
 import java.util.Map;
 
 import moe.hx030.momogram.MomoConfig;
-import moe.hx030.momogram.utils.BufferUtil;
+import moe.hx030.momogram.util.BufferUtil;
 
 public class WhisperEngineJava implements WhisperEngine {
     private final String TAG = "WhisperEngineJava";

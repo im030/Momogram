@@ -26,7 +26,7 @@ import org.telegram.ui.LaunchActivity;
 
 import java.util.ArrayList;
 
-import moe.hx030.momogram.utils.StrUtil;
+import moe.hx030.momogram.util.StrUtil;
 
 public class LocationSharingService extends Service implements NotificationCenter.NotificationCenterDelegate {
 

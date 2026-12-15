@@ -85,7 +85,7 @@ import java.util.Map;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 
-import moe.hx030.momogram.utils.AlertUtil;
+import moe.hx030.momogram.util.AlertUtil;
 
 public class NotificationsSettingsActivity extends BaseFragment implements NotificationCenter.NotificationCenterDelegate {
 

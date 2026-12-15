@@ -11,7 +11,7 @@ package org.telegram.messenger;
 import static org.telegram.messenger.LocaleController.formatString;
 import static org.telegram.messenger.LocaleController.getString;
 
-import static moe.hx030.momogram.utils.StrUtil.getAppName;
+import static moe.hx030.momogram.util.StrUtil.getAppName;
 
 import android.Manifest;
 import android.animation.Animator;
@@ -252,12 +252,12 @@ import java.util.zip.GZIPOutputStream;
 
 import moe.hx030.momogram.MomoConfig;
 import moe.hx030.momogram.NekoXConfig;
-import moe.hx030.momogram.utils.AlertUtil;
-import moe.hx030.momogram.utils.EnvUtil;
-import moe.hx030.momogram.utils.FileUtil;
-import moe.hx030.momogram.utils.ProxyUtil;
-import moe.hx030.momogram.utils.StrUtil;
-import moe.hx030.momogram.utils.TelegramUtil;
+import moe.hx030.momogram.util.AlertUtil;
+import moe.hx030.momogram.util.EnvUtil;
+import moe.hx030.momogram.util.FileUtil;
+import moe.hx030.momogram.util.ProxyUtil;
+import moe.hx030.momogram.util.StrUtil;
+import moe.hx030.momogram.util.TelegramUtil;
 import me.vkryl.core.BitwiseUtils;
 
 public class AndroidUtilities {

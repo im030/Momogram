@@ -59,7 +59,7 @@ import org.telegram.ui.PhotoViewer;
 import java.util.ArrayList;
 
 import moe.hx030.momogram.MomoConfig;
-import moe.hx030.momogram.utils.TelegramUtil;
+import moe.hx030.momogram.util.TelegramUtil;
 
 public class MentionsContainerView extends FrameLayout implements NotificationCenter.NotificationCenterDelegate {
 

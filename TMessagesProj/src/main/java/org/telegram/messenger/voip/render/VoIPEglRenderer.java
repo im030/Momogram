@@ -37,7 +37,7 @@ import java.util.Iterator;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 
-import moe.hx030.momogram.utils.BufferUtil;
+import moe.hx030.momogram.util.BufferUtil;
 
 /**
  * Implements VideoSink by displaying the video stream on an EGL Surface. This class is intended to

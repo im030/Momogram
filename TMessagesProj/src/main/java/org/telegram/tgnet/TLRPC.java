@@ -74,7 +74,7 @@ import moe.hx030.momogram.util.ArrayUtil;
 import moe.hx030.momogram.MomoConfig;
 import moe.hx030.momogram.NekoXConfig;
 import moe.hx030.momogram.ui.MessageHelper;
-import moe.hx030.momogram.utils.PGPUtil;
+import moe.hx030.momogram.util.PGPUtil;
 
 @SuppressWarnings("unchecked")
 public class TLRPC {

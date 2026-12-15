@@ -38,7 +38,7 @@ import java.util.HashMap;
 import java.util.Locale;
 
 import moe.hx030.momogram.MomoConfig;
-import moe.hx030.momogram.utils.EnvUtil;
+import moe.hx030.momogram.util.EnvUtil;
 
 public class DownloadController extends BaseController implements NotificationCenter.NotificationCenterDelegate {
 

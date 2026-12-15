@@ -76,8 +76,8 @@ import moe.hx030.momogram.MomoConfig;
 import moe.hx030.momogram.transtale.TranslateDb;
 import moe.hx030.momogram.transtale.Translator;
 import moe.hx030.momogram.transtale.TranslatorKt;
-import moe.hx030.momogram.utils.AlertUtil;
-import moe.hx030.momogram.utils.ProxyUtil;
+import moe.hx030.momogram.util.AlertUtil;
+import moe.hx030.momogram.util.ProxyUtil;
 
 import static com.google.zxing.common.detector.MathUtils.distance;
 import static org.telegram.ui.ActionBar.FloatingToolbar.STYLE_THEME;

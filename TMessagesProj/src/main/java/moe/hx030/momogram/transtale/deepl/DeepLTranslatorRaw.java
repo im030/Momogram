@@ -22,6 +22,7 @@ import java.util.regex.Pattern;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
+import org.telegram.messenger.FileLog;
 import org.telegram.messenger.SharedConfig;
 
 public class DeepLTranslatorRaw {
@@ -170,7 +171,8 @@ public class DeepLTranslatorRaw {
                     Result_ = Result_ + "\n";
                 }
             }
-        } catch (JSONException var6) {
+        } catch (JSONException e) {
+            FileLog.e("DeepL response joint failed", e);
         }
 
         return Result_;

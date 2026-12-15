@@ -71,7 +71,7 @@ import moe.hx030.momogram.MomoConfig;
 import moe.hx030.momogram.transtale.TranslateDb;
 import moe.hx030.momogram.transtale.Translator;
 import moe.hx030.momogram.transtale.TranslatorKt;
-import moe.hx030.momogram.utils.AlertUtil;
+import moe.hx030.momogram.util.AlertUtil;
 
 public class EditTextCaption extends EditTextBoldCursor implements FloatingToolbar.StyleDelegate {
 

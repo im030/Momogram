@@ -346,10 +346,10 @@ import moe.hx030.momogram.transtale.TranslateDb;
 import moe.hx030.momogram.transtale.Translator;
 import moe.hx030.momogram.transtale.TranslatorKt;
 import moe.hx030.momogram.ui.BottomBuilder;
-import moe.hx030.momogram.utils.AlertUtil;
-import moe.hx030.momogram.utils.ProxyUtil;
-import moe.hx030.momogram.utils.RichMessageForwardHelper;
-import moe.hx030.momogram.utils.StrUtil;
+import moe.hx030.momogram.util.AlertUtil;
+import moe.hx030.momogram.util.ProxyUtil;
+import moe.hx030.momogram.util.RichMessageForwardHelper;
+import moe.hx030.momogram.util.StrUtil;
 
 @SuppressLint("WrongConstant")
 @SuppressWarnings("unchecked")

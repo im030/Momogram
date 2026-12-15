@@ -98,7 +98,7 @@ import java.util.Collections;
 import java.util.List;
 
 import moe.hx030.momogram.MomoConfig;
-import moe.hx030.momogram.utils.VibrateUtil;
+import moe.hx030.momogram.util.VibrateUtil;
 
 /**
  * A flexible view for providing a limited window into a large data set.

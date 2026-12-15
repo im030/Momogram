@@ -21,7 +21,7 @@ import static org.telegram.ui.Stars.StarGiftSheet.replaceUnderstood;
 import static org.telegram.ui.Stars.StarsIntroActivity.formatStarsAmountShort;
 import static org.telegram.ui.bots.AffiliateProgramFragment.percents;
 
-import static moe.hx030.momogram.utils.StrUtil.getAppName;
+import static moe.hx030.momogram.util.StrUtil.getAppName;
 
 import android.Manifest;
 import android.animation.Animator;
@@ -393,13 +393,13 @@ import moe.hx030.momogram.settings.MomoGeneralSettingsActivity;
 import moe.hx030.momogram.settings.MomoSettingsActivity;
 import moe.hx030.momogram.settings.NekoXSettingActivity;
 import moe.hx030.momogram.ui.BottomBuilder;
-import moe.hx030.momogram.utils.AlertUtil;
-import moe.hx030.momogram.utils.FileUtil;
-import moe.hx030.momogram.utils.IoUtil;
-import moe.hx030.momogram.utils.LangsKt;
-import moe.hx030.momogram.utils.ProxyUtil;
-import moe.hx030.momogram.utils.TelegramUtil;
-import moe.hx030.momogram.utils.UIUtil;
+import moe.hx030.momogram.util.AlertUtil;
+import moe.hx030.momogram.util.FileUtil;
+import moe.hx030.momogram.util.IoUtil;
+import moe.hx030.momogram.util.LangsKt;
+import moe.hx030.momogram.util.ProxyUtil;
+import moe.hx030.momogram.util.TelegramUtil;
+import moe.hx030.momogram.util.UIUtil;
 
 public class ProfileActivity extends BaseFragment implements NotificationCenter.NotificationCenterDelegate, DialogsActivity.DialogsActivityDelegate, SharedMediaLayout.SharedMediaPreloaderDelegate, ImageUpdater.ImageUpdaterDelegate, SharedMediaLayout.Delegate, MainTabsActivity.TabFragmentDelegate {
     private RecyclerListView listView;

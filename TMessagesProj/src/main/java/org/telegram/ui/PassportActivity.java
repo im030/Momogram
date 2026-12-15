@@ -146,7 +146,7 @@ import java.util.TimerTask;
 
 import javax.crypto.Cipher;
 
-import moe.hx030.momogram.utils.VibrateUtil;
+import moe.hx030.momogram.util.VibrateUtil;
 
 public class PassportActivity extends BaseFragment implements NotificationCenter.NotificationCenterDelegate {
 

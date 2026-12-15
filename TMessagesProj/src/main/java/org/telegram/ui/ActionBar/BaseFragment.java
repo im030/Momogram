@@ -87,8 +87,8 @@ import java.util.ArrayList;
 import java.util.HashSet;
 
 import moe.hx030.momogram.MomoConfig;
-import moe.hx030.momogram.utils.TelegramUtil;
-import moe.hx030.momogram.utils.VibrateUtil;
+import moe.hx030.momogram.util.TelegramUtil;
+import moe.hx030.momogram.util.VibrateUtil;
 import moe.hx030.momogram.ui.MessageHelper;
 
 public abstract class BaseFragment {

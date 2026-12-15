@@ -100,7 +100,7 @@ import java.util.concurrent.Executor;
 
 import me.vkryl.core.reference.ReferenceList;
 import moe.hx030.momogram.MomoConfig;
-import moe.hx030.momogram.utils.StrUtil;
+import moe.hx030.momogram.util.StrUtil;
 
 public class PasscodeView extends FrameLayout implements NotificationCenter.NotificationCenterDelegate {
     private final static float BACKGROUND_SPRING_STIFFNESS = 300f;

@@ -5,6 +5,7 @@ import android.view.ViewGroup;
 
 import androidx.recyclerview.widget.RecyclerView;
 
+import org.telegram.messenger.FileLog;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.Components.RecyclerListView;
 
@@ -60,7 +61,7 @@ public class CellGroup {
         try {
             callBackSettingsChanged.run(key, newValue);
         } catch (Exception e) {
-
+            FileLog.e("CellGroup settings callback failed for key: " + key, e);
         }
     }
 

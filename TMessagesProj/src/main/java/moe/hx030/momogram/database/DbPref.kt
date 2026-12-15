@@ -8,7 +8,7 @@ import org.dizitart.no2.collection.UpdateOptions
 import org.dizitart.no2.filters.Filter
 import org.dizitart.no2.filters.FluentFilter
 import org.telegram.messenger.FileLog
-import moe.hx030.momogram.utils.UIUtil
+import moe.hx030.momogram.util.UIUtil
 
 class DbPref(val connection: NitriteCollection) : SharedPreferences {
 

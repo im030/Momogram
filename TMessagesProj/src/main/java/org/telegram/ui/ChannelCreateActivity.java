@@ -99,7 +99,7 @@ import java.util.HashSet;
 
 import kotlin.Unit;
 import moe.hx030.momogram.ui.BottomBuilder;
-import moe.hx030.momogram.utils.VibrateUtil;
+import moe.hx030.momogram.util.VibrateUtil;
 
 public class ChannelCreateActivity extends BaseFragment implements NotificationCenter.NotificationCenterDelegate, ImageUpdater.ImageUpdaterDelegate {
 

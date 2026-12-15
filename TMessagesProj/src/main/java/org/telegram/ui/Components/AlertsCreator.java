@@ -185,10 +185,10 @@ import me.vkryl.core.BitwiseUtils;
 import moe.hx030.momogram.MomoConfig;
 import moe.hx030.momogram.ui.BottomBuilder;
 import moe.hx030.momogram.MomoConfig;
-import moe.hx030.momogram.utils.AlertUtil;
-import moe.hx030.momogram.utils.TelegramUtil;
-import moe.hx030.momogram.utils.UrlUtil;
-import moe.hx030.momogram.utils.VibrateUtil;
+import moe.hx030.momogram.util.AlertUtil;
+import moe.hx030.momogram.util.TelegramUtil;
+import moe.hx030.momogram.util.UrlUtil;
+import moe.hx030.momogram.util.VibrateUtil;
 
 public class AlertsCreator {
 

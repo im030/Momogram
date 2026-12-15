@@ -121,7 +121,7 @@ import java.util.regex.Pattern;
 import moe.hx030.momogram.MomoConfig;
 import moe.hx030.momogram.NekoXConfig;
 import moe.hx030.momogram.ui.PinnedStickerHelper;
-import moe.hx030.momogram.utils.TelegramUtil;
+import moe.hx030.momogram.util.TelegramUtil;
 
 @SuppressWarnings("unchecked")
 public class MediaDataController extends BaseController {

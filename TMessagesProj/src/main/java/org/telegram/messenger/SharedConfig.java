@@ -64,9 +64,9 @@ import java.util.concurrent.CopyOnWriteArraySet;
 import java.util.stream.Collectors;
 
 import moe.hx030.momogram.MomoConfig;
-import moe.hx030.momogram.utils.EnvUtil;
-import moe.hx030.momogram.utils.FileUtil;
-import moe.hx030.momogram.utils.UIUtil;
+import moe.hx030.momogram.util.EnvUtil;
+import moe.hx030.momogram.util.FileUtil;
+import moe.hx030.momogram.util.UIUtil;
 
 public class SharedConfig {
     /**

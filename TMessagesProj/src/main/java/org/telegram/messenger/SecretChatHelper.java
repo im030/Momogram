@@ -35,7 +35,7 @@ import java.util.Collections;
 import java.util.Locale;
 import java.util.concurrent.ConcurrentHashMap;
 
-import moe.hx030.momogram.utils.AlertUtil;
+import moe.hx030.momogram.util.AlertUtil;
 
 public class SecretChatHelper extends BaseController {
 

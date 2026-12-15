@@ -22,6 +22,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.whispertflite.utils.WhisperModelDownloader;
 
 import org.telegram.messenger.AndroidUtilities;
+import org.telegram.messenger.FileLog;
 import org.telegram.messenger.Emoji;
 import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.MediaController;
@@ -278,6 +279,7 @@ public class MomoChatSettingsActivity extends MomoSettingsBaseActivity implement
                     try {
                         o.onItemClick(view, position);
                     } catch (Exception e) {
+                        FileLog.e("Chat settings item click failed", e);
                     }
                 }
             } else if (a instanceof ConfigCellCustom) { // Custom onclick

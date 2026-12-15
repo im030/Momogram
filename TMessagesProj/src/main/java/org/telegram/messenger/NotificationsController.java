@@ -105,7 +105,7 @@ import java.util.function.Consumer;
 import moe.hx030.momogram.util.FilterUtils;
 import moe.hx030.momogram.NekoXConfig;
 import moe.hx030.momogram.MomoConfig;
-import moe.hx030.momogram.utils.StrUtil;
+import moe.hx030.momogram.util.StrUtil;
 
 public class NotificationsController extends BaseController implements NotificationCenter.NotificationCenterDelegate {
 

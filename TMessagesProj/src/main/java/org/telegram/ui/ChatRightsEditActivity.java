@@ -98,7 +98,7 @@ import java.util.Calendar;
 import java.util.Locale;
 
 import moe.hx030.momogram.MomoConfig;
-import moe.hx030.momogram.utils.VibrateUtil;
+import moe.hx030.momogram.util.VibrateUtil;
 
 public class ChatRightsEditActivity extends BaseFragment implements NotificationCenter.NotificationCenterDelegate {
 

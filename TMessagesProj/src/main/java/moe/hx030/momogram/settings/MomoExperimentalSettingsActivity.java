@@ -73,11 +73,11 @@ import moe.hx030.momogram.transtale.TranslateDb;
 import moe.hx030.momogram.transtale.Translator;
 import moe.hx030.momogram.transtale.source.FirefoxLocalTranslator;
 import moe.hx030.momogram.ui.PopupBuilder;
-import moe.hx030.momogram.utils.FileUtil;
-import moe.hx030.momogram.utils.ShareUtil;
-import moe.hx030.momogram.utils.StrUtil;
-import moe.hx030.momogram.utils.TelegramUtil;
-import moe.hx030.momogram.utils.ZipUtil;
+import moe.hx030.momogram.util.FileUtil;
+import moe.hx030.momogram.util.ShareUtil;
+import moe.hx030.momogram.util.StrUtil;
+import moe.hx030.momogram.util.TelegramUtil;
+import moe.hx030.momogram.util.ZipUtil;
 import moe.hx030.momogram.config.CellGroup;
 import moe.hx030.momogram.config.cell.AbstractConfigCell;
 import moe.hx030.momogram.config.cell.*;
@@ -249,6 +249,7 @@ public class MomoExperimentalSettingsActivity extends MomoSettingsBaseActivity {
                     try {
                         o.onItemClick(view, position);
                     } catch (Exception e) {
+                        FileLog.e("Experimental settings item click failed", e);
                     }
                 }
             } else if (a instanceof ConfigCellCustom) { // Custom onclick

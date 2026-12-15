@@ -256,14 +256,14 @@ import moe.hx030.momogram.cc.CCTarget;
 import moe.hx030.momogram.transtale.TranslateDb;
 import moe.hx030.momogram.transtale.Translator;
 import moe.hx030.momogram.transtale.TranslatorKt;
-import moe.hx030.momogram.utils.AlertUtil;
-import moe.hx030.momogram.utils.PGPUtil;
-import moe.hx030.momogram.utils.StrUtil;
-import moe.hx030.momogram.utils.UIUtil;
+import moe.hx030.momogram.util.AlertUtil;
+import moe.hx030.momogram.util.PGPUtil;
+import moe.hx030.momogram.util.StrUtil;
+import moe.hx030.momogram.util.UIUtil;
 
 import me.vkryl.android.animator.BoolAnimator;
 import me.vkryl.android.animator.FactorAnimator;
-import moe.hx030.momogram.utils.VibrateUtil;
+import moe.hx030.momogram.util.VibrateUtil;
 
 public class ChatActivityEnterView extends FrameLayout implements
     NotificationCenter.NotificationCenterDelegate,

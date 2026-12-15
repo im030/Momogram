@@ -66,7 +66,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import kotlin.Unit;
 import moe.hx030.momogram.MomoConfig;
 import moe.hx030.momogram.ui.BottomBuilder;
-import moe.hx030.momogram.utils.EnvUtil;
+import moe.hx030.momogram.util.EnvUtil;
 import java.util.HashSet;
 
 public class DataSettingsActivity extends BaseFragment {

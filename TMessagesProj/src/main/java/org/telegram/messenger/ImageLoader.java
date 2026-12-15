@@ -91,9 +91,9 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Stream;
 import java.util.zip.GZIPInputStream;
 
-import moe.hx030.momogram.utils.EnvUtil;
-import moe.hx030.momogram.utils.FileUtil;
-import moe.hx030.momogram.utils.StrUtil;
+import moe.hx030.momogram.util.EnvUtil;
+import moe.hx030.momogram.util.FileUtil;
+import moe.hx030.momogram.util.StrUtil;
 
 /**
  * image filter types

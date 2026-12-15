@@ -158,7 +158,7 @@ import java.util.Objects;
 import java.util.concurrent.CountDownLatch;
 
 import moe.hx030.momogram.MomoConfig;
-import moe.hx030.momogram.utils.StrUtil;
+import moe.hx030.momogram.util.StrUtil;
 
 public class Theme {
 

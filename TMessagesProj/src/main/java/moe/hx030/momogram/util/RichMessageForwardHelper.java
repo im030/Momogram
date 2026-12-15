@@ -1,4 +1,4 @@
-package moe.hx030.momogram.utils;
+package moe.hx030.momogram.util;
 
 import android.text.TextUtils;
 

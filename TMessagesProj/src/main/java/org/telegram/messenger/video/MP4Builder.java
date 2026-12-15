@@ -56,7 +56,7 @@ import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.List;
 
-import moe.hx030.momogram.utils.BufferUtil;
+import moe.hx030.momogram.util.BufferUtil;
 
 public class MP4Builder {
 
