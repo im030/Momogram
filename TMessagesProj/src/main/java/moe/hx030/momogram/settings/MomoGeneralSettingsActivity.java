@@ -232,6 +232,7 @@ public class MomoGeneralSettingsActivity extends MomoSettingsBaseActivity {
     private final AbstractConfigCell openNotificationOnWebViewRow = cellGroup.appendCell(new ConfigCellTextCheck(MomoConfig.openChatOnWebView));
     private final AbstractConfigCell articleViewerBottomActionBar = cellGroup.appendCell(new ConfigCellTextCheck(MomoConfig.articleViewerBottomActionBar));
     private final AbstractConfigCell hideCocoonAISummaryRow = cellGroup.appendCell(new ConfigCellTextCheck(MomoConfig.hideCocoonAISummary));
+    private final AbstractConfigCell postToTelegraphAnonymouslyRow = cellGroup.appendCell(new ConfigCellTextCheck(MomoConfig.postToTelegraphAnonymously));
     private final AbstractConfigCell divider8 = cellGroup.appendCell(new ConfigCellDivider());
 
     private final AbstractConfigCell headerAutoDownload = cellGroup.appendCell(new ConfigCellHeader(LocaleController.getString(R.string.AutoDownload)));

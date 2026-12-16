@@ -405,4 +405,14 @@
     <string name="BlockWidgetMessagesDesc">Show widget messages as plain text and never run their code.</string>
     <string name="WidgetMessageBlocked">(Widget message blocked)</string>
     <string name="CopyMarkdown">Copy as Markdown</string>
+    <string name="MirrorToTelegraph">Mirror to Telegraph</string>
+    <string name="MirroringToTelegraph">Mirroring to Telegraph…</string>
+    <string name="MirroredToTelegraph">Mirrored to Telegraph</string>
+    <string name="TelegraphMirrorFailed">Failed to mirror to Telegraph</string>
+    <string name="TelegraphUncachedMedia">Some media isn\'t in the local cache and will be omitted.</string>
+    <string name="PostToTelegraphAnonymously">Post to Telegraph anonymously</string>
+    <string name="TelegraphPostCreated">Telegraph post created successfully</string>
+    <string name="TelegraphStepUploadingPhoto">Uploading photo</string>
+    <string name="TelegraphStepUploadingFile">Uploading file</string>
+    <string name="TelegraphStepCreating">Creating post</string>
 </resources>

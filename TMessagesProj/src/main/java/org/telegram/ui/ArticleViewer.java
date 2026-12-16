@@ -180,6 +180,7 @@ import org.telegram.ui.Components.AnimatedTextView;
 import org.telegram.ui.Components.AnimationProperties;
 import org.telegram.ui.Components.AvatarDrawable;
 import org.telegram.ui.Components.BackupImageView;
+import org.telegram.ui.Components.Bulletin;
 import org.telegram.ui.Components.BulletinFactory;
 import org.telegram.ui.Components.CheckBoxBase;
 import org.telegram.ui.Components.CombinedDrawable;
@@ -187,6 +188,7 @@ import org.telegram.ui.Components.ContextProgressView;
 import org.telegram.ui.Components.CubicBezierInterpolator;
 import org.telegram.ui.Components.ItemOptions;
 import org.telegram.ui.Components.LayoutHelper;
+import org.telegram.ui.Components.LineProgressView;
 import org.telegram.ui.Components.MarkdownParser;
 import org.telegram.ui.Components.LinkPath;
 import org.telegram.ui.Components.LinkSpanDrawable;
@@ -249,6 +251,7 @@ import moe.hx030.momogram.transtale.TranslateDb;
 import moe.hx030.momogram.util.AlertUtil;
 import moe.hx030.momogram.util.ProxyUtil;
 import moe.hx030.momogram.util.RichMessageMarkdown;
+import moe.hx030.momogram.util.TelegraphUtil;
 import org.telegram.ui.iv.Latex;
 
 public class ArticleViewer extends IArticleViewer implements NotificationCenter.NotificationCenterDelegate {
@@ -5004,6 +5007,8 @@ public class ArticleViewer extends IArticleViewer implements NotificationCenter.
                 }
             } else if (id == WebActionBar.copy_markdown_item) {
                 copyCurrentPageAsMarkdown();
+            } else if (id == WebActionBar.mirror_telegraph_item) {
+                mirrorCurrentPageToTelegraph();
             } else if (id == WebActionBar.translate_item) {
                 ArticleTransKt.doTransLATE(this);
             }
@@ -5200,6 +5205,78 @@ public class ArticleViewer extends IArticleViewer implements NotificationCenter.
         if (AndroidUtilities.shouldShowClipboardToast()) {
             BulletinFactory.of(pages[0], getResourcesProvider()).createCopyBulletin(LocaleController.getString(R.string.TextCopied)).show();
         }
+    }
+
+    private void mirrorCurrentPageToTelegraph() {
+        if (pages[0] == null || !pages[0].isArticle() || pages[0].adapter == null) return;
+        final TLRPC.WebPage webPage = pages[0].adapter.currentPage;
+        if (webPage == null || webPage.cached_page == null || webPage.cached_page.blocks == null || webPage.cached_page.blocks.isEmpty()) return;
+
+        int uncached = TelegraphUtil.countUncachedMedia(webPage, getCurrentAccount());
+        if (uncached > 0) {
+            new AlertDialog.Builder(parentActivity, getResourcesProvider())
+                    .setTitle(LocaleController.getString(R.string.MirrorToTelegraph))
+                    .setMessage(LocaleController.getString(R.string.TelegraphUncachedMedia))
+                    .setNegativeButton(LocaleController.getString(R.string.Cancel), null)
+                    .setPositiveButton(LocaleController.getString(R.string.Continue), (dialog, which) -> startMirror(webPage))
+                    .show();
+        } else {
+            startMirror(webPage);
+        }
+    }
+
+    private void startMirror(TLRPC.WebPage webPage) {
+        final TextView statusText = new TextView(parentActivity);
+        statusText.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText));
+        statusText.setTextSize(15);
+        statusText.setText(LocaleController.getString(R.string.MirroringToTelegraph));
+
+        final LineProgressView progressView = new LineProgressView(parentActivity);
+        progressView.setProgressColor(Theme.getColor(Theme.key_featuredStickers_addButton));
+        progressView.setBackColor(Theme.getColor(Theme.key_dialogLineProgressBackground));
+        progressView.setProgress(0f, false);
+
+        LinearLayout layout = new LinearLayout(parentActivity);
+        layout.setOrientation(LinearLayout.VERTICAL);
+        int padding = AndroidUtilities.dp(20);
+        layout.setPadding(padding, padding, padding, padding);
+        layout.addView(progressView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, AndroidUtilities.dp(4)));
+        layout.addView(statusText, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 1f, 12, 0, 0));
+
+        final AlertDialog dialog = new AlertDialog.Builder(parentActivity, getResourcesProvider())
+                .setTitle(LocaleController.getString(R.string.MirrorToTelegraph))
+                .setView(layout)
+                .setCancelable(false)
+                .create();
+        dialog.show();
+
+        TelegraphUtil.mirrorPage(webPage, getCurrentAccount(), (step, total, label) ->
+                AndroidUtilities.runOnUIThread(() -> {
+                    statusText.setText(label + " " + step + "/" + total);
+                    progressView.setProgress(total > 0 ? (float) step / total : 0f, true);
+                }), (url, error) -> AndroidUtilities.runOnUIThread(() -> {
+            dialog.dismiss();
+            if (!TextUtils.isEmpty(url)) {
+                AndroidUtilities.addToClipboard(url);
+                new AlertDialog.Builder(parentActivity, getResourcesProvider())
+                        .setTitle(LocaleController.getString(R.string.MirroredToTelegraph))
+                        .setMessage(LocaleController.getString(R.string.TelegraphPostCreated))
+                        .setPositiveButton(LocaleController.getString(R.string.Open), (d, which) ->
+                                Browser.openUrl(parentActivity, url))
+                        .setNegativeButton(LocaleController.getString(R.string.Copy), (d, which) ->
+                                AndroidUtilities.addToClipboard(url))
+                        .show();
+            } else {
+                final String message = TextUtils.isEmpty(error) ? LocaleController.getString(R.string.TelegraphMirrorFailed) : error;
+                new AlertDialog.Builder(parentActivity, getResourcesProvider())
+                        .setTitle(LocaleController.getString(R.string.TelegraphMirrorFailed))
+                        .setMessage(message)
+                        .setNegativeButton(LocaleController.getString(R.string.Copy), (d, which) ->
+                                AndroidUtilities.addToClipboard(message))
+                        .setPositiveButton(LocaleController.getString(R.string.OK), null)
+                        .show();
+            }
+        }));
     }
 
     private boolean showRestrictedToastOnResume;

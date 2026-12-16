@@ -168,6 +168,7 @@ public class MomoConfig {
     public static ConfigItem ignoreFilterEmoticonUpdate = addConfig(R.string.IgnoreFilterEmoticonUpdate, "IgnoreFilterEmoticonUpdate", configTypeBool, GENERAL, false);
     public static ConfigItem articleViewerBottomActionBar = addConfig(R.string.ArticleViewerBottomActionBar, "ArticleViewerBottomActionBar", configTypeBool, GENERAL, false);
     public static ConfigItem hideCocoonAISummary = addConfig(R.string.HideCocoonAISummary, "HideCocoonAISummary", configTypeBool, GENERAL, false);
+    public static ConfigItem postToTelegraphAnonymously = addConfig(R.string.PostToTelegraphAnonymously, "PostToTelegraphAnonymously", configTypeBool, GENERAL, false);
     public static ConfigItem enableUnifiedPush = addConfig(R.string.EnableUnifiedPush, "EnableUnifiedPush", configTypeBool, GENERAL, false);
     public static ConfigItem customApiId = addConfig(R.string.CustomApiId, "CustomApiId", configTypeString, GENERAL, "");
     public static ConfigItem customApiHash = addConfig(R.string.CustomApiHash, "CustomApiHash", configTypeString, GENERAL, "");
