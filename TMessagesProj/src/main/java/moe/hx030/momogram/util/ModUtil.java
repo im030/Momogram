@@ -118,7 +118,7 @@ public class ModUtil {
 
             filterJoinRequests(currentAccount, chatId, importers);
             int newCount = importers.count;
-            TLRPC.TL_chatInviteImporter newLast = (newCount == 0) ? null
+            TLRPC.TL_chatInviteImporter newLast = (newCount == 0 || importers.importers.isEmpty()) ? null
                     : Collections.min(importers.importers, Comparator.comparingInt(x -> x.date));
             count.addAndGet(newCount - origCount);
             if (origCount >= MemberRequestsController.LIMIT) {
