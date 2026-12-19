@@ -172,6 +172,14 @@ public class MomoAntiSpamSettingsActivity extends MomoSettingsBaseActivity {
             }
         });
 
+        if (!NekoXConfig.isDeveloper()) {
+            cellGroup.rows.remove(checkFilterBypassCharsRow);
+            cellGroup.rows.remove(filterBypassCharsRow);
+            cellGroup.rows.remove(filterBypassCharsRatioRow);
+            cellGroup.rows.remove(filterBypassCharsActionRow);
+            MomoConfig.checkFilterBypassChars.setConfigBool(false);
+        }
+
         listAdapter = new ListAdapter(context);
 
         fragmentView = new FrameLayout(context);
