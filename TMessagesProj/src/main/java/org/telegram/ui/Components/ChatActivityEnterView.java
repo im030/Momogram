@@ -4536,6 +4536,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                     TLRPC.Chat chat = parentFragment == null ? null : parentFragment.getCurrentChat();
                     TLRPC.UserFull userFull = parentFragment == null ? userInfo : parentFragment.getCurrentUserInfo();
                     if (!dictHoldMode && (chat != null && !(ChatObject.canSendVoice(chat) || (ChatObject.canSendRoundVideo(chat) && hasRecordVideo)) || userFull != null && userFull.voice_messages_forbidden)) {
+                        if (MomoConfig.useChatAttachMediaMenu.Bool()) return true;
                         delegate.needShowMediaBanHint();
                         return true;
                     }
@@ -4620,7 +4621,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                             } else if ((sendVoiceEnabled || dictHoldMode) && sendRoundEnabled) { // [DICT-HOLD] dictation ⇄ round video
                                 delegate.onSwitchRecordMode(!isInVideoMode());
                                 setRecordVideoButtonVisible(!isInVideoMode(), true);
-                            } else {
+                            } else if (!MomoConfig.useChatAttachMediaMenu.Bool()) {
                                 delegate.needShowMediaBanHint();
                             }
                             sendAccessibilityEvent(AccessibilityEvent.TYPE_VIEW_CLICKED);
@@ -4644,7 +4645,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                                 dictRecordingStop();
                                 return true;
                             } else if (!sendVoiceEnabled) {
-                                delegate.needShowMediaBanHint();
+                                if (!MomoConfig.useChatAttachMediaMenu.Bool()) delegate.needShowMediaBanHint();
                             } else {
                                 if (AlertsCreator.needsPaidMessageAlert(currentAccount, dialog_id)) {
                                     if (sendButtonVisible) {
@@ -4976,6 +4977,10 @@ public class ChatActivityEnterView extends FrameLayout implements
             private final Rect tmpRectF = new Rect();
             @Override
             public void draw(@NonNull Canvas canvas) {
+                if (MomoConfig.useChatAttachMediaMenu.Bool()) {
+                    super.draw(canvas);
+                    return;
+                }
                 if (dictHold()) { // [DICT-HOLD] the dictation button's own glyph (round video, where allowed: the camera)
                     if (dictHoldIcon == null) {
                         dictHoldIcon = getResources().getDrawable(R.drawable.input_dictation).mutate();
@@ -7557,7 +7562,14 @@ public class ChatActivityEnterView extends FrameLayout implements
 
         if (!isInInput) {
 
+            final TLRPC.Chat menuChat = parentFragment.getCurrentChat();
+            final TLRPC.UserFull menuUserFull = parentFragment.getCurrentUserInfo();
+            final int menuGrayColor = getThemedColor(Theme.key_windowBackgroundWhiteGrayText);
+
             cell.setTextAndIcon(LocaleController.getString(R.string.ChatAttachEnterMenuRecordAudio), R.drawable.baseline_mic_24);
+            if (menuChat != null ? !ChatObject.canSendVoice(menuChat) : menuUserFull != null && menuUserFull.voice_messages_forbidden) {
+                cell.setColors(menuGrayColor, menuGrayColor);
+            }
             cell.setOnClickListener(v -> {
                 if (menuPopupWindow != null && menuPopupWindow.isShowing()) {
                     menuPopupWindow.dismiss();
@@ -7565,7 +7577,9 @@ public class ChatActivityEnterView extends FrameLayout implements
 
                 if (parentFragment != null) {
                     TLRPC.Chat chat = parentFragment.getCurrentChat();
-                    if (chat != null && !ChatObject.canSendVoice(chat)) {
+                    TLRPC.UserFull userFull = parentFragment.getCurrentUserInfo();
+                    if (chat != null ? !ChatObject.canSendVoice(chat) : userFull != null && userFull.voice_messages_forbidden) {
+                        if (MomoConfig.useChatAttachMediaMenu.Bool()) return;
                         delegate.needShowMediaBanHint();
                         return;
                     }
@@ -7590,6 +7604,9 @@ public class ChatActivityEnterView extends FrameLayout implements
                 cell = new ActionBarMenuSubItem(getContext(), false, dlps == 0);
 
                 cell.setTextAndIcon(LocaleController.getString(R.string.ChatAttachEnterMenuRecordVideo), R.drawable.baseline_camera_alt_24);
+                if (menuChat != null ? !ChatObject.canSendRoundVideo(menuChat) : menuUserFull != null && menuUserFull.voice_messages_forbidden) {
+                    cell.setColors(menuGrayColor, menuGrayColor);
+                }
                 cell.setOnClickListener(v -> {
                     if (menuPopupWindow != null && menuPopupWindow.isShowing()) {
                         menuPopupWindow.dismiss();
@@ -7597,7 +7614,9 @@ public class ChatActivityEnterView extends FrameLayout implements
 
                     if (parentFragment != null) {
                         TLRPC.Chat chat = parentFragment.getCurrentChat();
-                        if (chat != null && !ChatObject.canSendRoundVideo(chat)) {
+                        TLRPC.UserFull userFull = parentFragment.getCurrentUserInfo();
+                        if (chat != null ? !ChatObject.canSendRoundVideo(chat) : userFull != null && userFull.voice_messages_forbidden) {
+                            if (MomoConfig.useChatAttachMediaMenu.Bool()) return;
                             delegate.needShowMediaBanHint();
                             return;
                         }
@@ -11969,10 +11988,10 @@ public class ChatActivityEnterView extends FrameLayout implements
             dictVoiceForbidden = chat != null ? !ChatObject.canSendVoice(chat) : userFull.voice_messages_forbidden; // a user's forbids both
             dictVideoAllowed = chat != null && ChatObject.canSendRoundVideo(chat) && hasRecordVideo;
         }
-        dictHoldMode = dictVoiceForbidden && sendPlainEnabled && !isLiveComment && org.telegram.ui.Dictation.Dictation.canReplaceVoice(getContext());
-        audioVideoButtonContainerForbidden = dictAvForbidden && !dictHoldMode;
+        dictHoldMode = !MomoConfig.useChatAttachMediaMenu.Bool() && dictVoiceForbidden && sendPlainEnabled && !isLiveComment && org.telegram.ui.Dictation.Dictation.canReplaceVoice(getContext());
+        audioVideoButtonContainerForbidden = dictAvForbidden && !dictHoldMode && !MomoConfig.useChatAttachMediaMenu.Bool();
         dictPinRecordPanel();
-        if (dictVoiceForbidden && !dictModelsListening) { // the server's model list may come later: asked again then
+        if (!MomoConfig.useChatAttachMediaMenu.Bool() && dictVoiceForbidden && !dictModelsListening) {
             dictModelsListening = true;
             org.telegram.ui.Dictation.DictationAsr.addListener(dictModelsChanged);
             org.telegram.ui.Dictation.Dictation.refreshModels();
@@ -14614,9 +14633,9 @@ public class ChatActivityEnterView extends FrameLayout implements
                 TLRPC.Chat chat = parentFragment == null ? null : parentFragment.getCurrentChat();
                 TLRPC.UserFull userFull = parentFragment == null ? userInfo : parentFragment.getCurrentUserInfo();
                 if (chat != null) {
-                    alpha = (ChatObject.canSendVoice(chat) || ChatObject.canSendRoundVideo(chat)) || dictHoldMode ? 1.0f : 0.5f;
+                    alpha = (ChatObject.canSendVoice(chat) || ChatObject.canSendRoundVideo(chat)) || dictHoldMode || MomoConfig.useChatAttachMediaMenu.Bool() ? 1.0f : 0.5f;
                 } else if (userFull != null) {
-                    alpha = userFull.voice_messages_forbidden && !dictHoldMode ? 0.5f : 1.0f;
+                    alpha = userFull.voice_messages_forbidden && !dictHoldMode && !MomoConfig.useChatAttachMediaMenu.Bool() ? 0.5f : 1.0f;
                 }
 
                 if (!isLiveComment) {
@@ -21771,6 +21790,9 @@ public class ChatActivityEnterView extends FrameLayout implements
     }
 
     private float getAudioVideoButtonVisibleAlpha() {
+        if (MomoConfig.useChatAttachMediaMenu.Bool()) {
+            return 1.0f;
+        }
         float alpha = 1.0f;
         TLRPC.Chat chat = parentFragment == null ? null : parentFragment.getCurrentChat();
         TLRPC.UserFull userFull = parentFragment == null ? userInfo : parentFragment.getCurrentUserInfo();
