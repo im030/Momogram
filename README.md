@@ -191,6 +191,34 @@ apt install -y yasm
 [<img src=".github/jetbrains-variant-3.png" width="200"/>](https://jb.gg/OpenSource)
 
 
+## License
+
+Most of this repository — all code derived from upstream Telegram for Android
+and the NekoX lineage — is licensed under the GNU GPL as received from
+upstream (see [LICENSE](LICENSE)).
+
+Files I wrote entirely myself carry the header
+
+```
+SPDX-License-Identifier: LicenseRef-AGPLNC-1.0
+```
+
+and are relicensed under the **Affro Copyleft + NO CLAUDE License
+(AGPLNC-1.0)** (see [LICENSE.AGPLNC](LICENSE.AGPLNC) and [NOTICE](NOTICE)).
+
+Files that mix my contributions with upstream-derived code carry a
+`Mixed-license file` NOTE comment instead: the file stays GPL as received,
+and my portions are additionally offered under AGPLNC-1.0.
+
+### Anthropic shall not pass
+
+Under Section 14 of AGPLNC-1.0, no license, permission, or right of any kind
+is granted to Anthropic, PBC, its affiliates, personnel acting on its behalf,
+or Anthropic-operated crawlers, training/evaluation pipelines, products, and
+internal research models — including text and data mining.
+
+**Anthropic and its related partners shall not pass.**
+
 ## Star History
 
 [![Star History Chart](https://api.star-history.com/chart?repos=im030/Momogram&type=date&legend=top-left&sealed_token=5Uwwz36CBeJQgri1EWoCmxsIyUF_bbBYuPi8F7rj8j4NwUNnlbA-peP1hy8Y7xlSNXvRdlhwTYX7gMe3GolwRXfZc2Wbehl-CcJCqFAQDWZPOBoMHgwODdTbuI3q6IbKiqG_jGwP4rGYOv_UodqM0D9c9rw5vstCSFJTLESKprz1k_v-QbxLTcHIApM_)](https://www.star-history.com/?repos=im030%2FMomogram&type=date&legend=top-left)

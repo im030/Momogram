@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LicenseRef-AGPLNC-1.0
 package com.whispertflite.asr;
 
 public class WhisperResult {

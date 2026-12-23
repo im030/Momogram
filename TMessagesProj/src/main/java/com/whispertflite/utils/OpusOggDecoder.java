@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LicenseRef-AGPLNC-1.0
 package com.whispertflite.utils;
 
 import org.gagravarr.ogg.OggFile;

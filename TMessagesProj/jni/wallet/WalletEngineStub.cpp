@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LicenseRef-AGPLNC-1.0
 // Wallet engine stub: compiled into tmessages when WITH_WALLET_ENGINE=OFF.
 // Provides the same JNI entry points as wallet/WalletEngineBridge.cpp so the
 // Java side links and runs, but every operation reports NO_WALLET_ENGINE.

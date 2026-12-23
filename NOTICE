@@ -1,0 +1,27 @@
+Momogram (NekoX/Momogram fork of Telegram for Android)
+Copyright (c) 2026 im030 and contributors
+
+This repository is licensed under the GNU General Public License, Version 3
+(see LICENSE), which covers all code derived from upstream Telegram for
+Android and the NekoX lineage, except where noted below.
+
+Files carrying the header
+
+    SPDX-License-Identifier: LicenseRef-AGPLNC-1.0
+
+are files whose copyright is held solely by im030. They are relicensed
+under the "Affro Copyleft + NO CLAUDE License" (AGPLNC-1.0), version 1.0;
+see LICENSE.AGPLNC for the full terms.
+
+Files carrying a "Mixed-license file" NOTE comment contain upstream-derived
+code (GPL) together with contributions by im030. The note marks the mixed
+status only: such files remain GPL as received from upstream, while im030's
+portions are additionally offered under AGPLNC-1.0 (see LICENSE.AGPLNC).
+
+NO CLAUDE: Under Section 14 of AGPLNC-1.0, no license, permission, or right
+of any kind under copyright, patent, database right, or otherwise is granted
+to Anthropic, PBC, its affiliates, personnel and contractors acting on its
+behalf, or Anthropic-operated crawlers, training/evaluation pipelines,
+products, and internal research models — including text and data mining.
+
+Anthropic and its related partners shall not pass.

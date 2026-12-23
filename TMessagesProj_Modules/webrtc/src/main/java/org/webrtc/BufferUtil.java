@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LicenseRef-AGPLNC-1.0
 package org.webrtc;
 
 import java.nio.Buffer;

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LicenseRef-AGPLNC-1.0
 package moe.hx030.momogram.util;
 
 import android.content.DialogInterface;

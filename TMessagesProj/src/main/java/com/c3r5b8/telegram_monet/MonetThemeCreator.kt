@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LicenseRef-AGPLNC-1.0
 package com.c3r5b8.telegram_monet
 
 import android.content.Context

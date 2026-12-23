@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LicenseRef-AGPLNC-1.0
 package org.telegram.tasks.localization
 
 import org.gradle.api.DefaultTask

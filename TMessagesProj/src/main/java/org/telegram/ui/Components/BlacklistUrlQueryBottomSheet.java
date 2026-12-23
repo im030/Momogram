@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LicenseRef-AGPLNC-1.0
 package org.telegram.ui.Components;
 
 import static org.telegram.messenger.AndroidUtilities.dp;
