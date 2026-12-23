@@ -145,7 +145,6 @@
     <string name="Links">இணைப்புகள்</string>
     <string name="ForceAllowChooseBrowser">இணைப்புகளைத் திறக்கும்போது உலாவியைத் தேர்வுசெய்ய கட்டாய அனுமதிக்கவும்</string>
     <string name="ForceAllowChooseBrowserDesc">இயல்புநிலை பயன்பாடுகள் அமைக்காமல் திறக்காமல் முகவரி களுக்கு மட்டுமே வேலை செய்யுங்கள்</string>
-    <string name="PatchAndCleanupLinks">அரட்டையில் முகவரி களை தூய்மை செய்யுங்கள்</string>
     <string name="pressTitleToOpenAllChats">\"அனைத்து அரட்டைகளும்\" தாவலைத் திறக்க தலைப்பை அழுத்தவும்</string>
     <string name="DontSendGreetingSticker">வாழ்த்து ச்டிக்கரை அனுப்ப வேண்டாம்</string>
     <string name="TakeGIFasVideo">GIF ஐ வீடியோவாக எடுத்துக் கொள்ளுங்கள்</string>
@@ -181,7 +180,6 @@
     <string name="ChatBlurAlphaValue">அரட்டை மங்கலான ஆல்பா</string>
     <string name="disablePremiumStickerAnimation">காப்பீடு ச்டிக்கர் அனிமேசனை முடக்கு</string>
     <string name="enhancedFileLoader">பதிவிறக்க வேகத்தை மேம்படுத்தவும்</string>
-    <string name="PatchAndCleanupLinksDesc">ட்விட்டர் தொடர்பான அனைத்து களங்களையும் ட்விட்டர்.காம் மற்றும் சில கண்காணிப்பு வினவல்களுக்கு மாற்றுவது போன்றவை</string>
     <string name="ShowSharedMediaOnOpeningProfile">கதைகளுக்குப் பதிலாக சுயவிவரத்தைத் திறப்பதில் பகிரப்பட்ட ஊடகத்தைக் காட்டு</string>
     <string name="ConfirmOpenLinkInWebView">வெப்வியூவிலிருந்து வெளிப்புற இணைப்புகளைத் திறப்பதற்கு முன் உறுதிப்படுத்தவும்</string>
     <string name="DisableAddBirthdayReminder">பிறந்தநாளை நிர்ணயிப்பதற்கான நினைவூட்டலை முடக்கவும்</string>

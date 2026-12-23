@@ -84,6 +84,11 @@ public class RichMessageForwardHelper {
                                                  MessageSuggestionParams suggestionParams) {
         ArrayList<MediaItem> media = collectMedia(account, richMessage);
         FormattedText text = toFormattedText(richMessage);
+        // enhanced redirectors: rewrite links in the rich text (no-quote forward only)
+        String redirected = UrlRedirector.redirectStandalone(text.text, text.entities, UrlRedirector.CONTEXT_FORWARD_NOQUOTE);
+        if (redirected != null) {
+            text = new FormattedText(redirected, text.entities);
+        }
         if (media.isEmpty() && text.length() == 0) {
             return false;
         }

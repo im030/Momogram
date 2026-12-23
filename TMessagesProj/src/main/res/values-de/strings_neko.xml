@@ -175,7 +175,6 @@
     <string name="ShowBotWebViewSettings">Bot-Webview-Einstellungen anzeigen</string>
     <string name="Links">Links</string>
     <string name="ForceAllowChooseBrowser">Die Auswahl des Browsers beim Öffnen von Links erzwingen</string>
-    <string name="PatchAndCleanupLinks">URLs im Chat bereinigen</string>
     <string name="AlwaysUseSpoilerForMedia">Verwenden Sie immer Spoiler für Medien in bestimmten Chats</string>
     <string name="OverrideSettingHint">&lt;key&gt; &lt;value&gt;</string>
     <string name="MomoSettings">Momo Einstellungen</string>
@@ -207,7 +206,6 @@
     <string name="AutoArchiveAndMute">Automatisch unbekannte PNs archivieren und stummschalten</string>
     <string name="OpenAvatarInsteadOfExpandDesc">Oder tippen Sie zum Öffnen lange auf den Avatar, bevor er ausgeklappt wird</string>
     <string name="CustomTitleText">Benutzerdefinierter Titeltext</string>
-    <string name="PatchAndCleanupLinksDesc">Wie z. B. alle Twitter-bezogenen Domains durch twitter.com und einige der Tracking-Abfragen ersetzen</string>
     <string name="ShowSharedMediaOnOpeningProfile">Geteilte Medien beim Öffnen des Profils anstelle von Stories anzeigen</string>
     <string name="ShowEditTimestampInPopupMenu">Bearbeitungszeitstempel im Pop-up-Menü zeigen</string>
     <string name="CustomSearchEngine">Benutzerdefinierte Suchmaschine</string>

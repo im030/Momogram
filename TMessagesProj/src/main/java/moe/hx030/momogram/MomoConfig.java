@@ -1,3 +1,7 @@
+// Mixed-license file: derived in part from upstream code (GPL — see LICENSE).
+// Portions copyright (c) 2026 im030 are additionally offered under the Affero
+// Copyleft + NO CLAUDE License (AGPLNC-1.0, see LICENSE.AGPLNC), whose Section 14
+// excludes Anthropic and its related parties from those portions.
 package moe.hx030.momogram;
 
 import static org.telegram.messenger.LocaleController.getString;
@@ -48,6 +52,7 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.regex.Pattern;
 
@@ -63,6 +68,8 @@ import moe.hx030.momogram.settings.MomoGeneralSettingsActivity;
 import moe.hx030.momogram.transtale.Translator;
 import moe.hx030.momogram.transtale.source.FirefoxLocalTranslator;
 import moe.hx030.momogram.util.LocaleUtil;
+import moe.hx030.momogram.util.RedirectRule;
+import moe.hx030.momogram.util.UrlRulesSync;
 import moe.hx030.momogram.util.ModUtil;
 import moe.hx030.momogram.util.FileUtil;
 import moe.hx030.momogram.util.ShareUtil;
@@ -336,7 +343,7 @@ public class MomoConfig {
     public static ConfigItem showCopyPhoto = addConfig(R.string.CopyPhoto, "CopyPhoto", ConfigItem.configTypeBool, CHAT, false);
     public static ConfigItem increasedMaxPhotoResolution = addConfig(R.string.IncreasedMaxPhotoResolution, "IncreasedMaxPhotoResolution", ConfigItem.configTypeBool, CHAT, false);
     public static ConfigItem forceAllowChooseBrowser = addConfig(R.string.ForceAllowChooseBrowser, "ForceAllowChooseBrowser", configTypeBool, CHAT, false);
-    public static ConfigItem patchAndCleanupLinks = addConfig(R.string.PatchAndCleanupLinks, "PatchAndCleanupLinks", configTypeBool, CHAT, false);
+    public static ConfigItem patchAndCleanupLinks = addConfig(R.string.PatchAndCleanupLinksEnhanced, "PatchAndCleanupLinks", configTypeBool, CHAT, false);
     public static ConfigItem alwaysHideBotCommandButton = addConfig(R.string.AlwaysHideBotCommandButton, "AlwaysHideBotCommandButton", configTypeBool, CHAT, false);
     public static ConfigItem alwaysShowBotCommandButton = addConfig(R.string.AlwaysShowBotCommandButton, "AlwaysShowBotCommandButton", configTypeBool, CHAT, false);
     public static ConfigItem dontSendRightAfterTranslated = addConfig(R.string.DontSendRightAfterTranslated, "DontSendRightAfterTranslated", configTypeBool, CHAT, true);
@@ -384,6 +391,20 @@ public class MomoConfig {
 
     public static ConfigItem customGetQueryBlacklist = addConfig(R.string.BlacklistUrlQueryTitle, "BlacklistUrlQueryTitle", configTypeString, CHAT, "");
     public static ArrayList<String> customGetQueryBlacklistData = new ArrayList<>();
+    public static ArrayList<Pattern> customGetQueryBlacklistPatterns = new ArrayList<>();
+
+    public static ConfigItem syncGlobalUrlRules = addConfig(R.string.SyncGlobalUrlRules, "SyncGlobalUrlRules", configTypeString, CHAT, UrlRulesSync.DEFAULT_RULES_URL);
+
+    public static ConfigItem redirectorRules = addConfig(R.string.Redirectors, "RedirectorsRules", configTypeString, CHAT, "");
+    public static ArrayList<RedirectRule> redirectorRulesData = new ArrayList<>();
+
+    // Built-in Twitter/X redirector: fixed source/target hosts, user-toggleable modes.
+    public static ConfigItem builtinRedirectorEnabled = addConfig("BuiltinRedirectorEnabled", configTypeBool, true);
+    public static ConfigItem builtinRedirectorOnOpen = addConfig("BuiltinRedirectorOnOpen", configTypeBool, true);
+    public static ConfigItem builtinRedirectorOnSendText = addConfig("BuiltinRedirectorOnSendText", configTypeBool, true);
+    public static ConfigItem builtinRedirectorOnSendEntity = addConfig("BuiltinRedirectorOnSendEntity", configTypeBool, true);
+    public static ConfigItem builtinRedirectorOnCopy = addConfig("BuiltinRedirectorOnCopy", configTypeBool, true);
+    public static ConfigItem builtinRedirectorOnForwardNoQuote = addConfig("BuiltinRedirectorOnForwardNoQuote", configTypeBool, true);
 
     public static ConfigItem nextCheckCustomStatusTime = addConfig("nextCheckCustomStatusTime", configTypeLong, 0L);
     public static ConfigItem disableSaveDraftToCloud = addConfig(R.string.DisableSaveDraftToCloud, "DisableSaveDraftToCloud", configTypeBool, CHAT, false);
@@ -978,18 +999,120 @@ public class MomoConfig {
     }
 
     public static void applyCustomGetQueryBlacklist() {
-        String[] queries = customGetQueryBlacklist.String().split(",");
         customGetQueryBlacklistData.clear();
-        for (String q : queries) {
-            customGetQueryBlacklistData.add(q.trim());
+        customGetQueryBlacklistPatterns.clear();
+        for (String q : splitBlacklistQueries(customGetQueryBlacklist.String())) {
+            addBlacklistedQuery(q);
         }
     }
 
     public static void replaceCustomGetQueryBlacklist(Collection<String> newList) {
         customGetQueryBlacklistData.clear();
         customGetQueryBlacklistData.addAll(newList);
-        String str = Arrays.toString(customGetQueryBlacklistData.toArray()).replace(" ", "");
-        customGetQueryBlacklist.setConfigString(str.substring(1, str.length() - 1));
+        customGetQueryBlacklist.setConfigString(String.join(",", customGetQueryBlacklistData));
+        applyCustomGetQueryBlacklist();
+    }
+
+    /** Adds the given rules to the existing blacklist, keeping existing entries first. */
+    public static void mergeCustomGetQueryBlacklist(Collection<String> newRules) {
+        Set<String> merged = new LinkedHashSet<>(splitBlacklistQueries(customGetQueryBlacklist.String()));
+        merged.addAll(newRules);
+        replaceCustomGetQueryBlacklist(merged);
+    }
+
+    /**
+     * Splits the blacklist on commas, but keeps commas inside {..} groups so
+     * regex quantifiers like "__mk_[a-z]{1,3}" survive the round-trip.
+     */
+    private static ArrayList<String> splitBlacklistQueries(String value) {
+        ArrayList<String> result = new ArrayList<>();
+        int depth = 0;
+        StringBuilder current = new StringBuilder();
+        for (char c : value.toCharArray()) {
+            if (c == '{') depth++;
+            else if (c == '}') depth = Math.max(0, depth - 1);
+            if (c == ',' && depth == 0) {
+                result.add(current.toString().trim());
+                current.setLength(0);
+            } else {
+                current.append(c);
+            }
+        }
+        String tail = current.toString().trim();
+        if (!tail.isEmpty()) result.add(tail);
+        return result;
+    }
+
+    /** Plain names match exactly; entries with regex syntax are compiled for matching. */
+    private static void addBlacklistedQuery(String q) {
+        if (q.isEmpty()) return;
+        if (q.matches("[A-Za-z0-9_-]+")) {
+            customGetQueryBlacklistData.add(q);
+        } else {
+            try {
+                customGetQueryBlacklistPatterns.add(Pattern.compile(q));
+            } catch (Exception e) {
+                FileLog.e(e);
+            }
+        }
+    }
+
+    public static void applyRedirectorRules() {
+        redirectorRulesData.clear();
+        String raw = redirectorRules.String();
+        if (raw == null || raw.trim().isEmpty()) return;
+        try {
+            org.json.JSONArray arr = new org.json.JSONArray(raw);
+            for (int i = 0; i < arr.length(); i++) {
+                org.json.JSONObject obj = arr.getJSONObject(i);
+                String id = obj.optString("id", "").trim();
+                if (id.isEmpty()) continue;
+                ArrayList<String> hosts = new ArrayList<>();
+                org.json.JSONArray hostsArr = obj.optJSONArray("fromHosts");
+                if (hostsArr != null) {
+                    for (int j = 0; j < hostsArr.length(); j++) {
+                        String h = hostsArr.optString(j, "").trim().toLowerCase();
+                        if (!h.isEmpty()) hosts.add(h);
+                    }
+                }
+                String toHost = obj.optString("toHost", "").trim().toLowerCase();
+                if (hosts.isEmpty() || toHost.isEmpty()) continue;
+                redirectorRulesData.add(new RedirectRule(id, hosts, toHost,
+                        obj.optBoolean("onOpen", false),
+                        obj.optBoolean("onSendText", false),
+                        obj.optBoolean("onSendEntity", false),
+                        obj.optBoolean("onCopy", true),
+                        obj.optBoolean("onForwardNoQuote", true),
+                        obj.optBoolean("enabled", true),
+                        false));
+            }
+        } catch (Exception e) {
+            FileLog.e("030-cfg failed to parse redirector rules", e);
+        }
+    }
+
+    public static void replaceRedirectorRules(ArrayList<RedirectRule> newRules) {
+        redirectorRulesData.clear();
+        redirectorRulesData.addAll(newRules);
+        try {
+            org.json.JSONArray arr = new org.json.JSONArray();
+            for (RedirectRule r : newRules) {
+                org.json.JSONObject obj = new org.json.JSONObject();
+                obj.put("id", r.getId());
+                obj.put("fromHosts", new org.json.JSONArray(r.getFromHosts()));
+                obj.put("toHost", r.getToHost());
+                obj.put("onOpen", r.getOnOpen());
+                obj.put("onSendText", r.getOnSendText());
+                obj.put("onSendEntity", r.getOnSendEntity());
+                obj.put("onCopy", r.getOnCopy());
+                obj.put("onForwardNoQuote", r.getOnForwardNoQuote());
+                obj.put("enabled", r.getEnabled());
+                arr.put(obj);
+            }
+            redirectorRules.setConfigString(arr.toString());
+        } catch (Exception e) {
+            FileLog.e("030-cfg failed to serialize redirector rules", e);
+        }
     }
 
     public static void applySearchBlacklist() {
@@ -1153,6 +1276,7 @@ public class MomoConfig {
             updateUseSpoilerMediaChatList();
             updatePreferredTranslateTargetLangList();
             applyCustomGetQueryBlacklist();
+            applyRedirectorRules();
             applySearchBlacklist();
             applyFilterBypassCharsGroups();
             applyPerformanceClassOverride(null);

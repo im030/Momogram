@@ -205,7 +205,6 @@
     <string name="UseCustomProviderForAutoTranslate">自動翻訳にカスタム翻訳プロバイダーを使用する</string>
     <string name="DontShareNumberWhenAddContactByDefault">デフォルトで連絡先を追加するときに共有番号をオフにします</string>
     <string name="channelLabel">チャンネル</string>
-    <string name="PatchAndCleanupLinks">リンクを開くの前にクリーンアップする</string>
     <string name="TranslateBeforeSend">送信前に翻訳</string>
     <string name="CopyPhoto">画像をコピー</string>
     <string name="PhotoCopied">画像をコピーしました</string>
@@ -218,7 +217,6 @@
     <string name="CustomLingvaInstance">カスタムLingvaインスタンス</string>
     <string name="LingvaInstanceNotConfigured">Lingva インスタンスは設定されていません、翻訳は利用できません.</string>
     <string name="DisableAutoWebLogin">Telegramアカウントで自動ログインを無効にする</string>
-    <string name="PatchAndCleanupLinksDesc">Twitter関連のドメインをtwitter.comに置き換えるなど、分析や追跡用のクエリの一部を削除する</string>
     <string name="DeleteAllFromSelfAlertBefore">警告! これにより、このチャットの**参加者全員**に対して、**%s以前のあなたからのメッセージがすべて削除されます**。</string>
     <string name="DeleteAllFromSelfBefore">...の前</string>
     <string name="ReactionsDisabled">無効</string>

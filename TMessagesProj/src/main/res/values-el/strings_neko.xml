@@ -168,7 +168,6 @@
     <string name="ShowBotWebViewSettings">Εμφάνιση ρυθμίσεων webview bot</string>
     <string name="HideWebViewTabOverlayWhenSharing">Απόκρυψη επικάλυψης καρτέλας webview κατά την κοινή χρήση</string>
     <string name="PreventPullDownWebview">Αποτροπή αλλαγής μεγέθους ή κλεισίματος της προβολής ιστού κατά το τράβηγμα προς τα κάτω</string>
-    <string name="PatchAndCleanupLinks">Εκκαθάριση διευθύνσεων URL στη συνομιλία</string>
     <string name="DisableBirthdayReminder">Απενεργοποίηση υπενθύμισης γενεθλίων επαφών σας</string>
     <string name="AlwaysHideBotCommandButton">Απόκρυψη πάντα το κουμπί εντολών bot</string>
     <string name="ShowEditTimestampInPopupMenu">Εμφάνιση επεξεργασίας χρονικής σήμανσης στο αναδυόμενο μενού</string>
@@ -233,7 +232,6 @@
     <string name="CustomLingvaInstance">Προσαρμοσμένο παράδειγμα Lingva</string>
     <string name="ForceAllowChooseBrowser">Επιτρέψτε την επιλογή προγράμματος περιήγησης κατά το άνοιγμα συνδέσμων</string>
     <string name="ForceAllowChooseBrowserDesc">Λειτουργεί μόνο για διευθύνσεις URL χωρίς άνοιγμα προεπιλεγμένων εφαρμογών</string>
-    <string name="PatchAndCleanupLinksDesc">Όπως αντικατάσταση όλων των τομέων σχετικά με το Twitter στο twitter.com και ορισμένων ερωτημάτων παρακολούθησης</string>
     <string name="ShowSharedMediaOnOpeningProfile">Εμφάνιση κοινόχρηστων πολυμέσων στο άνοιγμα του προφίλ αντί για ιστορίες</string>
     <string name="DisableAddBirthdayReminder">Απενεργοποίηση υπενθύμισης για ορισμό γενεθλίων</string>
     <string name="AlwaysShowBotCommandButton">Εμφανίζει πάντα το κουμπί εντολών bot</string>

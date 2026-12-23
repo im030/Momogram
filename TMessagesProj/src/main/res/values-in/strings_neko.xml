@@ -163,7 +163,6 @@
     <string name="OpenAvatarInsteadOfExpandDesc">Atau klik lama pada avatar sebelum memperluas untuk membuka</string>
     <string name="Links">Tautan</string>
     <string name="ForceAllowChooseBrowser">Paksa izinkan pilih browser saat membuka tautan</string>
-    <string name="PatchAndCleanupLinksDesc">Seperti mengganti semua domain terkait Twitter ke twitter.com dan beberapa kueri pelacakan</string>
     <string name="DisableAddBirthdayReminder">Nonaktifkan pengingat untuk mengatur ulang tahun</string>
     <string name="AlwaysShowBotCommandButton">Selalu tampilkan tombol perintah bot</string>
     <string name="AlwaysHideBotCommandButton">Selalu sembunyikan tombol perintah bot</string>
@@ -184,7 +183,6 @@
     <string name="OpenAvatarInsteadOfExpand">Buka avatar daripada meluaskan di tempat saat diketuk</string>
     <string name="CustomTitleText">Teks judul khusus</string>
     <string name="ForceAllowChooseBrowserDesc">Hanya berfungsi untuk URL tanpa aplikasi default yang terbuka</string>
-    <string name="PatchAndCleanupLinks">Bersihkan URL dalam obrolan</string>
     <string name="ShowSharedMediaOnOpeningProfile">Tampilkan media bersama di profil pembuka daripada di cerita</string>
     <string name="ConfirmOpenLinkInWebView">Konfirmasi sebelum membuka tautan eksternal dari WebView</string>
     <string name="AlwaysDisableSafeBrowsingInWebView">Jangan pernah menggunakan Google Safe Browsing</string>

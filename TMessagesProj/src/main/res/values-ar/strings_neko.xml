@@ -182,8 +182,6 @@
     <string name="Links">الروابط</string>
     <string name="ForceAllowChooseBrowser">فرض السماح باختيار المتصفح عند فتح الروابط</string>
     <string name="ForceAllowChooseBrowserDesc">يعمل فقط مع عناوين URL التي لا تحتوي على خيار \"فتح التطبيقات افتراضيًا\"</string>
-    <string name="PatchAndCleanupLinks">تنظيف عناوين المواقع الإلكترونية في الدردشة</string>
-    <string name="PatchAndCleanupLinksDesc">مثل استبدال جميع النطاقات المرتبطة بـ Twitter إلى twitter.com، وإزالة بعض معاملات التتبع من الرابط</string>
     <string name="ShowSharedMediaOnOpeningProfile">اعرض الوسائط المشتركة في الملف الشخصي عند فتحه بدلاً من القصص</string>
     <string name="ConfirmOpenLinkInWebView">أضهر نافدة التأكيد قبل فتح الروابط الخارجية من WebView</string>
     <string name="DisableAddBirthdayReminder">قم بتعطيل تذكير تعيين عيد الميلاد</string>

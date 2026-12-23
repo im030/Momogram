@@ -190,13 +190,11 @@
     <string name="AutoArchiveAndMuteNoCommonGroupOnlyAbout">需要從伺服器查詢資料，可能導致動作前的延遲</string>
     <string name="AppendOriginalTimestamp">在轉發的訊息上顯示原訊息發送時間</string>
     <string name="CustomTitleText">自訂標題文字</string>
-    <string name="PatchAndCleanupLinks">清理對話中的連結</string>
     <string name="ShowSharedMediaOnOpeningProfile">在開啟個人頁面時顯示已分享的媒體而不是限時動態</string>
     <string name="ForceAllowChooseBrowser">開啟連結時強制允許選擇瀏覽器</string>
     <string name="ForceAllowChooseBrowserDesc">只對沒有預設開啟程式的連結有效</string>
     <string name="AlwaysShowBotCommandButton">永遠顯示機器人指令按鈕</string>
     <string name="RemovePremiumAnnoyanceDesc">並防止顯示 premium 預覽</string>
-    <string name="PatchAndCleanupLinksDesc">ex. 為所有 Twitter 相關域名使用 twitter.com 及清除一部分追蹤來源的參數</string>
     <string name="DisableAddBirthdayReminder">停用生日設定提醒</string>
     <string name="AlwaysHideBotCommandButton">永遠隱藏機器人指令按鈕</string>
     <string name="NoTextToTranslate">沒有可翻譯的文字 :(</string>

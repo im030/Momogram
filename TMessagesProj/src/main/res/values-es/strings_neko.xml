@@ -177,8 +177,6 @@
     <string name="Links">Links</string>
     <string name="ForceAllowChooseBrowser">Forzar permitir elegir navegador al abrir enlaces</string>
     <string name="ForceAllowChooseBrowserDesc">Solo funciona con URL que no tengan configurada la opción Abrir de forma predeterminada</string>
-    <string name="PatchAndCleanupLinks">Limpiar URL en el chat</string>
-    <string name="PatchAndCleanupLinksDesc">Como reemplazar todos los dominios relacionados con Twitter a twitter.com y algunas de las consultas de seguimiento</string>
     <string name="ShowSharedMediaOnOpeningProfile">Mostrar medios compartidos en la apertura de perfil en lugar de historias</string>
     <string name="ConfirmOpenLinkInWebView">Confirmar antes de abrir enlaces externos desde WebView</string>
     <string name="DisableAddBirthdayReminder">Deshabilitar el recordatorio para establecer cumpleaños</string>

@@ -2,15 +2,10 @@
 package moe.hx030.momogram.util
 
 import android.net.Uri
+import java.util.regex.Pattern
 import moe.hx030.momogram.MomoConfig
 
 object UrlUtil {
-    @JvmStatic
-    private val twitterDomains = listOf("x.com", "twitter.com")
-
-    @JvmStatic
-    private val twitterPreviewDomains = listOf("vxtwitter.com", "fxtwitter.com", "fixupx.com", "fixvx.com")
-
     @JvmStatic
     private val youtubeDomains = listOf("youtube.com", "youtu.be")
 
@@ -22,16 +17,6 @@ object UrlUtil {
     private val trackingQueryPrefixes = listOf("utm")
 
     @JvmStatic
-    fun isTwitter(url: String): Boolean {
-        return twitterDomains.contains(url)
-    }
-
-    @JvmStatic
-    fun isTwitterPreview(url: String): Boolean {
-        return twitterPreviewDomains.contains(url)
-    }
-
-    @JvmStatic
     fun cleanUrl(src: String): String {
         return cleanUrl(Uri.parse(src)).toString()
     }
@@ -39,13 +24,7 @@ object UrlUtil {
     @JvmStatic
     fun cleanUrl(src: Uri): Uri {
         if (!src.scheme!!.startsWith("http")) return src
-        if (isTwitter(src.host.toString()) || isTwitterPreview(src.host.toString())) {
-            var host = src.host
-            if (MomoConfig.patchAndCleanupLinks.Bool()) {
-                host = "twitter.com"
-            }
-            return Uri.Builder().scheme("https").authority(host).path(src.path).build()
-        } else if (youtubeDomains.contains(src.host.toString())) {
+        if (youtubeDomains.contains(src.host.toString())) {
             val out = Uri.Builder().scheme("https").authority(src.host).path(src.path)
             val appendTimestamp = src.getQueryParameter("t") != null
             if (appendTimestamp) out.appendQueryParameter("t", src.getQueryParameter("t"))
@@ -58,30 +37,65 @@ object UrlUtil {
         else out.authority(src.host)
         out.appendEncodedPath(src.path?.replaceFirst("/", "")).encodedFragment(src.encodedFragment)
 
-        val queries = src.queryParameterNames
-        for (q in queries) {
-            var block = false
-            for (f in trackingQueryPrefixes) {
-                if (q.startsWith(f)) {
-                    block = true
-                    break
-                }
-            }
-            if (block) continue
-            for (f in trackingQueryPostfixes) {
-                if (q.startsWith(f)) {
-                    block = true
-                    break
-                }
-            }
-            if (block) continue
+        val encodedQuery = src.encodedQuery
+        val blockedIndices = blockedRegexQueryIndices(encodedQuery)
+        if (!encodedQuery.isNullOrEmpty()) {
+            val seen = HashSet<String>()
+            val segments = encodedQuery.split("&")
+            for (i in segments.indices) {
+                val segment = segments[i]
+                val q = Uri.decode(segment.substringBefore("="))
+                if (q.isEmpty() || !seen.add(q)) continue
 
-            if (MomoConfig.customGetQueryBlacklistData.contains(q)) continue
+                var block = false
+                for (f in trackingQueryPrefixes) {
+                    if (q.startsWith(f)) {
+                        block = true
+                        break
+                    }
+                }
+                if (block) continue
+                for (f in trackingQueryPostfixes) {
+                    if (q.startsWith(f)) {
+                        block = true
+                        break
+                    }
+                }
+                if (block) continue
 
-            out.appendQueryParameter(q, src.getQueryParameter(q))
+                if (MomoConfig.customGetQueryBlacklistData.contains(q)) continue
+                if (blockedIndices.contains(i)) continue
+
+                out.appendQueryParameter(q, src.getQueryParameter(q))
+            }
         }
 
         return out.build()
+    }
+
+    /**
+     * Indices of query parameters matched by regex blacklist entries.
+     * Rules are matched against the raw query string per parameter (ClearURLs
+     * semantics): each segment is prefixed with its "&" delimiter so that
+     * boundary-dependent rules like "[^a-z%0-9]adId" also match parameter
+     * names at the start of the query.
+     */
+    @JvmStatic
+    private fun blockedRegexQueryIndices(query: String?): Set<Int> {
+        val blocked = HashSet<Int>()
+        val patterns = MomoConfig.customGetQueryBlacklistPatterns
+        if (query.isNullOrEmpty() || patterns.isEmpty()) return blocked
+        var index = 0
+        for (segment in query.split("&")) {
+            for (pattern in patterns) {
+                if (pattern.matcher("&$segment").find()) {
+                    blocked.add(index)
+                    break
+                }
+            }
+            index++
+        }
+        return blocked
     }
 
     @JvmStatic

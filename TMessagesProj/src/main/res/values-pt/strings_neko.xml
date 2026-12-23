@@ -224,8 +224,6 @@
     <string name="AlwaysShowDownloads">Sempre mostrar botão de downloads</string>
     <string name="OpenAvatarInsteadOfExpand">Abra o avatar em vez de expandi-lo no local quando tocado</string>
     <string name="ForceAllowChooseBrowser">Forçar permissão para escolher navegador ao abrir links</string>
-    <string name="PatchAndCleanupLinks">Limpar URLs no chat</string>
-    <string name="PatchAndCleanupLinksDesc">Como substituir todos os domínios relacionados ao Twitter para twitter.com e algumas das consultas de rastreamento</string>
     <string name="ConfirmOpenLinkInWebView">Confirme antes de abrir links externos do WebView</string>
     <string name="DisableAddBirthdayReminder">Desabilitar o lembrete para definir aniversário</string>
     <string name="DisableBirthdayReminder">Desabilite o lembrete de aniversário dos seus contatos</string>

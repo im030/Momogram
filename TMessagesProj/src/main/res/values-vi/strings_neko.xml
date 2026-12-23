@@ -181,8 +181,6 @@
     <string name="Links">Liên kết</string>
     <string name="ForceAllowChooseBrowser">Buộc cho phép chọn trình duyệt khi mở liên kếtBuộc cho phép chọn trình duyệt khi mở liên kết</string>
     <string name="ForceAllowChooseBrowserDesc">Chỉ hoạt động với các URL không được thiết lập là \"ứng dụng mở mặc định\".</string>
-    <string name="PatchAndCleanupLinks">Dọn dẹp các URL trong cuộc trò chuyện</string>
-    <string name="PatchAndCleanupLinksDesc">Ví dụ như thay thế tất cả các tên miền liên quan đến Twitter thành twitter.com và một số truy vấn theo dõi.</string>
     <string name="ShowSharedMediaOnOpeningProfile">Hiển thị nội dung đa phương tiện được chia sẻ trên trang cá nhân khi mở đầu thay vì trong mục Tin tức.</string>
     <string name="ConfirmOpenLinkInWebView">Xác nhận trước khi mở các liên kết bên ngoài từ WebView.</string>
     <string name="DisableAddBirthdayReminder">Tắt lời nhắc đặt ngày sinh nhật</string>

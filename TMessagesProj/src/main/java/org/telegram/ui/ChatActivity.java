@@ -417,10 +417,12 @@ import moe.hx030.momogram.parts.PollTransUpdatesKt;
 import moe.hx030.momogram.settings.MomoSettingsActivity;
 import moe.hx030.momogram.transtale.Translator;
 import moe.hx030.momogram.util.AlertUtil;
+import moe.hx030.momogram.util.ForwardRedirectHelper;
 import moe.hx030.momogram.util.PGPUtil;
 import moe.hx030.momogram.util.ProxyUtil;
 import moe.hx030.momogram.util.RichMessageForwardHelper;
 import moe.hx030.momogram.util.TelegramUtil;
+import moe.hx030.momogram.util.UrlRedirector;
 import moe.hx030.momogram.util.UrlUtil;
 
 @SuppressWarnings("unchecked")
@@ -16075,6 +16077,14 @@ public class ChatActivity extends BaseFragment implements
                 getSendMessageSuggestionParams())) {
             return;
         }
+        if (noForwardQuote && fromMyName && ForwardRedirectHelper.trySend(currentAccount, arrayList, dialog_id,
+                notify, scheduleDate, getThreadMessage(), getSendMonoForumPeerId(), getMessageChatSendParams(),
+                getSendMessageSuggestionParams())) {
+            if (arrayList.isEmpty()) {
+                return;
+            }
+            // else: forward the remaining (non-redirectable) messages through the normal path
+        }
         if ((scheduleDate != 0) == (chatMode == MODE_SCHEDULED)) {
             waitingForSendingMessageLoad = true;
             if (chatAdapter != null) {
@@ -16100,6 +16110,14 @@ public class ChatActivity extends BaseFragment implements
                 did == 0 ? dialog_id : did, notify, scheduleDate, 0, null, monoForumPeerId, null,
                 getSendMessageSuggestionParams())) {
             return;
+        }
+        if (noForwardQuote && fromMyName && ForwardRedirectHelper.trySend(currentAccount, arrayList,
+                did == 0 ? dialog_id : did, notify, scheduleDate, null, monoForumPeerId, null,
+                getSendMessageSuggestionParams())) {
+            if (arrayList.isEmpty()) {
+                return;
+            }
+            // else: forward the remaining (non-redirectable) messages through the normal path
         }
         if ((scheduleDate != 0) == (chatMode == MODE_SCHEDULED)) {
             waitingForSendingMessageLoad = true;
@@ -39350,7 +39368,15 @@ public class ChatActivity extends BaseFragment implements
                             }
                             AndroidUtilities.addToClipboard(link);
                         } else {
-                            String finalStr = (MomoConfig.patchAndCleanupLinks.Bool() ? UrlUtil.cleanUrl(str) : str);
+                            String finalStr = str;
+                            if (MomoConfig.patchAndCleanupLinks.Bool()) {
+                                // enhanced redirectors: redirect the copied link, then clean tracking queries
+                                String redirected = UrlRedirector.redirectUrl(str);
+                                if (redirected != null) {
+                                    finalStr = redirected;
+                                }
+                                finalStr = UrlUtil.cleanUrl(finalStr);
+                            }
                             AndroidUtilities.addToClipboard(finalStr);
                         }
                         createUndoView();
@@ -39853,6 +39879,11 @@ public class ChatActivity extends BaseFragment implements
                                     tel = true;
                                 }
                                 if (!tel && !mail && MomoConfig.patchAndCleanupLinks.Bool()) {
+                                    // enhanced redirectors: redirect the copied link, then clean tracking queries
+                                    String redirected = UrlRedirector.redirectUrl(url1);
+                                    if (redirected != null) {
+                                        url1 = redirected;
+                                    }
                                     url1 = UrlUtil.cleanUrl(url1);
                                 }
                                 if (which == 1) {

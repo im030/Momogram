@@ -199,9 +199,7 @@
     <string name="UseBotWebviewForGames">Bot webview\'ı oyunlar ve bazen diğer web uygulamaları için de kullan</string>
     <string name="AlwaysShowDownloads">Her zaman indirme butonunu göster</string>
     <string name="CustomTitleText">Kişisel başlık metni</string>
-    <string name="PatchAndCleanupLinks">Sohbetteki URL\'leri temizle</string>
     <string name="AppendOriginalTimestamp">İletilen mesajlar için orijinal zamanı mesaj başlığına ekle</string>
-    <string name="PatchAndCleanupLinksDesc">Bütün twitter kaynaklı alan adlarını twitter.com\'a yönlendirmek ya da bazı izleyicileri yer değiştirmek gibi işlemler uygula</string>
     <string name="ConfirmOpenLinkInWebView">WebView\'dan harici linkleri açmadan önce doğrula</string>
     <string name="DisableAddBirthdayReminder">Doğum günü ayarlamak için hatırlatmayı devre dışı bırak</string>
     <string name="AlwaysShowBotCommandButton">Bot komutu tuşunu her zaman göster</string>

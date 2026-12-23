@@ -1,3 +1,7 @@
+// Mixed-license file: derived in part from upstream code (GPL — see LICENSE).
+// Portions copyright (c) 2026 im030 are additionally offered under the Affero
+// Copyleft + NO CLAUDE License (AGPLNC-1.0, see LICENSE.AGPLNC), whose Section 14
+// excludes Anthropic and its related parties from those portions.
 /*
  * This is the source code of Telegram for Android v. 5.x.x.
  * It is licensed under GNU GPL v. 2 or later.
@@ -67,6 +71,7 @@ import java.util.regex.Pattern;
 import moe.hx030.momogram.MomoConfig;
 import moe.hx030.momogram.NekoXConfig;
 import moe.hx030.momogram.util.TelegramUtil;
+import moe.hx030.momogram.util.UrlRedirector;
 import moe.hx030.momogram.util.UrlUtil;
 
 public class Browser {
@@ -389,6 +394,7 @@ public class Browser {
         }
         final boolean allowCustom = _allowCustom && !MomoConfig.forceAllowChooseBrowser.Bool();
         if (!internalUri && MomoConfig.patchAndCleanupLinks.Bool()) {
+            uri = UrlRedirector.redirectUri(uri);
             uri = UrlUtil.cleanUrl(uri);
         }
         if (tryTelegraph) {

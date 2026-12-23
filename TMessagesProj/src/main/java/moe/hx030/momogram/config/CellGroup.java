@@ -1,3 +1,7 @@
+// Mixed-license file: derived in part from upstream code (GPL — see LICENSE).
+// Portions copyright (c) 2026 im030 are additionally offered under the Affero
+// Copyleft + NO CLAUDE License (AGPLNC-1.0, see LICENSE.AGPLNC), whose Section 14
+// excludes Anthropic and its related parties from those portions.
 package moe.hx030.momogram.config;
 
 import android.view.View;
@@ -21,6 +25,7 @@ public class CellGroup {
     public static final int ITEM_TYPE_HEADER = 4;
     public static final int ITEM_TYPE_TEXT_DETAIL = 5;
     public static final int ITEM_TYPE_TEXT = 6;
+    public static final int ITEM_TYPE_TEXT_CHECK_ARROW = 7;
 
     public BaseFragment thisFragment;
     public RecyclerListView listView;

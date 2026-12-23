@@ -146,7 +146,6 @@
     <string name="mapDriftingFixForGoogleMaps">Corrigir Google Maps derrapando na China</string>
     <string name="AutoArchiveAndMuteNoCommonGroupOnly">Arquivar e silenciar somente usuários sem grupos em comum</string>
     <string name="AutoArchiveAndMuteNoCommonGroupOnlyAbout">Requer consulta ao servidor remoto, o que pode causar latência antes da ação.</string>
-    <string name="PatchAndCleanupLinks">Limpar URLs no chat</string>
     <string name="RemovePremiumAnnoyanceDesc">E bloqueia a exibição da pré-visualização premium</string>
     <string name="NoStarsForReaction">Sem estrelas (suficientes) na sua conta, mas você ainda pode aproveitar o efeito visual :)</string>
     <string name="ShowEditTimestampInPopupMenu">Mostrar data/hora da edição no menu pop-up</string>
@@ -198,7 +197,6 @@
     <string name="ConfirmOpenLinkInWebView">Confirmar antes de abrir links externos no WebView</string>
     <string name="DisableAddBirthdayReminder">Desativar o lembrete para definir a data de aniversário</string>
     <string name="DisableBirthdayReminder">Desativar o lembrete do aniversário dos seus contatos</string>
-    <string name="PatchAndCleanupLinksDesc">Como substituir todos os domínios relacionados ao Twitter por twitter.com e algumas das consultas de rastreamento</string>
     <string name="RemovePremiumAnnoyance">Remover mais alguns incômodos de promoção premium</string>
     <string name="AlwaysShowBotCommandButton">Sempre mostrar o botão de comando do bot</string>
     <string name="AlwaysHideBotCommandButton">Sempre ocultar o botão de comando do bot</string>

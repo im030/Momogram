@@ -1,3 +1,7 @@
+// Mixed-license file: derived in part from upstream code (GPL — see LICENSE).
+// Portions copyright (c) 2026 im030 are additionally offered under the Affero
+// Copyleft + NO CLAUDE License (AGPLNC-1.0, see LICENSE.AGPLNC), whose Section 14
+// excludes Anthropic and its related parties from those portions.
 package moe.hx030.momogram.settings;
 
 import static org.telegram.messenger.LocaleController.getString;
@@ -36,6 +40,7 @@ import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.SimpleTextView;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.ActionBar.ThemeDescription;
+import org.telegram.ui.Cells.CheckBoxCell;
 import org.telegram.ui.Cells.EmptyCell;
 import org.telegram.ui.Cells.HeaderCell;
 import org.telegram.ui.Cells.NotificationsCheckCell;
@@ -45,6 +50,7 @@ import org.telegram.ui.Cells.TextDetailSettingsCell;
 import org.telegram.ui.Cells.TextInfoPrivacyCell;
 import org.telegram.ui.Cells.TextSettingsCell;
 import org.telegram.ui.Components.BulletinFactory;
+import org.telegram.ui.Components.EditTextBoldCursor;
 import org.telegram.ui.Components.LayoutHelper;
 import org.telegram.ui.Components.RecyclerListView;
 import org.telegram.ui.Components.SeekBarView;
@@ -62,6 +68,8 @@ import moe.hx030.momogram.MomoConfig;
 import moe.hx030.momogram.NekoXConfig;
 import moe.hx030.momogram.config.ConfigItem;
 import moe.hx030.momogram.ui.PopupBuilder;
+import moe.hx030.momogram.ui.RedirectorsBottomSheet;
+import moe.hx030.momogram.ui.TextCheckArrowCell;
 import moe.hx030.momogram.config.CellGroup;
 import moe.hx030.momogram.config.cell.AbstractConfigCell;
 import moe.hx030.momogram.config.cell.ConfigCellCustom;
@@ -69,10 +77,12 @@ import moe.hx030.momogram.config.cell.ConfigCellDivider;
 import moe.hx030.momogram.config.cell.ConfigCellHeader;
 import moe.hx030.momogram.config.cell.ConfigCellSelectBox;
 import moe.hx030.momogram.config.cell.ConfigCellTextCheck;
+import moe.hx030.momogram.config.cell.ConfigCellTextCheckArrow;
 import moe.hx030.momogram.config.cell.ConfigCellTextDetail;
 import moe.hx030.momogram.config.cell.ConfigCellTextInput;
 import moe.hx030.momogram.helpers.WhisperHelper;
 import moe.hx030.momogram.util.ReflectUtil;
+import moe.hx030.momogram.util.UrlRulesSync;
 
 @SuppressLint("RtlHardcoded")
 public class MomoChatSettingsActivity extends MomoSettingsBaseActivity implements NotificationCenter.NotificationCenterDelegate {
@@ -186,8 +196,9 @@ public class MomoChatSettingsActivity extends MomoSettingsBaseActivity implement
 
     private final AbstractConfigCell headerLinks = cellGroup.appendCell(new ConfigCellHeader(LocaleController.getString(R.string.Links)));
     private final AbstractConfigCell forceAllowChooseBrowserRow = cellGroup.appendCell(new ConfigCellTextCheck(MomoConfig.forceAllowChooseBrowser, LocaleController.getString(R.string.ForceAllowChooseBrowserDesc)));
-    private final AbstractConfigCell patchAndCleanupLinksRow = cellGroup.appendCell(new ConfigCellTextCheck(MomoConfig.patchAndCleanupLinks, LocaleController.getString(R.string.PatchAndCleanupLinksDesc)));
+    private final AbstractConfigCell patchAndCleanupLinksRow = cellGroup.appendCell(new ConfigCellTextCheckArrow(MomoConfig.patchAndCleanupLinks, LocaleController.getString(R.string.PatchAndCleanupLinksDescEnhanced), this::showRedirectorsSheet));
     private final AbstractConfigCell customGetQueryBlacklistRow = cellGroup.appendCell(new ConfigCellTextInput(null, MomoConfig.customGetQueryBlacklist, null, null, MomoConfig::applyCustomGetQueryBlacklist));
+    private final AbstractConfigCell syncGlobalUrlRulesRow = cellGroup.appendCell(new ConfigCellTextDetail(MomoConfig.syncGlobalUrlRules, (view, position) -> showFetchRulesDialog(), null));
     private final AbstractConfigCell dividerLinks = cellGroup.appendCell(new ConfigCellDivider());
 
     private final AbstractConfigCell ignoreBlockedRow = cellGroup.appendCell(new ConfigCellTextCheck(MomoConfig.ignoreBlocked, LocaleController.getString(R.string.IgnoreBlockedAbout)));
@@ -269,6 +280,8 @@ public class MomoChatSettingsActivity extends MomoSettingsBaseActivity implement
             AbstractConfigCell a = cellGroup.rows.get(position);
             if (a instanceof ConfigCellTextCheck) {
                 ((ConfigCellTextCheck) a).onClick((TextCheckCell) view);
+            } else if (a instanceof ConfigCellTextCheckArrow) {
+                ((ConfigCellTextCheckArrow) a).onClick((TextCheckArrowCell) view, x);
             } else if (a instanceof ConfigCellSelectBox) {
                 ((ConfigCellSelectBox) a).onClick(view);
             } else if (a instanceof ConfigCellTextInput) {
@@ -426,7 +439,7 @@ public class MomoChatSettingsActivity extends MomoSettingsBaseActivity implement
     @Override
     public ArrayList<ThemeDescription> getThemeDescriptions() {
         ArrayList<ThemeDescription> themeDescriptions = new ArrayList<>();
-        themeDescriptions.add(new ThemeDescription(listView, ThemeDescription.FLAG_CELLBACKGROUNDCOLOR, new Class[]{EmptyCell.class, TextSettingsCell.class, TextCheckCell.class, HeaderCell.class, TextDetailSettingsCell.class, NotificationsCheckCell.class}, null, null, null, Theme.key_windowBackgroundWhite));
+        themeDescriptions.add(new ThemeDescription(listView, ThemeDescription.FLAG_CELLBACKGROUNDCOLOR, new Class[]{EmptyCell.class, TextSettingsCell.class, TextCheckCell.class, TextCheckArrowCell.class, HeaderCell.class, TextDetailSettingsCell.class, NotificationsCheckCell.class}, null, null, null, Theme.key_windowBackgroundWhite));
         themeDescriptions.add(new ThemeDescription(fragmentView, ThemeDescription.FLAG_BACKGROUND, null, null, null, null, Theme.key_windowBackgroundGray));
 
         themeDescriptions.add(new ThemeDescription(actionBar, ThemeDescription.FLAG_BACKGROUND, null, null, null, null, Theme.key_avatar_backgroundActionBarBlue));
@@ -456,12 +469,71 @@ public class MomoChatSettingsActivity extends MomoSettingsBaseActivity implement
         themeDescriptions.add(new ThemeDescription(listView, 0, new Class[]{TextCheckCell.class}, new String[]{"checkBox"}, null, null, null, Theme.key_switchTrack));
         themeDescriptions.add(new ThemeDescription(listView, 0, new Class[]{TextCheckCell.class}, new String[]{"checkBox"}, null, null, null, Theme.key_switchTrackChecked));
 
+        themeDescriptions.add(new ThemeDescription(listView, 0, new Class[]{TextCheckArrowCell.class}, new String[]{"textView"}, null, null, null, Theme.key_windowBackgroundWhiteBlackText));
+        themeDescriptions.add(new ThemeDescription(listView, 0, new Class[]{TextCheckArrowCell.class}, new String[]{"valueTextView"}, null, null, null, Theme.key_windowBackgroundWhiteGrayText2));
+        themeDescriptions.add(new ThemeDescription(listView, 0, new Class[]{TextCheckArrowCell.class}, new String[]{"checkBox"}, null, null, null, Theme.key_switchTrack));
+        themeDescriptions.add(new ThemeDescription(listView, 0, new Class[]{TextCheckArrowCell.class}, new String[]{"checkBox"}, null, null, null, Theme.key_switchTrackChecked));
+
         themeDescriptions.add(new ThemeDescription(listView, 0, new Class[]{HeaderCell.class}, new String[]{"textView"}, null, null, null, Theme.key_windowBackgroundWhiteBlueHeader));
 
         themeDescriptions.add(new ThemeDescription(listView, 0, new Class[]{TextDetailSettingsCell.class}, new String[]{"textView"}, null, null, null, Theme.key_windowBackgroundWhiteBlackText));
         themeDescriptions.add(new ThemeDescription(listView, 0, new Class[]{TextDetailSettingsCell.class}, new String[]{"valueTextView"}, null, null, null, Theme.key_windowBackgroundWhiteGrayText2));
 
         return themeDescriptions;
+    }
+
+    private void showRedirectorsSheet() {
+        new RedirectorsBottomSheet(this).show();
+    }
+
+    private void showFetchRulesDialog() {
+        Context context = getParentActivity();
+        if (context == null) return;
+
+        AlertDialog.Builder builder = new AlertDialog.Builder(context);
+        builder.setTitle(LocaleController.getString(R.string.FetchRulesFromURL));
+
+        LinearLayout linearLayout = new LinearLayout(context);
+        linearLayout.setOrientation(LinearLayout.VERTICAL);
+
+        EditTextBoldCursor editText = new EditTextBoldCursor(context);
+        editText.setHintTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteHintText));
+        editText.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText));
+        editText.setText(MomoConfig.syncGlobalUrlRules.String());
+        editText.setGravity((LocaleController.isRTL ? Gravity.RIGHT : Gravity.LEFT) | Gravity.CENTER_VERTICAL);
+        linearLayout.addView(editText, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 52, 8, 0, 10, 0));
+
+        final CheckBoxCell keepCheck = new CheckBoxCell(context, CheckBoxCell.TYPE_CHECK_BOX_DEFAULT);
+        keepCheck.setText(LocaleController.getString(R.string.KeepExistingRules), null, true, false);
+        keepCheck.setOnClickListener(v -> keepCheck.setChecked(!keepCheck.isChecked(), true));
+        linearLayout.addView(keepCheck, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
+
+        builder.setView(linearLayout);
+        builder.setPositiveButton(LocaleController.getString(R.string.Fetch), (d, v) -> {
+            String newUrl = editText.getText().toString().trim();
+            if (newUrl.isEmpty()) return;
+            MomoConfig.syncGlobalUrlRules.setConfigString(newUrl);
+            listAdapter.notifyItemChanged(cellGroup.rows.indexOf(syncGlobalUrlRulesRow));
+            fetchGlobalUrlRules(newUrl, keepCheck.isChecked());
+        });
+        builder.setNegativeButton(LocaleController.getString(R.string.Cancel), null);
+        showDialog(builder.create());
+    }
+
+    private void fetchGlobalUrlRules(String url, boolean keepExisting) {
+        UrlRulesSync.fetch(url, (rules, error) -> {
+            if (!error.isEmpty()) {
+                BulletinFactory.of(this).createSimpleBulletin(R.raw.error, getString(R.string.GlobalUrlRulesSyncFailed)).show();
+            } else {
+                if (keepExisting) {
+                    MomoConfig.mergeCustomGetQueryBlacklist(rules);
+                } else {
+                    MomoConfig.replaceCustomGetQueryBlacklist(rules);
+                }
+                listAdapter.notifyDataSetChanged();
+                BulletinFactory.of(this).createSimpleBulletin(R.raw.done, String.format(LocaleController.getString(R.string.GlobalUrlRulesSynced), rules.size())).show();
+            }
+        });
     }
 
     private void showMessageMenuAlert() {
@@ -856,6 +928,10 @@ public class MomoChatSettingsActivity extends MomoSettingsBaseActivity implement
                     break;
                 case CellGroup.ITEM_TYPE_TEXT_CHECK:
                     view = new TextCheckCell(mContext);
+                    view.setBackgroundColor(Theme.getColor(Theme.key_windowBackgroundWhite));
+                    break;
+                case CellGroup.ITEM_TYPE_TEXT_CHECK_ARROW:
+                    view = new TextCheckArrowCell(mContext);
                     view.setBackgroundColor(Theme.getColor(Theme.key_windowBackgroundWhite));
                     break;
                 case CellGroup.ITEM_TYPE_HEADER:

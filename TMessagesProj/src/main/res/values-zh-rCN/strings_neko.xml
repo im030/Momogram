@@ -180,8 +180,6 @@
     <string name="Links">链接</string>
     <string name="ForceAllowChooseBrowserDesc">仅适用于没有设置打开默认应用程序的url</string>
     <string name="DisableAddBirthdayReminder">停用生日设置提醒</string>
-    <string name="PatchAndCleanupLinksDesc">ex. 为所有 Twitter 相关域名使用 twitter.com 及清除一部分追踪来源的参数</string>
-    <string name="PatchAndCleanupLinks">清理对话中的链接</string>
     <string name="RemovePremiumAnnoyance">移除更多烦人的 Premium 宣传</string>
     <string name="OverrideSettingBoolean">修改布林值</string>
     <string name="OverrideSettings">修改全局键值对应关系 (非专业人士请勿使用)</string>

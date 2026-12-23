@@ -180,8 +180,6 @@
     <string name="OpenAvatarInsteadOfExpand">Koppintásnál az avatár megnyitása a helyben kinyújtás helyett</string>
     <string name="ForceAllowChooseBrowser">Erőltesse a böngésző kiválasztást hivatkozás megnyitásnál</string>
     <string name="ForceAllowChooseBrowserDesc">Csak azon hivatkozások esetében működik, amelyek nem app-ban nyílnak meg</string>
-    <string name="PatchAndCleanupLinks">Hivatkozások tisztítása a csevegésben</string>
-    <string name="PatchAndCleanupLinksDesc">min például kicseréli az összes Twitter orientált tartományt twitter.com-ra, hasonlóan pár követőhöz</string>
     <string name="ShowSharedMediaOnOpeningProfile">Megosztott média megjelenítése a profilnál a sztorik helyett</string>
     <string name="ConfirmOpenLinkInWebView">Webview-ból külső böngészőben való megnyitásnál megerősítés szükséges</string>
     <string name="DisableAddBirthdayReminder">Születésnap megadás emlékeztető kikapcsolása</string>
