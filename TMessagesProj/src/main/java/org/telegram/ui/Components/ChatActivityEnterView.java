@@ -260,6 +260,7 @@ import moe.hx030.momogram.util.AlertUtil;
 import moe.hx030.momogram.util.PGPUtil;
 import moe.hx030.momogram.util.StrUtil;
 import moe.hx030.momogram.util.UIUtil;
+import moe.hx030.momogram.util.UrlRedirector;
 
 import me.vkryl.android.animator.BoolAnimator;
 import me.vkryl.android.animator.FactorAnimator;
@@ -13530,6 +13531,14 @@ public class ChatActivityEnterView extends FrameLayout implements
                 }
                 CharSequence[] message = new CharSequence[]{ part };
                 ArrayList<TLRPC.MessageEntity> entities = MediaDataController.getInstance(currentAccount).getEntities(message, supportsNewEntities);
+
+                if (messageWebPage != null && messageWebPage.url != null) {
+                    CharSequence redirectedUrl = UrlRedirector.redirectSendText(messageWebPage.url);
+                    if (redirectedUrl != null && !redirectedUrl.toString().equals(messageWebPage.url)) {
+                        messageWebPage.url = redirectedUrl.toString();
+                    }
+                }
+
                 MessageObject.SendAnimationData sendAnimationData = null;
 
                 if (!delegate.hasForwardingMessages()) {
