@@ -5,6 +5,7 @@ import kotlinx.coroutines.*
 import org.telegram.messenger.MessageObject
 import org.telegram.messenger.TranslateController
 import org.telegram.tgnet.TLRPC
+import org.telegram.tlgen.*
 import org.telegram.ui.ChatActivity
 import moe.hx030.momogram.MomoConfig
 import moe.hx030.momogram.transtale.TranslateDb
@@ -402,7 +403,7 @@ fun ChatActivity.translateMessages(target: Locale = MomoConfig.translateToLang.S
 
                         }
 
-                        val original = if (it is TLRPC.TodoItem) it.title.text else ""
+                        val original = if (it is TLGen_TodoItem) it.title.text else ""
                         it.translatedTitle = if (hideOriginalText || original.isNullOrBlank()) "$item".toTextWithEntities() else "$item | $original".toTextWithEntities()
 
                         val translatedAns = TLRPC.PollAnswer()

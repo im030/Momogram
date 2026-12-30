@@ -203,34 +203,180 @@ typedef std::string NonEmptyString;
 typedef std::string TonAddressString;
 typedef std::string UnsignedDecimalString;
 
+namespace uniffi {
+struct FfiConverterTonAddressFormat;
+} // namespace uniffi
 
 /**
- * An HTTP method that the host must execute.
+ * Selects a raw representation or a user-friendly representation with flags.
  */
-enum class HttpMethod: int32_t {
+struct TonAddressFormat {
+    friend uniffi::FfiConverterTonAddressFormat;
     /**
-     * An HTTP GET request.
+     * `workchain:64-hex` without display or network flags.
      */
-    kGet = 1,
+    struct kRaw {
+    };
     /**
-     * An HTTP POST request.
+     * TEP-2 user-friendly Base64 with a checksum and display flags.
      */
-    kPost = 2
+    struct kUserFriendly {
+        /**
+         * Whether senders should use a bounceable internal message.
+         */
+        bool bounceable;
+        /**
+         * Whether mainnet applications must reject the address.
+         */
+        bool testnet;
+    };
+    TonAddressFormat(kRaw variant): variant(variant) {}
+    TonAddressFormat(kUserFriendly variant): variant(variant) {}
+
+    TonAddressFormat(const TonAddressFormat &other): variant(other.variant) {}
+    TonAddressFormat(TonAddressFormat &&other): variant(std::move(other.variant)) {}
+
+    TonAddressFormat &operator=(const TonAddressFormat &other) {
+        variant = other.variant;
+        return *this;
+    }
+
+    TonAddressFormat &operator=(TonAddressFormat &&other) {
+        variant = std::move(other.variant);
+        return *this;
+    }
+
+    /**
+     * Returns the variant of this enum
+     */
+    const std::variant<kRaw, kUserFriendly> &get_variant() const {
+        return variant;
+    }
+
+private:
+    std::variant<kRaw, kUserFriendly> variant;
+
+    TonAddressFormat();
+};
+
+namespace uniffi {
+struct FfiConverterTonConnectSignDataPayload;
+} // namespace uniffi
+
+/**
+ * The data of one `signData` request, exactly as the dApp sent it.
+ */
+struct TonConnectSignDataPayload {
+    friend uniffi::FfiConverterTonConnectSignDataPayload;
+    /**
+     * UTF-8 text shown to the user and signed verbatim.
+     */
+    struct kText {
+        /**
+         * The text to sign.
+         */
+        std::string text;
+    };
+    /**
+     * Opaque bytes.
+     */
+    struct kBinary {
+        /**
+         * The bytes in base64, exactly as the dApp sent them.
+         */
+        std::string bytes;
+    };
+    /**
+     * A TVM cell described by a TL-B schema; the engine does not decode it.
+     */
+    struct kCell {
+        /**
+         * The TL-B schema whose last declared type is the root, exactly as sent.
+         */
+        std::string schema;
+        /**
+         * The one-root cell `BoC` in base64, exactly as the dApp sent it.
+         */
+        std::string cell;
+    };
+    TonConnectSignDataPayload(kText variant): variant(variant) {}
+    TonConnectSignDataPayload(kBinary variant): variant(variant) {}
+    TonConnectSignDataPayload(kCell variant): variant(variant) {}
+
+    TonConnectSignDataPayload(const TonConnectSignDataPayload &other): variant(other.variant) {}
+    TonConnectSignDataPayload(TonConnectSignDataPayload &&other): variant(std::move(other.variant)) {}
+
+    TonConnectSignDataPayload &operator=(const TonConnectSignDataPayload &other) {
+        variant = other.variant;
+        return *this;
+    }
+
+    TonConnectSignDataPayload &operator=(TonConnectSignDataPayload &&other) {
+        variant = std::move(other.variant);
+        return *this;
+    }
+
+    /**
+     * Returns the variant of this enum
+     */
+    const std::variant<kText, kBinary, kCell> &get_variant() const {
+        return variant;
+    }
+
+private:
+    std::variant<kText, kBinary, kCell> variant;
+
+    TonConnectSignDataPayload();
 };
 
 
 /**
- * Why a durable outgoing message cannot yet be resolved to a final outcome.
+ * Classifies a durable journal failure reported by the host.
  */
-enum class PendingReason: int32_t {
+enum class JournalHostErrorKind: int32_t {
     /**
-     * Toncenter still exposes an emulated pending transaction for the message.
+     * Durable storage is temporarily unavailable.
      */
-    kInMempool = 1,
+    kUnavailable = 1,
     /**
-     * No terminal evidence exists and the signed validity window is still open.
+     * The stored record cannot be read without data loss.
      */
-    kAwaitingWindow = 2
+    kCorruptData = 2,
+    /**
+     * The host cancelled the storage operation.
+     */
+    kCancelled = 3,
+    /**
+     * The failure does not match another kind.
+     */
+    kOther = 4
+};
+
+
+/**
+ * The lifecycle state of a TON account.
+ */
+enum class AccountStatus: int32_t {
+    /**
+     * No account exists at the address.
+     */
+    kNonexistent = 1,
+    /**
+     * The account exists but its contract state is not initialized.
+     */
+    kUninitialized = 2,
+    /**
+     * The account contract is active.
+     */
+    kActive = 3,
+    /**
+     * The account contract is frozen.
+     */
+    kFrozen = 4,
+    /**
+     * The provider returned an unrecognized account state.
+     */
+    kUnknown = 5
 };
 
 
@@ -250,45 +396,354 @@ struct JournalKey {
 
 
 /**
- * Classifies a failure reported by the HTTP host.
+ * The on-chain result of the transaction or internal message.
  */
-enum class HttpHostErrorKind: int32_t {
+enum class ActivityStatus: int32_t {
+    /**
+     * The transaction completed and this message was not a bounce.
+     */
+    kSuccess = 1,
+    /**
+     * The transaction was aborted while processing the message.
+     */
+    kFailed = 2,
+    /**
+     * The internal message has the on-chain `bounced` flag.
+     */
+    kBounced = 3
+};
+
+
+/**
+ * The broad source of a provider or host error.
+ */
+enum class ErrorCategory: int32_t {
+    /**
+     * Network transport failed.
+     */
+    kTransport = 1,
+    /**
+     * The provider rejected a request or returned invalid data.
+     */
+    kProviderProtocol = 2,
+    /**
+     * The provider applied a request limit.
+     */
+    kRateLimit = 3,
+    /**
+     * The host cancelled the request.
+     */
+    kCancellation = 4,
+    /**
+     * The host rejected the request because of a security or size policy.
+     */
+    kHostPolicy = 5
+};
+
+
+/**
+ * States whether the same operation can be retried safely.
+ */
+enum class RetryAdvice: int32_t {
+    /**
+     * Do not retry the operation without a user or configuration change.
+     */
+    kNone = 1,
+    /**
+     * The same read-only operation can be retried.
+     */
+    kSafe = 2,
+    /**
+     * Retry after [`DomainError::retry_after_ms`].
+     */
+    kAfterDelay = 3
+};
+
+
+/**
+ * Explains why the engine requests access to a protected secret.
+ */
+enum class SecretAccessReason: int32_t {
+    /**
+     * Reserved for wallet creation storage policy.
+     */
+    kCreateWallet = 1,
+    /**
+     * The engine needs the mnemonic to sign a transfer.
+     */
+    kSignTransfer = 2,
+    /**
+     * The engine needs the mnemonic for an off-chain TON Connect ownership proof.
+     */
+    kSignTonConnectProof = 3,
+    /**
+     * The engine needs the current mnemonic to prepare a signing-key rotation.
+     */
+    kPrepareKeyRotation = 4,
+    /**
+     * The engine needs the mnemonic to encrypt a transfer comment.
+     */
+    kEncryptComment = 5,
+    /**
+     * The engine needs the mnemonic to decrypt a transfer comment.
+     */
+    kDecryptComment = 6,
+    /**
+     * The user requested the recovery phrase.
+     */
+    kRevealRecoveryPhrase = 7,
+    /**
+     * The engine needs the current signing key to derive a TON Connect session key.
+     */
+    kDeriveTonConnectSessionKey = 8,
+    /**
+     * The engine needs the current signing key to sign TON Connect signData.
+     */
+    kSignTonConnectData = 9
+};
+
+
+/**
+ * The terminal result of a wallet client operation.
+ */
+enum class WalletOperationOutcome: int32_t {
+    /**
+     * All requested resources completed successfully.
+     */
+    kCompleted = 1,
+    /**
+     * Some refresh resources succeeded and some failed.
+     */
+    kPartiallyCompleted = 2,
+    /**
+     * The requested operation failed.
+     */
+    kFailed = 3,
+    /**
+     * The host or caller cancelled the operation.
+     */
+    kCancelled = 4,
+    /**
+     * A newer operation replaced this operation before publication completed.
+     */
+    kSuperseded = 5,
+    /**
+     * Preconditions did not permit work, so the client made no request.
+     */
+    kSkipped = 6
+};
+
+
+/**
+ * Why a durable outgoing message cannot yet be resolved to a final outcome.
+ */
+enum class PendingReason: int32_t {
+    /**
+     * Toncenter still exposes an emulated pending transaction for the message.
+     */
+    kInMempool = 1,
+    /**
+     * No terminal evidence exists and the signed validity window is still open.
+     */
+    kAwaitingWindow = 2
+};
+
+
+/**
+ * An opaque reference to recovery words in host protected storage.
+ */
+struct ProtectedSecretRef {
+    /**
+     * The host storage key. The value does not contain secret bytes.
+     */
+    std::string value;
+};
+
+
+/**
+ * Selects how the signed key-rotation request will reach Wallet rev00.
+ */
+enum class KeyRotationMessageKind: int32_t {
+    /**
+     * Complete incoming external message for direct provider submission.
+     */
+    kExternal = 1,
+    /**
+     * Complete owner-signed internal message for a gas-paying relayer.
+     */
+    kInternal = 2
+};
+
+
+/**
+ * Classifies a failure reported by a status-less provider host.
+ */
+enum class StatuslessHostErrorKind: int32_t {
     /**
      * No network connection is available.
      */
     kOffline = 1,
     /**
-     * The request exceeded a host timeout.
+     * The request exceeded the host deadline.
      */
     kTimeout = 2,
     /**
-     * An established connection ended before completion.
+     * An established relay or proxy connection ended before completion.
      */
     kConnectionLost = 3,
     /**
-     * DNS resolution failed.
-     */
-    kDns = 4,
-    /**
-     * TLS negotiation or certificate validation failed.
-     */
-    kTls = 5,
-    /**
      * The request violated a host security policy.
      */
-    kPolicyViolation = 6,
+    kPolicyViolation = 4,
     /**
      * The response exceeded a limit imposed by the host.
      */
-    kResponseTooLarge = 7,
+    kResponseTooLarge = 5,
     /**
      * The host cancelled the request.
      */
-    kCancelled = 8,
+    kCancelled = 6,
     /**
      * The failure does not match another kind.
      */
-    kOther = 9
+    kOther = 7
+};
+
+
+/**
+ * TON Connect RPC error code returned for an unsupported request.
+ */
+enum class TonConnectRpcErrorCode: int32_t {
+    /**
+     * Unexpected wallet-side failure.
+     */
+    kUnknown = 1,
+    /**
+     * Malformed request.
+     */
+    kBadRequest = 2,
+    /**
+     * Unknown or revoked application session.
+     */
+    kUnknownApp = 3,
+    /**
+     * User declined the request.
+     */
+    kUserDeclined = 4,
+    /**
+     * Wallet does not implement the method or shape.
+     */
+    kMethodNotSupported = 5
+};
+
+
+/**
+ * One opaque versioned journal value owned by the engine.
+ */
+struct JournalRecord {
+    /**
+     * The positive compare-and-swap version.
+     */
+    uint64_t version;
+    /**
+     * The opaque engine payload. The host must preserve these bytes exactly.
+     */
+    std::vector<uint8_t> payload;
+};
+
+
+/**
+ * A deliberately one-shot presentation value, not wallet state.
+ *
+ * The UI must discard this value as soon as the recovery-phrase screen is
+ * dismissed. Neither `WalletDescriptor` nor `WalletSnapshot` contains it.
+ *
+ * A newly created wallet has a 12-word phrase; the phrase becomes 24 words
+ * when the wallet's key is rotated.
+ */
+struct RecoveryPhrase {
+    /**
+     * The recovery words in order, separated by one ASCII space.
+     *
+     * Keeping the phrase in one allocation avoids separately allocated
+     * secret strings at the FFI boundary. Split it only while presenting
+     * individual words, then release those temporary views.
+     */
+    std::string phrase;
+};
+
+
+/**
+ * A stable machine-readable domain error code.
+ */
+enum class ErrorCode: int32_t {
+    /**
+     * The provider response did not match the expected schema.
+     */
+    kInvalidProviderResponse = 1,
+    /**
+     * The provider returned an HTTP or protocol rejection.
+     */
+    kHttpRejected = 2,
+    /**
+     * The provider applied a request limit.
+     */
+    kRateLimited = 3,
+    /**
+     * The host reported a transport failure.
+     */
+    kTransportFailed = 4,
+    /**
+     * The host cancelled the request.
+     */
+    kHostCancelled = 5,
+    /**
+     * The response exceeded a configured bound.
+     */
+    kResponseTooLarge = 6,
+    /**
+     * The request violated a host security policy.
+     */
+    kHostPolicyViolation = 7
+};
+
+
+/**
+ * Runtime platform advertised as the TypeScript protocol's `DeviceInfo.platform`.
+ *
+ * This is deliberately different from wallets-list platforms such as `ios`,
+ * `macos`, or `chrome`, which describe installation targets rather than the
+ * runtime that produced a connect event.
+ */
+enum class TonConnectDevicePlatform: int32_t {
+    /**
+     * iPhone application.
+     */
+    kIphone = 1,
+    /**
+     * iPad application.
+     */
+    kIpad = 2,
+    /**
+     * Android application.
+     */
+    kAndroid = 3,
+    /**
+     * Windows application.
+     */
+    kWindows = 4,
+    /**
+     * macOS application.
+     */
+    kMac = 5,
+    /**
+     * Linux application.
+     */
+    kLinux = 6,
+    /**
+     * Browser application or extension.
+     */
+    kBrowser = 7
 };
 
 
@@ -369,124 +824,6 @@ enum class SendPhase: int32_t {
 
 
 /**
- * The current state of one independently loaded resource.
- */
-enum class ResourcePhase: int32_t {
-    /**
-     * No load is active and no successful value is available yet.
-     */
-    kIdle = 1,
-    /**
-     * A load is active.
-     */
-    kLoading = 2,
-    /**
-     * The latest load for this resource succeeded.
-     */
-    kReady = 3,
-    /**
-     * The latest load for this resource failed.
-     */
-    kFailed = 4
-};
-
-
-/**
- * Runtime platform advertised as the TypeScript protocol's `DeviceInfo.platform`.
- *
- * This is deliberately different from wallets-list platforms such as `ios`,
- * `macos`, or `chrome`, which describe installation targets rather than the
- * runtime that produced a connect event.
- */
-enum class TonConnectDevicePlatform: int32_t {
-    /**
-     * iPhone application.
-     */
-    kIphone = 1,
-    /**
-     * iPad application.
-     */
-    kIpad = 2,
-    /**
-     * Android application.
-     */
-    kAndroid = 3,
-    /**
-     * Windows application.
-     */
-    kWindows = 4,
-    /**
-     * macOS application.
-     */
-    kMac = 5,
-    /**
-     * Linux application.
-     */
-    kLinux = 6,
-    /**
-     * Browser application or extension.
-     */
-    kBrowser = 7
-};
-
-namespace uniffi {
-struct FfiConverterTonAddressFormat;
-} // namespace uniffi
-
-/**
- * Selects a raw representation or a user-friendly representation with flags.
- */
-struct TonAddressFormat {
-    friend uniffi::FfiConverterTonAddressFormat;
-    /**
-     * `workchain:64-hex` without display or network flags.
-     */
-    struct kRaw {
-    };
-    /**
-     * TEP-2 user-friendly Base64 with a checksum and display flags.
-     */
-    struct kUserFriendly {
-        /**
-         * Whether senders should use a bounceable internal message.
-         */
-        bool bounceable;
-        /**
-         * Whether mainnet applications must reject the address.
-         */
-        bool testnet;
-    };
-    TonAddressFormat(kRaw variant): variant(variant) {}
-    TonAddressFormat(kUserFriendly variant): variant(variant) {}
-
-    TonAddressFormat(const TonAddressFormat &other): variant(other.variant) {}
-    TonAddressFormat(TonAddressFormat &&other): variant(std::move(other.variant)) {}
-
-    TonAddressFormat &operator=(const TonAddressFormat &other) {
-        variant = other.variant;
-        return *this;
-    }
-
-    TonAddressFormat &operator=(TonAddressFormat &&other) {
-        variant = std::move(other.variant);
-        return *this;
-    }
-
-    /**
-     * Returns the variant of this enum
-     */
-    const std::variant<kRaw, kUserFriendly> &get_variant() const {
-        return variant;
-    }
-
-private:
-    std::variant<kRaw, kUserFriendly> variant;
-
-    TonAddressFormat();
-};
-
-
-/**
  * Classifies a protected-storage failure reported by the host.
  */
 enum class ProtectedSecretHostErrorKind: int32_t {
@@ -518,358 +855,68 @@ enum class ProtectedSecretHostErrorKind: int32_t {
 
 
 /**
- * States whether the same operation can be retried safely.
+ * The current state of one independently loaded resource.
  */
-enum class RetryAdvice: int32_t {
+enum class ResourcePhase: int32_t {
     /**
-     * Do not retry the operation without a user or configuration change.
+     * No load is active and no successful value is available yet.
      */
-    kNone = 1,
+    kIdle = 1,
     /**
-     * The same read-only operation can be retried.
+     * A load is active.
      */
-    kSafe = 2,
+    kLoading = 2,
     /**
-     * Retry after [`DomainError::retry_after_ms`].
+     * The latest load for this resource succeeded.
      */
-    kAfterDelay = 3
+    kReady = 3,
+    /**
+     * The latest load for this resource failed.
+     */
+    kFailed = 4
 };
 
 
 /**
- * A stable machine-readable domain error code.
+ * Classifies a failure reported by the HTTP host.
  */
-enum class ErrorCode: int32_t {
+enum class HttpHostErrorKind: int32_t {
     /**
-     * The provider response did not match the expected schema.
+     * No network connection is available.
      */
-    kInvalidProviderResponse = 1,
+    kOffline = 1,
     /**
-     * The provider returned an HTTP or protocol rejection.
+     * The request exceeded a host timeout.
      */
-    kHttpRejected = 2,
+    kTimeout = 2,
     /**
-     * The provider applied a request limit.
+     * An established connection ended before completion.
      */
-    kRateLimited = 3,
+    kConnectionLost = 3,
     /**
-     * The host reported a transport failure.
+     * DNS resolution failed.
      */
-    kTransportFailed = 4,
+    kDns = 4,
     /**
-     * The host cancelled the request.
+     * TLS negotiation or certificate validation failed.
      */
-    kHostCancelled = 5,
-    /**
-     * The response exceeded a configured bound.
-     */
-    kResponseTooLarge = 6,
+    kTls = 5,
     /**
      * The request violated a host security policy.
      */
-    kHostPolicyViolation = 7
-};
-
-
-/**
- * A deliberately one-shot presentation value, not wallet state.
- *
- * The UI must discard this value as soon as the recovery-phrase screen is
- * dismissed. Neither `WalletDescriptor` nor `WalletSnapshot` contains it.
- *
- * A newly created wallet has a 12-word phrase; the phrase becomes 24 words
- * when the wallet's key is rotated.
- */
-struct RecoveryPhrase {
+    kPolicyViolation = 6,
     /**
-     * The recovery words in order, separated by one ASCII space.
-     *
-     * Keeping the phrase in one allocation avoids separately allocated
-     * secret strings at the FFI boundary. Split it only while presenting
-     * individual words, then release those temporary views.
+     * The response exceeded a limit imposed by the host.
      */
-    std::string phrase;
-};
-
-
-/**
- * An opaque reference to recovery words in host protected storage.
- */
-struct ProtectedSecretRef {
+    kResponseTooLarge = 7,
     /**
-     * The host storage key. The value does not contain secret bytes.
+     * The host cancelled the request.
      */
-    std::string value;
-};
-
-
-/**
- * The on-chain result of the transaction or internal message.
- */
-enum class ActivityStatus: int32_t {
-    /**
-     * The transaction completed and this message was not a bounce.
-     */
-    kSuccess = 1,
-    /**
-     * The transaction was aborted while processing the message.
-     */
-    kFailed = 2,
-    /**
-     * The internal message has the on-chain `bounced` flag.
-     */
-    kBounced = 3
-};
-
-
-/**
- * Selects the TON network used for addresses, providers, and wallet derivation.
- */
-enum class Network: int32_t {
-    /**
-     * The production TON network.
-     */
-    kMainnet = 1,
-    /**
-     * The public TON test network.
-     */
-    kTestnet = 2
-};
-
-
-/**
- * Explains why the engine requests access to a protected secret.
- */
-enum class SecretAccessReason: int32_t {
-    /**
-     * Reserved for wallet creation storage policy.
-     */
-    kCreateWallet = 1,
-    /**
-     * The engine needs the mnemonic to sign a transfer.
-     */
-    kSignTransfer = 2,
-    /**
-     * The engine needs the mnemonic for an off-chain TON Connect ownership proof.
-     */
-    kSignTonConnectProof = 3,
-    /**
-     * The engine needs the current mnemonic to prepare a signing-key rotation.
-     */
-    kPrepareKeyRotation = 4,
-    /**
-     * The engine needs the mnemonic to encrypt a transfer comment.
-     */
-    kEncryptComment = 5,
-    /**
-     * The engine needs the mnemonic to decrypt a transfer comment.
-     */
-    kDecryptComment = 6,
-    /**
-     * The user requested the recovery phrase.
-     */
-    kRevealRecoveryPhrase = 7,
-    /**
-     * The engine needs the current signing key to derive a TON Connect session key.
-     */
-    kDeriveTonConnectSessionKey = 8,
-    /**
-     * The engine needs the current signing key to sign TON Connect signData.
-     */
-    kSignTonConnectData = 9
-};
-
-namespace uniffi {
-struct FfiConverterTonConnectSignDataPayload;
-} // namespace uniffi
-
-/**
- * The data of one `signData` request, exactly as the dApp sent it.
- */
-struct TonConnectSignDataPayload {
-    friend uniffi::FfiConverterTonConnectSignDataPayload;
-    /**
-     * UTF-8 text shown to the user and signed verbatim.
-     */
-    struct kText {
-        /**
-         * The text to sign.
-         */
-        std::string text;
-    };
-    /**
-     * Opaque bytes.
-     */
-    struct kBinary {
-        /**
-         * The bytes in base64, exactly as the dApp sent them.
-         */
-        std::string bytes;
-    };
-    /**
-     * A TVM cell described by a TL-B schema; the engine does not decode it.
-     */
-    struct kCell {
-        /**
-         * The TL-B schema whose last declared type is the root, exactly as sent.
-         */
-        std::string schema;
-        /**
-         * The one-root cell `BoC` in base64, exactly as the dApp sent it.
-         */
-        std::string cell;
-    };
-    TonConnectSignDataPayload(kText variant): variant(variant) {}
-    TonConnectSignDataPayload(kBinary variant): variant(variant) {}
-    TonConnectSignDataPayload(kCell variant): variant(variant) {}
-
-    TonConnectSignDataPayload(const TonConnectSignDataPayload &other): variant(other.variant) {}
-    TonConnectSignDataPayload(TonConnectSignDataPayload &&other): variant(std::move(other.variant)) {}
-
-    TonConnectSignDataPayload &operator=(const TonConnectSignDataPayload &other) {
-        variant = other.variant;
-        return *this;
-    }
-
-    TonConnectSignDataPayload &operator=(TonConnectSignDataPayload &&other) {
-        variant = std::move(other.variant);
-        return *this;
-    }
-
-    /**
-     * Returns the variant of this enum
-     */
-    const std::variant<kText, kBinary, kCell> &get_variant() const {
-        return variant;
-    }
-
-private:
-    std::variant<kText, kBinary, kCell> variant;
-
-    TonConnectSignDataPayload();
-};
-
-
-/**
- * The terminal result of a wallet client operation.
- */
-enum class WalletOperationOutcome: int32_t {
-    /**
-     * All requested resources completed successfully.
-     */
-    kCompleted = 1,
-    /**
-     * Some refresh resources succeeded and some failed.
-     */
-    kPartiallyCompleted = 2,
-    /**
-     * The requested operation failed.
-     */
-    kFailed = 3,
-    /**
-     * The host or caller cancelled the operation.
-     */
-    kCancelled = 4,
-    /**
-     * A newer operation replaced this operation before publication completed.
-     */
-    kSuperseded = 5,
-    /**
-     * Preconditions did not permit work, so the client made no request.
-     */
-    kSkipped = 6
-};
-
-
-/**
- * Classifies a durable journal failure reported by the host.
- */
-enum class JournalHostErrorKind: int32_t {
-    /**
-     * Durable storage is temporarily unavailable.
-     */
-    kUnavailable = 1,
-    /**
-     * The stored record cannot be read without data loss.
-     */
-    kCorruptData = 2,
-    /**
-     * The host cancelled the storage operation.
-     */
-    kCancelled = 3,
+    kCancelled = 8,
     /**
      * The failure does not match another kind.
      */
-    kOther = 4
-};
-
-
-/**
- * TON Connect RPC error code returned for an unsupported request.
- */
-enum class TonConnectRpcErrorCode: int32_t {
-    /**
-     * Unexpected wallet-side failure.
-     */
-    kUnknown = 1,
-    /**
-     * Malformed request.
-     */
-    kBadRequest = 2,
-    /**
-     * Unknown or revoked application session.
-     */
-    kUnknownApp = 3,
-    /**
-     * User declined the request.
-     */
-    kUserDeclined = 4,
-    /**
-     * Wallet does not implement the method or shape.
-     */
-    kMethodNotSupported = 5
-};
-
-
-/**
- * The lifecycle state of a TON account.
- */
-enum class AccountStatus: int32_t {
-    /**
-     * No account exists at the address.
-     */
-    kNonexistent = 1,
-    /**
-     * The account exists but its contract state is not initialized.
-     */
-    kUninitialized = 2,
-    /**
-     * The account contract is active.
-     */
-    kActive = 3,
-    /**
-     * The account contract is frozen.
-     */
-    kFrozen = 4,
-    /**
-     * The provider returned an unrecognized account state.
-     */
-    kUnknown = 5
-};
-
-
-/**
- * One opaque versioned journal value owned by the engine.
- */
-struct JournalRecord {
-    /**
-     * The positive compare-and-swap version.
-     */
-    uint64_t version;
-    /**
-     * The opaque engine payload. The host must preserve these bytes exactly.
-     */
-    std::vector<uint8_t> payload;
+    kOther = 9
 };
 
 
@@ -885,96 +932,6 @@ struct HttpHeader {
      * The header value.
      */
     std::string value;
-};
-
-
-/**
- * Classifies a failure reported by a status-less provider host.
- */
-enum class StatuslessHostErrorKind: int32_t {
-    /**
-     * No network connection is available.
-     */
-    kOffline = 1,
-    /**
-     * The request exceeded the host deadline.
-     */
-    kTimeout = 2,
-    /**
-     * An established relay or proxy connection ended before completion.
-     */
-    kConnectionLost = 3,
-    /**
-     * The request violated a host security policy.
-     */
-    kPolicyViolation = 4,
-    /**
-     * The response exceeded a limit imposed by the host.
-     */
-    kResponseTooLarge = 5,
-    /**
-     * The host cancelled the request.
-     */
-    kCancelled = 6,
-    /**
-     * The failure does not match another kind.
-     */
-    kOther = 7
-};
-
-
-/**
- * Correlation identity generated by Rust. Hosts can use it to bind their
- * native cancellation bookkeeping, but must not assign semantic meaning to
- * the numeric value.
- */
-struct HttpRequestId {
-    /**
-     * An opaque numeric value allocated by this client instance.
-     */
-    uint64_t value;
-};
-
-
-/**
- * The value flow direction for one activity item.
- */
-enum class ActivityDirection: int32_t {
-    /**
-     * Value left the wallet.
-     */
-    kSent = 1,
-    /**
-     * Value entered the wallet.
-     */
-    kReceived = 2
-};
-
-
-/**
- * The broad source of a provider or host error.
- */
-enum class ErrorCategory: int32_t {
-    /**
-     * Network transport failed.
-     */
-    kTransport = 1,
-    /**
-     * The provider rejected a request or returned invalid data.
-     */
-    kProviderProtocol = 2,
-    /**
-     * The provider applied a request limit.
-     */
-    kRateLimit = 3,
-    /**
-     * The host cancelled the request.
-     */
-    kCancellation = 4,
-    /**
-     * The host rejected the request because of a security or size policy.
-     */
-    kHostPolicy = 5
 };
 
 namespace uniffi {
@@ -1031,810 +988,60 @@ private:
 
 
 /**
- * Selects how the signed key-rotation request will reach Wallet rev00.
+ * Selects the TON network used for addresses, providers, and wallet derivation.
  */
-enum class KeyRotationMessageKind: int32_t {
+enum class Network: int32_t {
     /**
-     * Complete incoming external message for direct provider submission.
+     * The production TON network.
      */
-    kExternal = 1,
+    kMainnet = 1,
     /**
-     * Complete owner-signed internal message for a gas-paying relayer.
+     * The public TON test network.
      */
-    kInternal = 2
+    kTestnet = 2
 };
 
 
 /**
- * Requests generation of a new wallet account.
+ * An HTTP method that the host must execute.
  */
-struct CreateWalletRequest {
+enum class HttpMethod: int32_t {
     /**
-     * Stable application identity, normally a UUID generated by the host.
+     * An HTTP GET request.
      */
-    std::string record_id;
+    kGet = 1,
     /**
-     * The network used to derive the wallet contract and address.
+     * An HTTP POST request.
      */
-    Network network;
+    kPost = 2
 };
 
 
 /**
- * Requests durable submission of an already signed external wallet message.
- *
- * `seqno` and `valid_until` must be the exact values covered by `signed_boc`.
- * They let the engine reconcile an ambiguous submission without parsing a
- * wallet-version-specific body.
+ * The value flow direction for one activity item.
  */
-struct SendBocRequest {
+enum class ActivityDirection: int32_t {
     /**
-     * A unique idempotency identifier chosen by the application.
+     * Value left the wallet.
      */
-    NonEmptyString operation_id;
+    kSent = 1,
     /**
-     * Allows this submission to replace an unresolved durable send after confirmation.
+     * Value entered the wallet.
      */
-    bool force;
-    /**
-     * The complete signed external-message BOC.
-     */
-    Boc signed_boc;
-    /**
-     * The wallet sequence number covered by the signed message.
-     */
-    uint32_t seqno;
-    /**
-     * The Unix expiration timestamp covered by the signed message.
-     */
-    uint64_t valid_until;
+    kReceived = 2
 };
 
 
 /**
- * One account transaction observed in an emulated message trace.
+ * Correlation identity generated by Rust. Hosts can use it to bind their
+ * native cancellation bookkeeping, but must not assign semantic meaning to
+ * the numeric value.
  */
-struct SendEmulationTransaction {
+struct HttpRequestId {
     /**
-     * Account whose contract executed this transaction.
+     * An opaque numeric value allocated by this client instance.
      */
-    TonAddressString account;
-    /**
-     * Whether the observed compute and action phases contain no explicit failure.
-     */
-    bool succeeded;
-    /**
-     * Whether this is the source wallet transaction at the root of the trace.
-     */
-    bool is_root;
-};
-
-
-/**
- * One high-level action recognized by Toncenter during emulation.
- *
- * `details_json` preserves action-specific fields without making the stable
- * wallet API depend on Toncenter's growing list of action schemas.
- */
-struct SendEmulationAction {
-    /**
-     * The validated action identifier in standard padded Base64.
-     */
-    Base64Hash action_id;
-    /**
-     * Toncenter's action kind, for example `ton_transfer` or `call_contract`.
-     */
-    NonEmptyString kind;
-    /**
-     * Whether Toncenter considers the complete high-level action successful.
-     */
-    bool succeeded;
-    /**
-     * Validated TON account addresses involved in the action.
-     */
-    std::vector<TonAddressString> accounts;
-    /**
-     * Validated transaction hashes associated with the action.
-     */
-    std::vector<Base64Hash> transaction_hashes;
-    /**
-     * Action-specific details serialized as a JSON object.
-     */
-    std::string details_json;
-};
-
-namespace uniffi {
-struct FfiConverterSendMessageBody;
-} // namespace uniffi
-
-/**
- * The body encoded into one outgoing internal TON message.
- *
- * Select `Empty` for a value-only transfer, `Comment` for a standard text
- * comment, or `RawPayload` for a pre-serialized contract call.
- */
-struct SendMessageBody {
-    friend uniffi::FfiConverterSendMessageBody;
-    /**
-     * Encode no body bits or references.
-     */
-    struct kEmpty {
-    };
-    /**
-     * Encode a zero opcode followed by the UTF-8 text as TON snake data.
-     */
-    struct kComment {
-        /**
-         * The plaintext UTF-8 comment, including an intentionally empty one.
-         */
-        std::string text;
-    };
-    /**
-     * Preserve one caller-built cell as the internal-message body.
-     */
-    struct kRawPayload {
-        /**
-         * The complete body cell encoded as a validated BOC.
-         */
-        Boc boc;
-    };
-    SendMessageBody(kEmpty variant): variant(variant) {}
-    SendMessageBody(kComment variant): variant(variant) {}
-    SendMessageBody(kRawPayload variant): variant(variant) {}
-
-    SendMessageBody(const SendMessageBody &other): variant(other.variant) {}
-    SendMessageBody(SendMessageBody &&other): variant(std::move(other.variant)) {}
-
-    SendMessageBody &operator=(const SendMessageBody &other) {
-        variant = other.variant;
-        return *this;
-    }
-
-    SendMessageBody &operator=(SendMessageBody &&other) {
-        variant = std::move(other.variant);
-        return *this;
-    }
-
-    /**
-     * Returns the variant of this enum
-     */
-    const std::variant<kEmpty, kComment, kRawPayload> &get_variant() const {
-        return variant;
-    }
-
-private:
-    std::variant<kEmpty, kComment, kRawPayload> variant;
-
-    SendMessageBody();
-};
-
-
-/**
- * Parsed TON address identity and any flags carried by its input representation.
- */
-struct TonAddressInfo {
-    /**
-     * Canonical lowercase `workchain:64-hex` account identity.
-     */
-    std::string raw;
-    /**
-     * Signed workchain identifier from the address.
-     */
-    int32_t workchain;
-    /**
-     * Representation and flags used by the parsed input.
-     */
-    TonAddressFormat format;
-};
-
-
-/**
- * The latest parsed balance and status for a wallet account.
- */
-struct AccountSnapshot {
-    /**
-     * The exact account balance, in nanograms.
-     */
-    UnsignedDecimalString balance_nanograms;
-    /**
-     * The account lifecycle state.
-     */
-    AccountStatus status;
-    /**
-     * The provider synchronization time as a Unix timestamp.
-     */
-    uint64_t sync_utime;
-};
-
-
-/**
- * A complete HTTP request for the embedding language.
- *
- * The host can add its Toncenter credential according to the actual request
- * URL and its local security policy. Redirects are forbidden.
- */
-struct HttpRequest {
-    /**
-     * The identifier used for host cancellation.
-     */
-    HttpRequestId id;
-    /**
-     * The request method.
-     */
-    HttpMethod method;
-    /**
-     * The complete HTTPS request URL.
-     */
-    std::string url;
-    /**
-     * The public request headers. Credential material is not present here.
-     */
-    std::vector<HttpHeader> headers;
-    /**
-     * The request body. GET requests use an empty body.
-     */
-    std::vector<uint8_t> body;
-    /**
-     * End-to-end request timeout, in milliseconds.
-     *
-     * The host must enforce this deadline across connection setup, response
-     * headers, and response-body reads. Expiry is reported as
-     * [`HttpHostErrorKind::Timeout`].
-     */
-    uint64_t timeout_ms;
-};
-
-
-/**
- * Two signed delivery forms prepared from the same wallet state.
- *
- * Both BOCs cover the same `seqno` and `valid_until`, so they are alternative
- * representations of one transfer. The caller must hand off only the delivery
- * form selected by its server. This result is not written to the send journal.
- */
-struct PreparedTransfer {
-    /**
-     * The application operation identifier.
-     */
-    NonEmptyString operation_id;
-    /**
-     * Complete incoming external message for direct provider submission.
-     */
-    Boc external_boc;
-    /**
-     * Complete owner-signed internal message for a gas-paying relayer.
-     */
-    Boc internal_boc;
-    /**
-     * Fresh wallet sequence number covered by both signed messages.
-     */
-    uint32_t seqno;
-    /**
-     * Unix expiration timestamp covered by both signed messages.
-     */
-    uint64_t valid_until;
-};
-
-namespace uniffi {
-struct FfiConverterTonTransferPayload;
-} // namespace uniffi
-
-/**
- * The optional payload carried by a parsed TON transfer link.
- */
-struct TonTransferPayload {
-    friend uniffi::FfiConverterTonTransferPayload;
-    /**
-     * The link contains no message payload.
-     */
-    struct kNone {
-    };
-    /**
-     * The link contains a plaintext comment, which may intentionally be empty.
-     */
-    struct kText {
-        /**
-         * The decoded UTF-8 comment.
-         */
-        std::string text;
-    };
-    /**
-     * The link contains a validated single-root BOC.
-     */
-    struct kBoc {
-        /**
-         * The complete payload cell BOC.
-         */
-        Boc boc;
-    };
-    TonTransferPayload(kNone variant): variant(variant) {}
-    TonTransferPayload(kText variant): variant(variant) {}
-    TonTransferPayload(kBoc variant): variant(variant) {}
-
-    TonTransferPayload(const TonTransferPayload &other): variant(other.variant) {}
-    TonTransferPayload(TonTransferPayload &&other): variant(std::move(other.variant)) {}
-
-    TonTransferPayload &operator=(const TonTransferPayload &other) {
-        variant = other.variant;
-        return *this;
-    }
-
-    TonTransferPayload &operator=(TonTransferPayload &&other) {
-        variant = std::move(other.variant);
-        return *this;
-    }
-
-    /**
-     * Returns the variant of this enum
-     */
-    const std::variant<kNone, kText, kBoc> &get_variant() const {
-        return variant;
-    }
-
-private:
-    std::variant<kNone, kText, kBoc> variant;
-
-    TonTransferPayload();
-};
-
-
-/**
- * Requests explicit decryption of one encrypted-comment message body.
- *
- * [`crate::WalletClient::decrypt_comment`] reads the protected mnemonic once
- * and tries the current signing key, then the anchor key, without any HTTP
- * request. When neither matches and the wallet has rotated its key, it reads
- * the wallet's `change_wallet_key` history from Toncenter v3, recovers each
- * earlier signing key from the encrypted old key its rotation published, and
- * tries those keys. Recovered keys never leave the call.
- */
-struct DecryptCommentRequest {
-    /**
-     * Address that sent the encrypted comment.
-     *
-     * TON binds this bounceable, URL-safe, non-test-only address to the
-     * authentication tag. For an incoming activity item this is its
-     * `counterparty`; for an outgoing item it is this wallet's address.
-     */
-    TonAddressString sender;
-    /**
-     * Complete message-body cell encoded as a Base64 BOC.
-     */
-    Boc body;
-};
-
-
-/**
- * The result of an atomic journal compare-and-swap operation.
- */
-struct JournalCompareExchangeResult {
-    /**
-     * Whether the host stored the replacement.
-     */
-    bool applied;
-    /**
-     * The current record after the operation, if one exists.
-     */
-    std::optional<JournalRecord> current;
-};
-
-
-/**
- * A `signData` request already validated against the session's wallet.
- */
-struct TonConnectSignDataRequest {
-    /**
-     * The data to show and sign.
-     */
-    TonConnectSignDataPayload payload;
-    /**
-     * The network global ID the dApp named, exactly as sent; it matches the wallet.
-     */
-    std::optional<std::string> network;
-    /**
-     * The signer address the dApp named, exactly as sent; it is the wallet's address.
-     */
-    std::optional<std::string> from;
-};
-
-namespace uniffi {
-struct FfiConverterNftTransferPayload;
-} // namespace uniffi
-
-/**
- * Optional payload delivered to the new owner with `ownership_assigned`.
- */
-struct NftTransferPayload {
-    friend uniffi::FfiConverterNftTransferPayload;
-    /**
-     * Use an empty forward payload.
-     */
-    struct kEmpty {
-    };
-    /**
-     * Encode a zero opcode followed by UTF-8 TON snake data.
-     */
-    struct kComment {
-        /**
-         * Plaintext comment delivered to the new owner.
-         */
-        std::string text;
-    };
-    /**
-     * Preserve one caller-built cell as the forward payload.
-     */
-    struct kRawPayload {
-        /**
-         * Complete payload cell encoded as a validated BOC.
-         */
-        Boc boc;
-    };
-    NftTransferPayload(kEmpty variant): variant(variant) {}
-    NftTransferPayload(kComment variant): variant(variant) {}
-    NftTransferPayload(kRawPayload variant): variant(variant) {}
-
-    NftTransferPayload(const NftTransferPayload &other): variant(other.variant) {}
-    NftTransferPayload(NftTransferPayload &&other): variant(std::move(other.variant)) {}
-
-    NftTransferPayload &operator=(const NftTransferPayload &other) {
-        variant = other.variant;
-        return *this;
-    }
-
-    NftTransferPayload &operator=(NftTransferPayload &&other) {
-        variant = std::move(other.variant);
-        return *this;
-    }
-
-    /**
-     * Returns the variant of this enum
-     */
-    const std::variant<kEmpty, kComment, kRawPayload> &get_variant() const {
-        return variant;
-    }
-
-private:
-    std::variant<kEmpty, kComment, kRawPayload> variant;
-
-    NftTransferPayload();
-};
-
-
-/**
- * Chain-derived metadata for an NFT collection.
- *
- * Product-specific classification, such as Telegram gifts or usernames,
- * intentionally stays outside the engine.
- */
-struct NftCollectionDescriptor {
-    /**
-     * The NFT collection contract address.
-     */
-    TonAddressString address;
-    /**
-     * The standard TEP-64 collection name, when available.
-     */
-    std::optional<std::string> name;
-    /**
-     * The standard TEP-64 collection description, when available.
-     */
-    std::optional<std::string> description;
-    /**
-     * The standard TEP-64 collection image reference, when available.
-     */
-    std::optional<std::string> image;
-    /**
-     * All string-valued collection metadata returned by the provider.
-     */
-    std::unordered_map<std::string, std::string> content;
-};
-
-
-/**
- * Host-owned subset of the TypeScript protocol's `DeviceInfo`.
- *
- * Rust fills `maxProtocolVersion` and `features` from the methods the engine
- * actually implements, so platform clients cannot advertise unsupported
- * capabilities.
- */
-struct TonConnectDevice {
-    /**
-     * Current wallet runtime platform.
-     */
-    TonConnectDevicePlatform platform;
-    /**
-     * Wallet registry identifier.
-     */
-    std::string app_name;
-    /**
-     * Wallet application version.
-     */
-    std::string app_version;
-};
-
-
-/**
- * The provider cursor for the next older activity page.
- */
-struct ActivityCursor {
-    /**
-     * The oldest loaded transaction logical time.
-     */
-    UnsignedDecimalString logical_time;
-    /**
-     * The oldest loaded transaction hash in standard padded Base64.
-     */
-    Base64Hash hash;
-};
-
-
-/**
- * Requests creation of the data needed for Wallet rev00 key rotation.
- */
-struct PrepareKeyRotationRequest {
-    /**
-     * Unix timestamp covered by the current key's request signature.
-     */
-    uint64_t valid_until;
-    /**
-     * Delivery channel and channel-specific request opcode.
-     */
-    KeyRotationMessageKind message_kind;
-};
-
-
-/**
- * A request to store secret bytes in platform protected storage.
- */
-struct ProtectedSecretStore {
-    /**
-     * The host storage key.
-     */
-    ProtectedSecretRef secret_ref;
-    /**
-     * The mnemonic bytes. The host must not log or persist them outside protected storage.
-     */
-    std::vector<uint8_t> bytes;
-    /**
-     * Whether later reads must require user presence or device authentication.
-     */
-    bool require_user_presence;
-};
-
-
-/**
- * An atomic compare-and-swap request for a journal slot.
- */
-struct JournalCompareExchange {
-    /**
-     * The journal slot to change.
-     */
-    JournalKey key;
-    /**
-     * The required current version, or `None` when the slot must be absent.
-     */
-    std::optional<uint64_t> expected_version;
-    /**
-     * The complete replacement value.
-     */
-    JournalRecord replacement;
-};
-
-
-/**
- * Asks which public key a TON encrypted comment for a recipient would use.
- *
- * The fields mean the same as in [`CreateEncryptedCommentRequest`], so the
- * answer predicts whether that request can encrypt, without a comment and
- * without any protected-secret access.
- */
-struct EncryptedCommentRecipientRequest {
-    /**
-     * Recipient wallet address.
-     */
-    TonAddressString recipient;
-    /**
-     * Optional 32-byte Ed25519 public key used instead of an on-chain lookup.
-     *
-     * The host authenticates it as described by
-     * [`CreateEncryptedCommentRequest::recipient_public_key`].
-     */
-    std::optional<std::vector<uint8_t>> recipient_public_key = std::nullopt;
-};
-
-
-/**
- * Structured error data for account and activity resources.
- */
-struct DomainError {
-    /**
-     * The stable machine-readable code.
-     */
-    ErrorCode code;
-    /**
-     * The broad source of the error.
-     */
-    ErrorCategory category;
-    /**
-     * Retry guidance for the failed operation.
-     */
-    RetryAdvice retry;
-    /**
-     * A sanitized developer-facing diagnostic with a bounded length.
-     */
-    std::string developer_message;
-    /**
-     * The provider status code, if the provider returned one.
-     */
-    std::optional<uint16_t> provider_status;
-    /**
-     * The provider delay in milliseconds, if it returned a numeric `Retry-After` header.
-     */
-    std::optional<uint64_t> retry_after_ms;
-    /**
-     * The normalized host failure kind, if the error came from a callback.
-     *
-     * Status-less host kinds map to the corresponding legacy HTTP kind so
-     * existing consumers retain one stable classification field.
-     */
-    std::optional<HttpHostErrorKind> host_kind;
-};
-
-
-/**
- * One-shot data prepared for a Wallet rev00 signing-key rotation.
- *
- * This value does not mean that rotation succeeded on-chain. Before
- * submission, the host must store `replacement_recovery_phrase` in protected
- * storage. It must store `signed_boc` as a pending durable record. Words 13-24
- * are the new signing half. Until chain state resolves the request, the host
- * must block ordinary signing.
- *
- * The signed request also carries `encryptedOldPrivateKey`, computed over
- * 32-byte Ed25519 seeds as
- * `sha256(new_private_key ‖ "keyChangeSaltV1") XOR old_private_key`, where the
- * old key is the signing key being replaced. Only the new key opens it. The
- * contract publishes it in its key-changed log, so
- * [`crate::WalletClient::decrypt_comment`] can later recover the replaced key.
- * The engine adds it to `signed_boc`; the host handles nothing extra.
- */
-struct PreparedKeyRotation {
-    /**
-     * Full 24-word phrase that preserves the anchor and contains the new signing half.
-     */
-    RecoveryPhrase replacement_recovery_phrase;
-    /**
-     * New raw 32-byte Ed25519 signing public key stored by the contract on success.
-     */
-    std::vector<uint8_t> new_public_key;
-    /**
-     * Complete external or relaxed internal signed message as a validated BOC.
-     *
-     * Its `ChangePublicKey` request holds two references: the new key's
-     * wallet-address proof signature and the encrypted old private key.
-     */
-    Boc signed_boc;
-    /**
-     * External delivery form for the same replacement key, sequence and expiration.
-     */
-    Boc external_boc;
-    /**
-     * Internal alternative; submit only one of the two delivery forms.
-     */
-    Boc internal_boc;
-    /**
-     * Sequence number covered by the signed request.
-     */
-    uint32_t seqno;
-    /**
-     * Unix expiration timestamp covered by the signed request.
-     */
-    uint64_t valid_until;
-    /**
-     * Delivery channel encoded into the request opcode.
-     */
-    KeyRotationMessageKind message_kind;
-};
-
-
-/**
- * Requests a ready-to-send TON encrypted-comment body.
- *
- * The engine uses the supplied recipient public key or loads it from chain
- * state, then asks the platform host to authorize access to this wallet's
- * protected mnemonic.
- */
-struct CreateEncryptedCommentRequest {
-    /**
-     * Recipient wallet address. Must expose `get_public_key` when no key is supplied.
-     */
-    TonAddressString recipient;
-    /**
-     * UTF-8 comment to encrypt. Its encoded form must not exceed 960 bytes.
-     */
-    std::string comment;
-    /**
-     * Optional 32-byte Ed25519 public key used instead of an on-chain lookup.
-     *
-     * Used directly without deriving or checking the recipient address. The
-     * caller must supply the key used by the recipient for comment decryption.
-     */
-    std::optional<std::vector<uint8_t>> recipient_public_key = std::nullopt;
-};
-
-
-/**
- * The result returned after the send workflow reaches a terminal phase.
- */
-struct SendResult {
-    /**
-     * The application operation identifier.
-     */
-    NonEmptyString operation_id;
-    /**
-     * The normalized signed external-message hash in standard padded Base64.
-     */
-    Base64Hash message_hash;
-    /**
-     * The exact signed external-message `BoC` submitted to the provider.
-     */
-    Boc signed_boc;
-    /**
-     * The terminal phase. This can be [`SendPhase::SubmissionUnknown`].
-     */
-    SendPhase phase;
-};
-
-namespace uniffi {
-struct FfiConverterTonTransferAsset;
-} // namespace uniffi
-
-/**
- * The asset selected by a parsed TON transfer link.
- */
-struct TonTransferAsset {
-    friend uniffi::FfiConverterTonTransferAsset;
-    /**
-     * Transfer Gram.
-     */
-    struct kGram {
-    };
-    /**
-     * Transfer a jetton identified by its master contract.
-     */
-    struct kJetton {
-        /**
-         * The jetton master contract address.
-         */
-        TonAddressString master;
-    };
-    TonTransferAsset(kGram variant): variant(variant) {}
-    TonTransferAsset(kJetton variant): variant(variant) {}
-
-    TonTransferAsset(const TonTransferAsset &other): variant(other.variant) {}
-    TonTransferAsset(TonTransferAsset &&other): variant(std::move(other.variant)) {}
-
-    TonTransferAsset &operator=(const TonTransferAsset &other) {
-        variant = other.variant;
-        return *this;
-    }
-
-    TonTransferAsset &operator=(TonTransferAsset &&other) {
-        variant = std::move(other.variant);
-        return *this;
-    }
-
-    /**
-     * Returns the variant of this enum
-     */
-    const std::variant<kGram, kJetton> &get_variant() const {
-        return variant;
-    }
-
-private:
-    std::variant<kGram, kJetton> variant;
-
-    TonTransferAsset();
+    uint64_t value;
 };
 
 
@@ -1897,20 +1104,68 @@ struct ActivityItem {
     std::optional<TonAddressString> counterparty;
 };
 
+
+/**
+ * Configures the Toncenter endpoint.
+ */
+struct ProviderConfig {
+    /**
+     * The HTTPS base URL for a Toncenter-compatible provider.
+     *
+     * The engine appends the path for the API used by each request. An optional
+     * deployment prefix is preserved, so `https://provider.example/toncenter`
+     * produces paths below `/toncenter/api/...`.
+     * Loopback HTTP URLs are accepted for local development networks.
+     * Supply an already serialized ASCII URL, with any path escaping applied
+     * and no credentials, query, or fragment. The engine does not normalize it.
+     */
+    std::string toncenter_base_url;
+    /**
+     * Optional TON DNS root resolver override.
+     *
+     * When absent, the engine selects the built-in current root for the wallet
+     * network. Set an explicit address to update the resolver without changing
+     * the engine.
+     */
+    std::optional<TonAddressString> dns_root_address;
+    /**
+     * End-to-end timeout applied to every provider request, in milliseconds.
+     *
+     * The selected provider host must enforce this deadline across its
+     * complete HTTP, relay, or protocol-proxy call.
+     */
+    uint64_t request_timeout_ms;
+};
+
+
+/**
+ * Requests creation of the data needed for Wallet rev00 key rotation.
+ */
+struct PrepareKeyRotationRequest {
+    /**
+     * Unix timestamp covered by the current key's request signature.
+     */
+    uint64_t valid_until;
+    /**
+     * Delivery channel and channel-specific request opcode.
+     */
+    KeyRotationMessageKind message_kind;
+};
+
 namespace uniffi {
-struct FfiConverterStatuslessHostError;
+struct FfiConverterProtectedSecretHostError;
 } // namespace uniffi
 
 /**
- * A failure returned by [`WalletStatuslessHost`].
+ * A protected-storage failure returned by [`crate::WalletPlatformHost`].
  */
-struct StatuslessHostError: std::runtime_error {
-    friend uniffi::FfiConverterStatuslessHostError;
+struct ProtectedSecretHostError: std::runtime_error {
+    friend uniffi::FfiConverterProtectedSecretHostError;
 
-    StatuslessHostError() : std::runtime_error("") {}
-    StatuslessHostError(const std::string &what_arg) : std::runtime_error(what_arg) {}
+    ProtectedSecretHostError() : std::runtime_error("") {}
+    ProtectedSecretHostError(const std::string &what_arg) : std::runtime_error(what_arg) {}
 
-    virtual ~StatuslessHostError() = default;
+    virtual ~ProtectedSecretHostError() = default;
 
     virtual void throw_underlying() {
         throw *this;
@@ -1922,19 +1177,19 @@ protected:
     };
 };
 /**
- * Contains variants of StatuslessHostError
+ * Contains variants of ProtectedSecretHostError
  */
-namespace statusless_host_error {
+namespace protected_secret_host_error {
 
 /**
- * Reports a classified transport failure with a safe diagnostic message.
+ * Reports a classified host failure with a safe diagnostic message.
  */
-struct Failed: StatuslessHostError {
-    StatuslessHostErrorKind kind;
+struct Failed: ProtectedSecretHostError {
+    ProtectedSecretHostErrorKind kind;
     std::string diagnostic;
 
-    Failed() : StatuslessHostError("") {}
-    Failed(const std::string &what_arg) : StatuslessHostError(what_arg) {}
+    Failed() : ProtectedSecretHostError("") {}
+    Failed(const std::string &what_arg) : ProtectedSecretHostError(what_arg) {}
 
     void throw_underlying() override {
         throw *this;
@@ -1945,7 +1200,48 @@ protected:
         return 1;
     }
 };
-} // namespace statusless_host_error
+} // namespace protected_secret_host_error
+
+
+/**
+ * Asks which public key a TON encrypted comment for a recipient would use.
+ *
+ * The fields mean the same as in [`CreateEncryptedCommentRequest`], so the
+ * answer predicts whether that request can encrypt, without a comment and
+ * without any protected-secret access.
+ */
+struct EncryptedCommentRecipientRequest {
+    /**
+     * Recipient wallet address.
+     */
+    TonAddressString recipient;
+    /**
+     * Optional 32-byte Ed25519 public key used instead of an on-chain lookup.
+     *
+     * The host authenticates it as described by
+     * [`CreateEncryptedCommentRequest::recipient_public_key`].
+     */
+    std::optional<std::vector<uint8_t>> recipient_public_key = std::nullopt;
+};
+
+
+/**
+ * A request to store secret bytes in platform protected storage.
+ */
+struct ProtectedSecretStore {
+    /**
+     * The host storage key.
+     */
+    ProtectedSecretRef secret_ref;
+    /**
+     * The mnemonic bytes. The host must not log or persist them outside protected storage.
+     */
+    std::vector<uint8_t> bytes;
+    /**
+     * Whether later reads must require user presence or device authentication.
+     */
+    bool require_user_presence;
+};
 
 namespace uniffi {
 struct FfiConverterWalletClientError;
@@ -2558,78 +1854,89 @@ protected:
 
 
 /**
- * Chain evidence and retry guidance for a durable outgoing message.
+ * A `signData` request already validated against the session's wallet.
  */
-struct ResolutionInfo {
+struct TonConnectSignDataRequest {
     /**
-     * The confirmed transaction hash, when the message was executed.
+     * The data to show and sign.
      */
-    std::optional<Base64Hash> transaction_hash;
+    TonConnectSignDataPayload payload;
     /**
-     * The confirmed transaction logical time.
+     * The network global ID the dApp named, exactly as sent; it matches the wallet.
      */
-    std::optional<UnsignedDecimalString> transaction_lt;
+    std::optional<std::string> network;
     /**
-     * Why the message remains unresolved, when no terminal evidence exists.
+     * The signer address the dApp named, exactly as sent; it is the wallet's address.
      */
-    std::optional<PendingReason> pending_reason;
-    /**
-     * Whether a new send with `force` can replace this unresolved signed send.
-     */
-    bool can_force_retry;
-    /**
-     * A UI polling hint. This is not a correctness deadline.
-     */
-    std::optional<uint64_t> retry_after_hint_ms;
+    std::optional<std::string> from;
 };
 
 
 /**
- * A request to read and authorize access to protected secret bytes.
- */
-struct ProtectedSecretRead {
-    /**
-     * The host storage key.
-     */
-    ProtectedSecretRef secret_ref;
-    /**
-     * The operation that needs secret access.
-     */
-    SecretAccessReason reason;
-    /**
-     * User-facing authentication text supplied by Rust.
-     */
-    std::string prompt;
-};
-
-
-/**
- * A secret-bearing one-shot command. It must never be persisted or logged.
+ * Chain-derived metadata for an NFT collection.
  *
- * The words cross FFI because the user enters them. Rust validates and derives
- * the wallet. The host only provides protected storage.
+ * Product-specific classification, such as Telegram gifts or usernames,
+ * intentionally stays outside the engine.
  */
-struct ImportWalletRequest {
+struct NftCollectionDescriptor {
     /**
-     * The stable application record identifier for the imported wallet.
+     * The NFT collection contract address.
      */
-    std::string record_id;
+    TonAddressString address;
     /**
-     * The network used to derive the wallet contract and address.
+     * The standard TEP-64 collection name, when available.
      */
-    Network network;
+    std::optional<std::string> name;
     /**
-     * Lowercase English words of a rotation mnemonic (TEP-0003 section 3.3).
+     * The standard TEP-64 collection description, when available.
+     */
+    std::optional<std::string> description;
+    /**
+     * The standard TEP-64 collection image reference, when available.
+     */
+    std::optional<std::string> image;
+    /**
+     * All string-valued collection metadata returned by the provider.
+     */
+    std::unordered_map<std::string, std::string> content;
+};
+
+
+/**
+ * Structured error data for account and activity resources.
+ */
+struct DomainError {
+    /**
+     * The stable machine-readable code.
+     */
+    ErrorCode code;
+    /**
+     * The broad source of the error.
+     */
+    ErrorCategory category;
+    /**
+     * Retry guidance for the failed operation.
+     */
+    RetryAdvice retry;
+    /**
+     * A sanitized developer-facing diagnostic with a bounded length.
+     */
+    std::string developer_message;
+    /**
+     * The provider status code, if the provider returned one.
+     */
+    std::optional<uint16_t> provider_status;
+    /**
+     * The provider delay in milliseconds, if it returned a numeric `Retry-After` header.
+     */
+    std::optional<uint64_t> retry_after_ms;
+    /**
+     * The normalized host failure kind, if the error came from a callback.
      *
-     * Pass the phrase exactly as the user recorded it: 12 words for a wallet
-     * whose key was never rotated, or 24 words - two independently
-     * checksummed BIP-39 halves - after rotation. The engine expands the
-     * 12-word form itself; never duplicate the words in the application.
-     *
-     * [`detect_mnemonic_schemes`] classifies the same word vector without
-     * importing it, so the application can explain a rejection.
+     * Status-less host kinds map to the corresponding legacy HTTP kind so
+     * existing consumers retain one stable classification field.
      */
-    std::vector<std::string> recovery_words;
+    std::optional<HttpHostErrorKind> host_kind;
 };
 
 
@@ -2665,19 +1972,19 @@ struct WalletDescriptor {
 };
 
 namespace uniffi {
-struct FfiConverterProtectedSecretHostError;
+struct FfiConverterStatuslessHostError;
 } // namespace uniffi
 
 /**
- * A protected-storage failure returned by [`crate::WalletPlatformHost`].
+ * A failure returned by [`WalletStatuslessHost`].
  */
-struct ProtectedSecretHostError: std::runtime_error {
-    friend uniffi::FfiConverterProtectedSecretHostError;
+struct StatuslessHostError: std::runtime_error {
+    friend uniffi::FfiConverterStatuslessHostError;
 
-    ProtectedSecretHostError() : std::runtime_error("") {}
-    ProtectedSecretHostError(const std::string &what_arg) : std::runtime_error(what_arg) {}
+    StatuslessHostError() : std::runtime_error("") {}
+    StatuslessHostError(const std::string &what_arg) : std::runtime_error(what_arg) {}
 
-    virtual ~ProtectedSecretHostError() = default;
+    virtual ~StatuslessHostError() = default;
 
     virtual void throw_underlying() {
         throw *this;
@@ -2689,19 +1996,19 @@ protected:
     };
 };
 /**
- * Contains variants of ProtectedSecretHostError
+ * Contains variants of StatuslessHostError
  */
-namespace protected_secret_host_error {
+namespace statusless_host_error {
 
 /**
- * Reports a classified host failure with a safe diagnostic message.
+ * Reports a classified transport failure with a safe diagnostic message.
  */
-struct Failed: ProtectedSecretHostError {
-    ProtectedSecretHostErrorKind kind;
+struct Failed: StatuslessHostError {
+    StatuslessHostErrorKind kind;
     std::string diagnostic;
 
-    Failed() : ProtectedSecretHostError("") {}
-    Failed(const std::string &what_arg) : ProtectedSecretHostError(what_arg) {}
+    Failed() : StatuslessHostError("") {}
+    Failed(const std::string &what_arg) : StatuslessHostError(what_arg) {}
 
     void throw_underlying() override {
         throw *this;
@@ -2712,7 +2019,123 @@ protected:
         return 1;
     }
 };
-} // namespace protected_secret_host_error
+} // namespace statusless_host_error
+
+
+/**
+ * Two signed delivery forms prepared from the same wallet state.
+ *
+ * Both BOCs cover the same `seqno` and `valid_until`, so they are alternative
+ * representations of one transfer. The caller must hand off only the delivery
+ * form selected by its server. This result is not written to the send journal.
+ */
+struct PreparedTransfer {
+    /**
+     * The application operation identifier.
+     */
+    NonEmptyString operation_id;
+    /**
+     * Complete incoming external message for direct provider submission.
+     */
+    Boc external_boc;
+    /**
+     * Complete owner-signed internal message for a gas-paying relayer.
+     */
+    Boc internal_boc;
+    /**
+     * Fresh wallet sequence number covered by both signed messages.
+     */
+    uint32_t seqno;
+    /**
+     * Unix expiration timestamp covered by both signed messages.
+     */
+    uint64_t valid_until;
+};
+
+namespace uniffi {
+struct FfiConverterNftTransferPayload;
+} // namespace uniffi
+
+/**
+ * Optional payload delivered to the new owner with `ownership_assigned`.
+ */
+struct NftTransferPayload {
+    friend uniffi::FfiConverterNftTransferPayload;
+    /**
+     * Use an empty forward payload.
+     */
+    struct kEmpty {
+    };
+    /**
+     * Encode a zero opcode followed by UTF-8 TON snake data.
+     */
+    struct kComment {
+        /**
+         * Plaintext comment delivered to the new owner.
+         */
+        std::string text;
+    };
+    /**
+     * Preserve one caller-built cell as the forward payload.
+     */
+    struct kRawPayload {
+        /**
+         * Complete payload cell encoded as a validated BOC.
+         */
+        Boc boc;
+    };
+    NftTransferPayload(kEmpty variant): variant(variant) {}
+    NftTransferPayload(kComment variant): variant(variant) {}
+    NftTransferPayload(kRawPayload variant): variant(variant) {}
+
+    NftTransferPayload(const NftTransferPayload &other): variant(other.variant) {}
+    NftTransferPayload(NftTransferPayload &&other): variant(std::move(other.variant)) {}
+
+    NftTransferPayload &operator=(const NftTransferPayload &other) {
+        variant = other.variant;
+        return *this;
+    }
+
+    NftTransferPayload &operator=(NftTransferPayload &&other) {
+        variant = std::move(other.variant);
+        return *this;
+    }
+
+    /**
+     * Returns the variant of this enum
+     */
+    const std::variant<kEmpty, kComment, kRawPayload> &get_variant() const {
+        return variant;
+    }
+
+private:
+    std::variant<kEmpty, kComment, kRawPayload> variant;
+
+    NftTransferPayload();
+};
+
+
+/**
+ * Host-owned subset of the TypeScript protocol's `DeviceInfo`.
+ *
+ * Rust fills `maxProtocolVersion` and `features` from the methods the engine
+ * actually implements, so platform clients cannot advertise unsupported
+ * capabilities.
+ */
+struct TonConnectDevice {
+    /**
+     * Current wallet runtime platform.
+     */
+    TonConnectDevicePlatform platform;
+    /**
+     * Wallet registry identifier.
+     */
+    std::string app_name;
+    /**
+     * Wallet application version.
+     */
+    std::string app_version;
+};
 
 namespace uniffi {
 struct FfiConverterHttpHostError;
@@ -2766,185 +2189,59 @@ protected:
 
 
 /**
- * The complete HTTP response returned by the host.
+ * The provider cursor for the next older activity page.
  */
-struct HttpResponse {
+struct ActivityCursor {
     /**
-     * The HTTP status code.
+     * The oldest loaded transaction logical time.
      */
-    uint16_t status;
+    UnsignedDecimalString logical_time;
     /**
-     * The response headers accepted by the host.
+     * The oldest loaded transaction hash in standard padded Base64.
      */
-    std::vector<HttpHeader> headers;
-    /**
-     * The response body accepted by the host.
-     */
-    std::vector<uint8_t> body;
-    /**
-     * The final response URL reported by the host. It must equal the request URL
-     * because the engine does not permit redirects.
-     */
-    std::string final_url;
-};
-
-namespace uniffi {
-struct FfiConverterSendAmount;
-} // namespace uniffi
-
-/**
- * The transfer value policy applied by the wallet contract.
- */
-struct SendAmount {
-    friend uniffi::FfiConverterSendAmount;
-    /**
-     * Send one exact nonnegative value and pay network fees separately.
-     */
-    struct kExact {
-        /**
-         * The exact value, in nanograms.
-         */
-        UnsignedDecimalString nanograms;
-    };
-    /**
-     * Send the complete remaining wallet balance after network fees.
-     */
-    struct kAll {
-    };
-    SendAmount(kExact variant): variant(variant) {}
-    SendAmount(kAll variant): variant(variant) {}
-
-    SendAmount(const SendAmount &other): variant(other.variant) {}
-    SendAmount(SendAmount &&other): variant(std::move(other.variant)) {}
-
-    SendAmount &operator=(const SendAmount &other) {
-        variant = other.variant;
-        return *this;
-    }
-
-    SendAmount &operator=(SendAmount &&other) {
-        variant = std::move(other.variant);
-        return *this;
-    }
-
-    /**
-     * Returns the variant of this enum
-     */
-    const std::variant<kExact, kAll> &get_variant() const {
-        return variant;
-    }
-
-private:
-    std::variant<kExact, kAll> variant;
-
-    SendAmount();
+    Base64Hash hash;
 };
 
 
 /**
- * Configures the Toncenter endpoint.
+ * Requests explicit decryption of one encrypted-comment message body.
+ *
+ * [`crate::WalletClient::decrypt_comment`] reads the protected mnemonic once
+ * and tries the current signing key, then the anchor key, without any HTTP
+ * request. When neither matches and the wallet has rotated its key, it reads
+ * the wallet's `change_wallet_key` history from Toncenter v3, recovers each
+ * earlier signing key from the encrypted old key its rotation published, and
+ * tries those keys. Recovered keys never leave the call.
  */
-struct ProviderConfig {
+struct DecryptCommentRequest {
     /**
-     * The HTTPS base URL for a Toncenter-compatible provider.
+     * Address that sent the encrypted comment.
      *
-     * The engine appends the path for the API used by each request. An optional
-     * deployment prefix is preserved, so `https://provider.example/toncenter`
-     * produces paths below `/toncenter/api/...`.
-     * Loopback HTTP URLs are accepted for local development networks.
-     * Supply an already serialized ASCII URL, with any path escaping applied
-     * and no credentials, query, or fragment. The engine does not normalize it.
+     * TON binds this bounceable, URL-safe, non-test-only address to the
+     * authentication tag. For an incoming activity item this is its
+     * `counterparty`; for an outgoing item it is this wallet's address.
      */
-    std::string toncenter_base_url;
+    TonAddressString sender;
     /**
-     * Optional TON DNS root resolver override.
-     *
-     * When absent, the engine selects the built-in current root for the wallet
-     * network. Set an explicit address to update the resolver without changing
-     * the engine.
+     * Complete message-body cell encoded as a Base64 BOC.
      */
-    std::optional<TonAddressString> dns_root_address;
-    /**
-     * End-to-end timeout applied to every provider request, in milliseconds.
-     *
-     * The selected provider host must enforce this deadline across its
-     * complete HTTP, relay, or protocol-proxy call.
-     */
-    uint64_t request_timeout_ms;
+    Boc body;
 };
 
 
 /**
- * A durable owner-signed internal message returned to its caller for relaying.
+ * The result of an atomic journal compare-and-swap operation.
  */
-struct SignMessageResult {
+struct JournalCompareExchangeResult {
     /**
-     * The application operation identifier.
+     * Whether the host stored the replacement.
      */
-    NonEmptyString operation_id;
+    bool applied;
     /**
-     * The complete relaxed internal message encoded as a validated BOC.
+     * The current record after the operation, if one exists.
      */
-    Boc internal_boc;
-    /**
-     * The Unix expiration timestamp covered by the signature.
-     */
-    uint64_t valid_until;
-    /**
-     * The durable workflow phase after the message becomes available to the caller.
-     */
-    SendPhase phase;
+    std::optional<JournalRecord> current;
 };
-
-namespace uniffi {
-struct FfiConverterJournalHostError;
-} // namespace uniffi
-
-/**
- * A durable journal failure returned by [`crate::WalletPlatformHost`].
- */
-struct JournalHostError: std::runtime_error {
-    friend uniffi::FfiConverterJournalHostError;
-
-    JournalHostError() : std::runtime_error("") {}
-    JournalHostError(const std::string &what_arg) : std::runtime_error(what_arg) {}
-
-    virtual ~JournalHostError() = default;
-
-    virtual void throw_underlying() {
-        throw *this;
-    }
-
-protected:
-    virtual int32_t get_variant_idx() const {
-        return 0;
-    };
-};
-/**
- * Contains variants of JournalHostError
- */
-namespace journal_host_error {
-
-/**
- * Reports a classified journal failure with a safe diagnostic message.
- */
-struct Failed: JournalHostError {
-    JournalHostErrorKind kind;
-    std::string diagnostic;
-
-    Failed() : JournalHostError("") {}
-    Failed(const std::string &what_arg) : JournalHostError(what_arg) {}
-
-    void throw_underlying() override {
-        throw *this;
-    }
-
-protected:
-    int32_t get_variant_idx() const override {
-        return 1;
-    }
-};
-} // namespace journal_host_error
 
 namespace uniffi {
 struct FfiConverterWalletLifecycleError;
@@ -3109,6 +2406,625 @@ protected:
 } // namespace wallet_lifecycle_error
 
 namespace uniffi {
+struct FfiConverterTonTransferAsset;
+} // namespace uniffi
+
+/**
+ * The asset selected by a parsed TON transfer link.
+ */
+struct TonTransferAsset {
+    friend uniffi::FfiConverterTonTransferAsset;
+    /**
+     * Transfer Gram.
+     */
+    struct kGram {
+    };
+    /**
+     * Transfer a jetton identified by its master contract.
+     */
+    struct kJetton {
+        /**
+         * The jetton master contract address.
+         */
+        TonAddressString master;
+    };
+    TonTransferAsset(kGram variant): variant(variant) {}
+    TonTransferAsset(kJetton variant): variant(variant) {}
+
+    TonTransferAsset(const TonTransferAsset &other): variant(other.variant) {}
+    TonTransferAsset(TonTransferAsset &&other): variant(std::move(other.variant)) {}
+
+    TonTransferAsset &operator=(const TonTransferAsset &other) {
+        variant = other.variant;
+        return *this;
+    }
+
+    TonTransferAsset &operator=(TonTransferAsset &&other) {
+        variant = std::move(other.variant);
+        return *this;
+    }
+
+    /**
+     * Returns the variant of this enum
+     */
+    const std::variant<kGram, kJetton> &get_variant() const {
+        return variant;
+    }
+
+private:
+    std::variant<kGram, kJetton> variant;
+
+    TonTransferAsset();
+};
+
+
+/**
+ * Requests a ready-to-send TON encrypted-comment body.
+ *
+ * The engine uses the supplied recipient public key or loads it from chain
+ * state, then asks the platform host to authorize access to this wallet's
+ * protected mnemonic.
+ */
+struct CreateEncryptedCommentRequest {
+    /**
+     * Recipient wallet address. Must expose `get_public_key` when no key is supplied.
+     */
+    TonAddressString recipient;
+    /**
+     * UTF-8 comment to encrypt. Its encoded form must not exceed 960 bytes.
+     */
+    std::string comment;
+    /**
+     * Optional 32-byte Ed25519 public key used instead of an on-chain lookup.
+     *
+     * Used directly without deriving or checking the recipient address. The
+     * caller must supply the key used by the recipient for comment decryption.
+     */
+    std::optional<std::vector<uint8_t>> recipient_public_key = std::nullopt;
+};
+
+namespace uniffi {
+struct FfiConverterSendAmount;
+} // namespace uniffi
+
+/**
+ * The transfer value policy applied by the wallet contract.
+ */
+struct SendAmount {
+    friend uniffi::FfiConverterSendAmount;
+    /**
+     * Send one exact nonnegative value and pay network fees separately.
+     */
+    struct kExact {
+        /**
+         * The exact value, in nanograms.
+         */
+        UnsignedDecimalString nanograms;
+    };
+    /**
+     * Send the complete remaining wallet balance after network fees.
+     */
+    struct kAll {
+    };
+    SendAmount(kExact variant): variant(variant) {}
+    SendAmount(kAll variant): variant(variant) {}
+
+    SendAmount(const SendAmount &other): variant(other.variant) {}
+    SendAmount(SendAmount &&other): variant(std::move(other.variant)) {}
+
+    SendAmount &operator=(const SendAmount &other) {
+        variant = other.variant;
+        return *this;
+    }
+
+    SendAmount &operator=(SendAmount &&other) {
+        variant = std::move(other.variant);
+        return *this;
+    }
+
+    /**
+     * Returns the variant of this enum
+     */
+    const std::variant<kExact, kAll> &get_variant() const {
+        return variant;
+    }
+
+private:
+    std::variant<kExact, kAll> variant;
+
+    SendAmount();
+};
+
+
+/**
+ * A secret-bearing one-shot command. It must never be persisted or logged.
+ *
+ * The words cross FFI because the user enters them. Rust validates and derives
+ * the wallet. The host only provides protected storage.
+ */
+struct ImportWalletRequest {
+    /**
+     * The stable application record identifier for the imported wallet.
+     */
+    std::string record_id;
+    /**
+     * The network used to derive the wallet contract and address.
+     */
+    Network network;
+    /**
+     * Lowercase English words of a rotation mnemonic (TEP-0003 section 3.3).
+     *
+     * Pass the phrase exactly as the user recorded it: 12 words for a wallet
+     * whose key was never rotated, or 24 words - two independently
+     * checksummed BIP-39 halves - after rotation. The engine expands the
+     * 12-word form itself; never duplicate the words in the application.
+     *
+     * [`detect_mnemonic_schemes`] classifies the same word vector without
+     * importing it, so the application can explain a rejection.
+     */
+    std::vector<std::string> recovery_words;
+};
+
+
+/**
+ * The complete HTTP response returned by the host.
+ */
+struct HttpResponse {
+    /**
+     * The HTTP status code.
+     */
+    uint16_t status;
+    /**
+     * The response headers accepted by the host.
+     */
+    std::vector<HttpHeader> headers;
+    /**
+     * The response body accepted by the host.
+     */
+    std::vector<uint8_t> body;
+    /**
+     * The final response URL reported by the host. It must equal the request URL
+     * because the engine does not permit redirects.
+     */
+    std::string final_url;
+};
+
+
+/**
+ * One account transaction observed in an emulated message trace.
+ */
+struct SendEmulationTransaction {
+    /**
+     * Account whose contract executed this transaction.
+     */
+    TonAddressString account;
+    /**
+     * Whether the observed compute and action phases contain no explicit failure.
+     */
+    bool succeeded;
+    /**
+     * Whether this is the source wallet transaction at the root of the trace.
+     */
+    bool is_root;
+};
+
+
+/**
+ * One-shot data prepared for a Wallet rev00 signing-key rotation.
+ *
+ * This value does not mean that rotation succeeded on-chain. Before
+ * submission, the host must store `replacement_recovery_phrase` in protected
+ * storage. It must store `signed_boc` as a pending durable record. Words 13-24
+ * are the new signing half. Until chain state resolves the request, the host
+ * must block ordinary signing.
+ *
+ * The signed request also carries `encryptedOldPrivateKey`, computed over
+ * 32-byte Ed25519 seeds as
+ * `sha256(new_private_key ‖ "keyChangeSaltV1") XOR old_private_key`, where the
+ * old key is the signing key being replaced. Only the new key opens it. The
+ * contract publishes it in its key-changed log, so
+ * [`crate::WalletClient::decrypt_comment`] can later recover the replaced key.
+ * The engine adds it to `signed_boc`; the host handles nothing extra.
+ */
+struct PreparedKeyRotation {
+    /**
+     * Full 24-word phrase that preserves the anchor and contains the new signing half.
+     */
+    RecoveryPhrase replacement_recovery_phrase;
+    /**
+     * New raw 32-byte Ed25519 signing public key stored by the contract on success.
+     */
+    std::vector<uint8_t> new_public_key;
+    /**
+     * Complete external or relaxed internal signed message as a validated BOC.
+     *
+     * Its `ChangePublicKey` request holds two references: the new key's
+     * wallet-address proof signature and the encrypted old private key.
+     */
+    Boc signed_boc;
+    /**
+     * External delivery form for the same replacement key, sequence and expiration.
+     */
+    Boc external_boc;
+    /**
+     * Internal alternative; submit only one of the two delivery forms.
+     */
+    Boc internal_boc;
+    /**
+     * Sequence number covered by the signed request.
+     */
+    uint32_t seqno;
+    /**
+     * Unix expiration timestamp covered by the signed request.
+     */
+    uint64_t valid_until;
+    /**
+     * Delivery channel encoded into the request opcode.
+     */
+    KeyRotationMessageKind message_kind;
+};
+
+
+/**
+ * One high-level action recognized by Toncenter during emulation.
+ *
+ * `details_json` preserves action-specific fields without making the stable
+ * wallet API depend on Toncenter's growing list of action schemas.
+ */
+struct SendEmulationAction {
+    /**
+     * The validated action identifier in standard padded Base64.
+     */
+    Base64Hash action_id;
+    /**
+     * Toncenter's action kind, for example `ton_transfer` or `call_contract`.
+     */
+    NonEmptyString kind;
+    /**
+     * Whether Toncenter considers the complete high-level action successful.
+     */
+    bool succeeded;
+    /**
+     * Validated TON account addresses involved in the action.
+     */
+    std::vector<TonAddressString> accounts;
+    /**
+     * Validated transaction hashes associated with the action.
+     */
+    std::vector<Base64Hash> transaction_hashes;
+    /**
+     * Action-specific details serialized as a JSON object.
+     */
+    std::string details_json;
+};
+
+namespace uniffi {
+struct FfiConverterSendMessageBody;
+} // namespace uniffi
+
+/**
+ * The body encoded into one outgoing internal TON message.
+ *
+ * Select `Empty` for a value-only transfer, `Comment` for a standard text
+ * comment, or `RawPayload` for a pre-serialized contract call.
+ */
+struct SendMessageBody {
+    friend uniffi::FfiConverterSendMessageBody;
+    /**
+     * Encode no body bits or references.
+     */
+    struct kEmpty {
+    };
+    /**
+     * Encode a zero opcode followed by the UTF-8 text as TON snake data.
+     */
+    struct kComment {
+        /**
+         * The plaintext UTF-8 comment, including an intentionally empty one.
+         */
+        std::string text;
+    };
+    /**
+     * Preserve one caller-built cell as the internal-message body.
+     */
+    struct kRawPayload {
+        /**
+         * The complete body cell encoded as a validated BOC.
+         */
+        Boc boc;
+    };
+    SendMessageBody(kEmpty variant): variant(variant) {}
+    SendMessageBody(kComment variant): variant(variant) {}
+    SendMessageBody(kRawPayload variant): variant(variant) {}
+
+    SendMessageBody(const SendMessageBody &other): variant(other.variant) {}
+    SendMessageBody(SendMessageBody &&other): variant(std::move(other.variant)) {}
+
+    SendMessageBody &operator=(const SendMessageBody &other) {
+        variant = other.variant;
+        return *this;
+    }
+
+    SendMessageBody &operator=(SendMessageBody &&other) {
+        variant = std::move(other.variant);
+        return *this;
+    }
+
+    /**
+     * Returns the variant of this enum
+     */
+    const std::variant<kEmpty, kComment, kRawPayload> &get_variant() const {
+        return variant;
+    }
+
+private:
+    std::variant<kEmpty, kComment, kRawPayload> variant;
+
+    SendMessageBody();
+};
+
+
+/**
+ * A request to read and authorize access to protected secret bytes.
+ */
+struct ProtectedSecretRead {
+    /**
+     * The host storage key.
+     */
+    ProtectedSecretRef secret_ref;
+    /**
+     * The operation that needs secret access.
+     */
+    SecretAccessReason reason;
+    /**
+     * User-facing authentication text supplied by Rust.
+     */
+    std::string prompt;
+};
+
+
+/**
+ * An atomic compare-and-swap request for a journal slot.
+ */
+struct JournalCompareExchange {
+    /**
+     * The journal slot to change.
+     */
+    JournalKey key;
+    /**
+     * The required current version, or `None` when the slot must be absent.
+     */
+    std::optional<uint64_t> expected_version;
+    /**
+     * The complete replacement value.
+     */
+    JournalRecord replacement;
+};
+
+
+/**
+ * The latest parsed balance and status for a wallet account.
+ */
+struct AccountSnapshot {
+    /**
+     * The exact account balance, in nanograms.
+     */
+    UnsignedDecimalString balance_nanograms;
+    /**
+     * The account lifecycle state.
+     */
+    AccountStatus status;
+    /**
+     * The provider synchronization time as a Unix timestamp.
+     */
+    uint64_t sync_utime;
+};
+
+namespace uniffi {
+struct FfiConverterTonTransferPayload;
+} // namespace uniffi
+
+/**
+ * The optional payload carried by a parsed TON transfer link.
+ */
+struct TonTransferPayload {
+    friend uniffi::FfiConverterTonTransferPayload;
+    /**
+     * The link contains no message payload.
+     */
+    struct kNone {
+    };
+    /**
+     * The link contains a plaintext comment, which may intentionally be empty.
+     */
+    struct kText {
+        /**
+         * The decoded UTF-8 comment.
+         */
+        std::string text;
+    };
+    /**
+     * The link contains a validated single-root BOC.
+     */
+    struct kBoc {
+        /**
+         * The complete payload cell BOC.
+         */
+        Boc boc;
+    };
+    TonTransferPayload(kNone variant): variant(variant) {}
+    TonTransferPayload(kText variant): variant(variant) {}
+    TonTransferPayload(kBoc variant): variant(variant) {}
+
+    TonTransferPayload(const TonTransferPayload &other): variant(other.variant) {}
+    TonTransferPayload(TonTransferPayload &&other): variant(std::move(other.variant)) {}
+
+    TonTransferPayload &operator=(const TonTransferPayload &other) {
+        variant = other.variant;
+        return *this;
+    }
+
+    TonTransferPayload &operator=(TonTransferPayload &&other) {
+        variant = std::move(other.variant);
+        return *this;
+    }
+
+    /**
+     * Returns the variant of this enum
+     */
+    const std::variant<kNone, kText, kBoc> &get_variant() const {
+        return variant;
+    }
+
+private:
+    std::variant<kNone, kText, kBoc> variant;
+
+    TonTransferPayload();
+};
+
+
+/**
+ * Requests generation of a new wallet account.
+ */
+struct CreateWalletRequest {
+    /**
+     * Stable application identity, normally a UUID generated by the host.
+     */
+    std::string record_id;
+    /**
+     * The network used to derive the wallet contract and address.
+     */
+    Network network;
+};
+
+
+/**
+ * Chain evidence and retry guidance for a durable outgoing message.
+ */
+struct ResolutionInfo {
+    /**
+     * The confirmed transaction hash, when the message was executed.
+     */
+    std::optional<Base64Hash> transaction_hash;
+    /**
+     * The confirmed transaction logical time.
+     */
+    std::optional<UnsignedDecimalString> transaction_lt;
+    /**
+     * Why the message remains unresolved, when no terminal evidence exists.
+     */
+    std::optional<PendingReason> pending_reason;
+    /**
+     * Whether a new send with `force` can replace this unresolved signed send.
+     */
+    bool can_force_retry;
+    /**
+     * A UI polling hint. This is not a correctness deadline.
+     */
+    std::optional<uint64_t> retry_after_hint_ms;
+};
+
+
+/**
+ * Parsed TON address identity and any flags carried by its input representation.
+ */
+struct TonAddressInfo {
+    /**
+     * Canonical lowercase `workchain:64-hex` account identity.
+     */
+    std::string raw;
+    /**
+     * Signed workchain identifier from the address.
+     */
+    int32_t workchain;
+    /**
+     * Representation and flags used by the parsed input.
+     */
+    TonAddressFormat format;
+};
+
+namespace uniffi {
+struct FfiConverterJournalHostError;
+} // namespace uniffi
+
+/**
+ * A durable journal failure returned by [`crate::WalletPlatformHost`].
+ */
+struct JournalHostError: std::runtime_error {
+    friend uniffi::FfiConverterJournalHostError;
+
+    JournalHostError() : std::runtime_error("") {}
+    JournalHostError(const std::string &what_arg) : std::runtime_error(what_arg) {}
+
+    virtual ~JournalHostError() = default;
+
+    virtual void throw_underlying() {
+        throw *this;
+    }
+
+protected:
+    virtual int32_t get_variant_idx() const {
+        return 0;
+    };
+};
+/**
+ * Contains variants of JournalHostError
+ */
+namespace journal_host_error {
+
+/**
+ * Reports a classified journal failure with a safe diagnostic message.
+ */
+struct Failed: JournalHostError {
+    JournalHostErrorKind kind;
+    std::string diagnostic;
+
+    Failed() : JournalHostError("") {}
+    Failed(const std::string &what_arg) : JournalHostError(what_arg) {}
+
+    void throw_underlying() override {
+        throw *this;
+    }
+
+protected:
+    int32_t get_variant_idx() const override {
+        return 1;
+    }
+};
+} // namespace journal_host_error
+
+
+/**
+ * Requests durable submission of an already signed external wallet message.
+ *
+ * `seqno` and `valid_until` must be the exact values covered by `signed_boc`.
+ * They let the engine reconcile an ambiguous submission without parsing a
+ * wallet-version-specific body.
+ */
+struct SendBocRequest {
+    /**
+     * A unique idempotency identifier chosen by the application.
+     */
+    NonEmptyString operation_id;
+    /**
+     * Allows this submission to replace an unresolved durable send after confirmation.
+     */
+    bool force;
+    /**
+     * The complete signed external-message BOC.
+     */
+    Boc signed_boc;
+    /**
+     * The wallet sequence number covered by the signed message.
+     */
+    uint32_t seqno;
+    /**
+     * The Unix expiration timestamp covered by the signed message.
+     */
+    uint64_t valid_until;
+};
+
+namespace uniffi {
 struct FfiConverterNftTransferFunding;
 } // namespace uniffi
 
@@ -3164,108 +3080,109 @@ private:
 
 
 /**
- * Inputs of one derived `MTProto` TON Connect session.
+ * The result returned after the send workflow reaches a terminal phase.
  */
-struct TonConnectDerivedSessionRequest {
+struct SendResult {
     /**
-     * Wallet whose current signing key derives the session key.
+     * The application operation identifier.
      */
-    WalletDescriptor descriptor;
+    NonEmptyString operation_id;
     /**
-     * The dApp client id `A`: exactly 64 lowercase hex characters.
+     * The normalized signed external-message hash in standard padded Base64.
      */
-    std::string dapp_client_id;
+    Base64Hash message_hash;
     /**
-     * The raw per-session nonce issued by the server. It must not be empty.
+     * The exact signed external-message `BoC` submitted to the provider.
      */
-    std::vector<uint8_t> nonce;
+    Boc signed_boc;
+    /**
+     * The terminal phase. This can be [`SendPhase::SubmissionUnknown`].
+     */
+    SendPhase phase;
 };
 
 
 /**
- * A syntax-validated transfer invoice parsed from a `ton://transfer/` link.
+ * A complete HTTP request for the embedding language.
  *
- * This value is not an executable send request. Network policy, expiration,
- * asset resolution, bounce selection, emulation, and user approval remain the
- * responsibility of the later admission and send stages.
+ * The host can add its Toncenter credential according to the actual request
+ * URL and its local security policy. Redirects are forbidden.
  */
-struct ParsedTonTransferLink {
+struct HttpRequest {
     /**
-     * The Gram recipient or the jetton owner's account address.
+     * The identifier used for host cancellation.
      */
-    TonAddressString recipient;
+    HttpRequestId id;
     /**
-     * The asset requested by the link.
+     * The request method.
      */
-    TonTransferAsset asset;
+    HttpMethod method;
     /**
-     * The exact amount in the asset's elementary units, when supplied.
+     * The complete HTTPS request URL.
      */
-    std::optional<UnsignedDecimalString> amount;
+    std::string url;
     /**
-     * The optional decoded text or binary payload.
+     * The public request headers. Credential material is not present here.
      */
-    TonTransferPayload payload;
+    std::vector<HttpHeader> headers;
     /**
-     * The requested Unix expiration, or the engine-default policy when absent.
+     * The request body. GET requests use an empty body.
      */
-    SendExpiration expiration;
+    std::vector<uint8_t> body;
+    /**
+     * End-to-end request timeout, in milliseconds.
+     *
+     * The host must enforce this deadline across connection setup, response
+     * headers, and response-body reads. Expiry is reported as
+     * [`HttpHostErrorKind::Timeout`].
+     */
+    uint64_t timeout_ms;
 };
 
 
 /**
- * Result of creating a wallet.
- *
- * The descriptor is safe to persist. The recovery phrase is transient and
- * exists only so the UI can show it once.
+ * A durable owner-signed internal message returned to its caller for relaying.
  */
-struct CreatedWallet {
+struct SignMessageResult {
     /**
-     * Metadata that the application must persist.
+     * The application operation identifier.
      */
-    WalletDescriptor descriptor;
+    NonEmptyString operation_id;
     /**
-     * A transient phrase that the application can present once.
+     * The complete relaxed internal message encoded as a validated BOC.
      */
-    RecoveryPhrase recovery_phrase;
+    Boc internal_boc;
+    /**
+     * The Unix expiration timestamp covered by the signature.
+     */
+    uint64_t valid_until;
+    /**
+     * The durable workflow phase after the message becomes available to the caller.
+     */
+    SendPhase phase;
 };
 
 
 /**
- * Requests an address-bound off-chain TON Connect ownership proof signature.
+ * Requests a TON Connect `signData` signature with the wallet's current signing key.
  */
-struct TonConnectProofSignRequest {
+struct TonConnectSignDataSignRequest {
     /**
-     * Wallet whose protected key must sign the proof.
+     * Wallet whose protected key must sign the data.
      */
     WalletDescriptor descriptor;
     /**
-     * Exact manifest domain shown to and approved by the user.
+     * The decoded request to sign.
+     */
+    TonConnectSignDataRequest request;
+    /**
+     * Exact dApp manifest domain shown to and approved by the user.
      */
     std::string domain;
     /**
-     * Unix signing timestamp in seconds.
+     * Unix signing time in seconds.
      */
     uint64_t timestamp;
-    /**
-     * Exact dApp challenge from the `ton_proof` connect item.
-     */
-    std::string payload;
-};
-
-
-/**
- * A resource phase and its optional failure details.
- */
-struct ResourceState {
-    /**
-     * The current resource phase.
-     */
-    ResourcePhase phase;
-    /**
-     * The last error. This value is present only for [`ResourcePhase::Failed`].
-     */
-    std::optional<DomainError> error;
 };
 
 
@@ -3293,104 +3210,6 @@ struct TonConnectSignedData {
      * The current 32-byte Ed25519 signing public key that made the signature.
      */
     std::vector<uint8_t> public_key;
-};
-
-
-/**
- * One outgoing internal TON message before wallet-contract serialization.
- */
-struct SendMessage {
-    /**
-     * A friendly or raw TON destination address.
-     */
-    TonAddressString destination;
-    /**
-     * The exact-value or whole-balance transfer policy.
-     */
-    SendAmount amount;
-    /**
-     * The single body representation encoded into the message.
-     */
-    SendMessageBody body;
-    /**
-     * Whether a failed destination-contract call returns the remaining value.
-     *
-     * Ordinary account transfers normally keep this false. Contract calls,
-     * including NFT item transfers, must enable it.
-     */
-    bool bounce;
-    /**
-     * Optional destination-contract `StateInit` attached independently of the body.
-     */
-    std::optional<Boc> state_init;
-};
-
-
-/**
- * A bounded summary of the Toncenter trace emulated before authorization.
- */
-struct SendEmulation {
-    /**
-     * The masterchain block used as the emulation state snapshot.
-     */
-    uint32_t mc_block_seqno;
-    /**
-     * Fees charged by the source wallet transaction, in nanograms.
-     */
-    UnsignedDecimalString wallet_fees_nanograms;
-    /**
-     * Sum of fees across every transaction currently present in the trace.
-     */
-    UnsignedDecimalString trace_fees_nanograms;
-    /**
-     * Number of transactions currently present in the emulated trace.
-     */
-    uint64_t transaction_count;
-    /**
-     * High-level actions recognized by Toncenter in the emulated trace.
-     */
-    std::vector<SendEmulationAction> actions;
-    /**
-     * Per-account transaction outcomes observed before optional action parsing.
-     *
-     * This evidence lets typed contract flows validate execution even when a
-     * Toncenter deployment does not recognize the corresponding high-level action.
-     */
-    std::vector<SendEmulationTransaction> transactions;
-    /**
-     * Whether every returned transaction completed without an observed phase failure.
-     *
-     * A false value does not by itself block submission. A recipient can
-     * reject or bounce after the source wallet transaction succeeds.
-     */
-    bool trace_succeeded;
-    /**
-     * Whether Toncenter reports that the trace still has unresolved messages.
-     */
-    bool is_incomplete;
-};
-
-
-/**
- * The observable state of the send workflow.
- */
-struct SendSnapshot {
-    /**
-     * The active or last operation identifier, if a send started.
-     */
-    std::optional<NonEmptyString> operation_id;
-    /**
-     * The current public phase.
-     */
-    SendPhase phase;
-    /**
-     * A sanitized diagnostic for failed or unknown submission states.
-     */
-    std::optional<std::string> error_message;
-    /**
-     * Resolution evidence or pending guidance for the durable outgoing message.
-     */
-    std::optional<ResolutionInfo> resolution;
 };
 
 
@@ -3450,29 +3269,40 @@ struct WalletClientConfig {
 
 
 /**
- * Immutable choices for a TEP-62 NFT item transfer.
+ * The observable state of the send workflow.
  */
-struct NftTransferIntent {
+struct SendSnapshot {
     /**
-     * NFT item contract that currently owns the transferable item state.
+     * The active or last operation identifier, if a send started.
      */
-    TonAddressString nft_address;
+    std::optional<NonEmptyString> operation_id;
     /**
-     * Account that becomes the new NFT owner.
+     * The current public phase.
      */
-    TonAddressString recipient;
+    SendPhase phase;
     /**
-     * Explicit attached and forwarded TON values.
+     * A sanitized diagnostic for failed or unknown submission states.
      */
-    NftTransferFunding funding;
+    std::optional<std::string> error_message;
     /**
-     * Payload forwarded to the new owner.
+     * Resolution evidence or pending guidance for the durable outgoing message.
      */
-    NftTransferPayload payload;
+    std::optional<ResolutionInfo> resolution;
+};
+
+
+/**
+ * A resource phase and its optional failure details.
+ */
+struct ResourceState {
     /**
-     * Wallet message expiration policy.
+     * The current resource phase.
      */
-    SendExpiration expiration;
+    ResourcePhase phase;
+    /**
+     * The last error. This value is present only for [`ResourcePhase::Failed`].
+     */
+    std::optional<DomainError> error;
 };
 
 
@@ -3552,86 +3382,195 @@ struct NftItem {
 
 
 /**
- * Requests a TON Connect `signData` signature with the wallet's current signing key.
+ * One outgoing internal TON message before wallet-contract serialization.
  */
-struct TonConnectSignDataSignRequest {
+struct SendMessage {
     /**
-     * Wallet whose protected key must sign the data.
+     * A friendly or raw TON destination address.
+     */
+    TonAddressString destination;
+    /**
+     * The exact-value or whole-balance transfer policy.
+     */
+    SendAmount amount;
+    /**
+     * The single body representation encoded into the message.
+     */
+    SendMessageBody body;
+    /**
+     * Whether a failed destination-contract call returns the remaining value.
+     *
+     * Ordinary account transfers normally keep this false. Contract calls,
+     * including NFT item transfers, must enable it.
+     */
+    bool bounce;
+    /**
+     * Optional destination-contract `StateInit` attached independently of the body.
+     */
+    std::optional<Boc> state_init;
+};
+
+
+/**
+ * A syntax-validated transfer invoice parsed from a `ton://transfer/` link.
+ *
+ * This value is not an executable send request. Network policy, expiration,
+ * asset resolution, bounce selection, emulation, and user approval remain the
+ * responsibility of the later admission and send stages.
+ */
+struct ParsedTonTransferLink {
+    /**
+     * The Gram recipient or the jetton owner's account address.
+     */
+    TonAddressString recipient;
+    /**
+     * The asset requested by the link.
+     */
+    TonTransferAsset asset;
+    /**
+     * The exact amount in the asset's elementary units, when supplied.
+     */
+    std::optional<UnsignedDecimalString> amount;
+    /**
+     * The optional decoded text or binary payload.
+     */
+    TonTransferPayload payload;
+    /**
+     * The requested Unix expiration, or the engine-default policy when absent.
+     */
+    SendExpiration expiration;
+};
+
+
+/**
+ * Immutable choices for a TEP-62 NFT item transfer.
+ */
+struct NftTransferIntent {
+    /**
+     * NFT item contract that currently owns the transferable item state.
+     */
+    TonAddressString nft_address;
+    /**
+     * Account that becomes the new NFT owner.
+     */
+    TonAddressString recipient;
+    /**
+     * Explicit attached and forwarded TON values.
+     */
+    NftTransferFunding funding;
+    /**
+     * Payload forwarded to the new owner.
+     */
+    NftTransferPayload payload;
+    /**
+     * Wallet message expiration policy.
+     */
+    SendExpiration expiration;
+};
+
+
+/**
+ * Inputs of one derived `MTProto` TON Connect session.
+ */
+struct TonConnectDerivedSessionRequest {
+    /**
+     * Wallet whose current signing key derives the session key.
      */
     WalletDescriptor descriptor;
     /**
-     * The decoded request to sign.
+     * The dApp client id `A`: exactly 64 lowercase hex characters.
      */
-    TonConnectSignDataRequest request;
+    std::string dapp_client_id;
     /**
-     * Exact dApp manifest domain shown to and approved by the user.
+     * The raw per-session nonce issued by the server. It must not be empty.
+     */
+    std::vector<uint8_t> nonce;
+};
+
+
+/**
+ * A bounded summary of the Toncenter trace emulated before authorization.
+ */
+struct SendEmulation {
+    /**
+     * The masterchain block used as the emulation state snapshot.
+     */
+    uint32_t mc_block_seqno;
+    /**
+     * Fees charged by the source wallet transaction, in nanograms.
+     */
+    UnsignedDecimalString wallet_fees_nanograms;
+    /**
+     * Sum of fees across every transaction currently present in the trace.
+     */
+    UnsignedDecimalString trace_fees_nanograms;
+    /**
+     * Number of transactions currently present in the emulated trace.
+     */
+    uint64_t transaction_count;
+    /**
+     * High-level actions recognized by Toncenter in the emulated trace.
+     */
+    std::vector<SendEmulationAction> actions;
+    /**
+     * Per-account transaction outcomes observed before optional action parsing.
+     *
+     * This evidence lets typed contract flows validate execution even when a
+     * Toncenter deployment does not recognize the corresponding high-level action.
+     */
+    std::vector<SendEmulationTransaction> transactions;
+    /**
+     * Whether every returned transaction completed without an observed phase failure.
+     *
+     * A false value does not by itself block submission. A recipient can
+     * reject or bounce after the source wallet transaction succeeds.
+     */
+    bool trace_succeeded;
+    /**
+     * Whether Toncenter reports that the trace still has unresolved messages.
+     */
+    bool is_incomplete;
+};
+
+
+/**
+ * Requests an address-bound off-chain TON Connect ownership proof signature.
+ */
+struct TonConnectProofSignRequest {
+    /**
+     * Wallet whose protected key must sign the proof.
+     */
+    WalletDescriptor descriptor;
+    /**
+     * Exact manifest domain shown to and approved by the user.
      */
     std::string domain;
     /**
-     * Unix signing time in seconds.
+     * Unix signing timestamp in seconds.
      */
     uint64_t timestamp;
+    /**
+     * Exact dApp challenge from the `ton_proof` connect item.
+     */
+    std::string payload;
 };
 
 
 /**
- * Paginated wallet activity and its independent load states.
+ * Result of creating a wallet.
+ *
+ * The descriptor is safe to persist. The recovery phrase is transient and
+ * exists only so the UI can show it once.
  */
-struct ActivityList {
+struct CreatedWallet {
     /**
-     * Activity in descending logical-time order with duplicate items removed.
+     * Metadata that the application must persist.
      */
-    std::vector<ActivityItem> items;
+    WalletDescriptor descriptor;
     /**
-     * The load state for the first activity page.
+     * A transient phrase that the application can present once.
      */
-    ResourceState resource;
-    /**
-     * The load state for an additional activity page.
-     */
-    ResourceState pagination_resource;
-    /**
-     * Whether the provider can have another activity page.
-     */
-    bool has_more;
-};
-
-
-/**
- * A validated internal-message signing preview without submission fee claims.
- */
-struct SignMessagePreview {
-    /**
-     * The complete ordered outgoing message batch covered by the future signature.
-     */
-    std::vector<SendMessage> messages;
-    /**
-     * The resolved Unix expiration timestamp that the signer will preserve.
-     */
-    uint64_t valid_until;
-    /**
-     * Whether fresh account state requires the relayed message to carry wallet `StateInit`.
-     */
-    bool needs_state_init;
-};
-
-
-/**
- * Requests one owner-signed TEP-62 NFT transfer.
- */
-struct NftTransferRequest {
-    /**
-     * Unique idempotency identifier chosen by the application.
-     */
-    NonEmptyString operation_id;
-    /**
-     * Allows replacement of an unresolved durable send after explicit confirmation.
-     */
-    bool force;
-    /**
-     * Immutable NFT transfer choices.
-     */
-    NftTransferIntent intent;
+    RecoveryPhrase recovery_phrase;
 };
 
 
@@ -3653,29 +3592,6 @@ struct SendIntent {
      * before emulation or secret authorization.
      */
     std::vector<SendMessage> messages;
-};
-
-
-/**
- * Paginated NFT items owned by the wallet and their independent load states.
- */
-struct NftList {
-    /**
-     * NFT items in descending last-transaction order.
-     */
-    std::vector<NftItem> items;
-    /**
-     * The load state for the first NFT page.
-     */
-    ResourceState resource;
-    /**
-     * The load state for an additional NFT page.
-     */
-    ResourceState pagination_resource;
-    /**
-     * Whether the provider can have another NFT page.
-     */
-    bool has_more;
 };
 
 
@@ -3746,57 +3662,86 @@ struct PrepareNftTransferRequest {
 
 
 /**
- * Requests both signed delivery forms for one wallet transfer.
- *
- * The engine resolves one fresh wallet sequence number and one expiration
- * timestamp, then signs the transfer as both an incoming external message and
- * an owner-signed internal message. It does not submit or persist either BOC.
+ * Paginated wallet activity and its independent load states.
  */
-struct PrepareTransferRequest {
+struct ActivityList {
     /**
-     * A unique identifier chosen by the application for the prepared transfer.
+     * Activity in descending logical-time order with duplicate items removed.
      */
-    NonEmptyString operation_id;
+    std::vector<ActivityItem> items;
     /**
-     * The immutable messages and expiration policy covered by both signatures.
+     * The load state for the first activity page.
      */
-    SendIntent intent;
+    ResourceState resource;
+    /**
+     * The load state for an additional activity page.
+     */
+    ResourceState pagination_resource;
+    /**
+     * Whether the provider can have another activity page.
+     */
+    bool has_more;
 };
 
 
 /**
- * Public transfer intent used to preview a send without unlocking its secret.
- *
- * A preview uses fresh account state and a fake signature. It does not reserve
- * an operation identifier, read the send journal, or request the mnemonic.
+ * Requests one owner-signed TEP-62 NFT transfer.
  */
-struct SendPreviewRequest {
+struct NftTransferRequest {
     /**
-     * The same immutable intent accepted by the signed-send operation.
-     */
-    SendIntent intent;
-};
-
-
-/**
- * Requests an owner-signed Wallet V5 message for delivery by a relayer.
- */
-struct SignMessageRequest {
-    /**
-     * A unique idempotency identifier chosen by the application.
+     * Unique idempotency identifier chosen by the application.
      */
     NonEmptyString operation_id;
     /**
-     * Allows this request to replace an earlier signed message whose outcome is unresolved.
-     *
-     * The earlier message remains valid until its expiration time and can win
-     * the sequence-number race. Require explicit user confirmation before use.
+     * Allows replacement of an unresolved durable send after explicit confirmation.
      */
     bool force;
     /**
-     * The immutable messages and expiration boundary covered by the signature.
+     * Immutable NFT transfer choices.
      */
-    SendIntent intent;
+    NftTransferIntent intent;
+};
+
+
+/**
+ * Paginated NFT items owned by the wallet and their independent load states.
+ */
+struct NftList {
+    /**
+     * NFT items in descending last-transaction order.
+     */
+    std::vector<NftItem> items;
+    /**
+     * The load state for the first NFT page.
+     */
+    ResourceState resource;
+    /**
+     * The load state for an additional NFT page.
+     */
+    ResourceState pagination_resource;
+    /**
+     * Whether the provider can have another NFT page.
+     */
+    bool has_more;
+};
+
+
+/**
+ * A validated internal-message signing preview without submission fee claims.
+ */
+struct SignMessagePreview {
+    /**
+     * The complete ordered outgoing message batch covered by the future signature.
+     */
+    std::vector<SendMessage> messages;
+    /**
+     * The resolved Unix expiration timestamp that the signer will preserve.
+     */
+    uint64_t valid_until;
+    /**
+     * Whether fresh account state requires the relayed message to carry wallet `StateInit`.
+     */
+    bool needs_state_init;
 };
 
 
@@ -3867,6 +3812,61 @@ struct SendRequest {
     bool force;
     /**
      * The immutable message and expiration choices for this operation.
+     */
+    SendIntent intent;
+};
+
+
+/**
+ * Public transfer intent used to preview a send without unlocking its secret.
+ *
+ * A preview uses fresh account state and a fake signature. It does not reserve
+ * an operation identifier, read the send journal, or request the mnemonic.
+ */
+struct SendPreviewRequest {
+    /**
+     * The same immutable intent accepted by the signed-send operation.
+     */
+    SendIntent intent;
+};
+
+
+/**
+ * Requests an owner-signed Wallet V5 message for delivery by a relayer.
+ */
+struct SignMessageRequest {
+    /**
+     * A unique idempotency identifier chosen by the application.
+     */
+    NonEmptyString operation_id;
+    /**
+     * Allows this request to replace an earlier signed message whose outcome is unresolved.
+     *
+     * The earlier message remains valid until its expiration time and can win
+     * the sequence-number race. Require explicit user confirmation before use.
+     */
+    bool force;
+    /**
+     * The immutable messages and expiration boundary covered by the signature.
+     */
+    SendIntent intent;
+};
+
+
+/**
+ * Requests both signed delivery forms for one wallet transfer.
+ *
+ * The engine resolves one fresh wallet sequence number and one expiration
+ * timestamp, then signs the transfer as both an incoming external message and
+ * an owner-signed internal message. It does not submit or persist either BOC.
+ */
+struct PrepareTransferRequest {
+    /**
+     * A unique identifier chosen by the application for the prepared transfer.
+     */
+    NonEmptyString operation_id;
+    /**
+     * The immutable messages and expiration policy covered by both signatures.
      */
     SendIntent intent;
 };

@@ -9,10 +9,7 @@
 package org.telegram.ui.Cells;
 
 import android.content.Context;
-import android.content.res.ColorStateList;
-import android.graphics.Canvas;
 import android.graphics.drawable.Drawable;
-import android.graphics.drawable.RippleDrawable;
 import android.view.HapticFeedbackConstants;
 import android.view.MotionEvent;
 import android.view.ViewConfiguration;
@@ -23,7 +20,6 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import org.telegram.messenger.FileLog;
-
 public abstract class BaseCell extends ViewGroup {
 
     private final class CheckForTap implements Runnable {
@@ -133,28 +129,5 @@ public abstract class BaseCell extends ViewGroup {
 
     public int getBoundsRight() {
         return getWidth();
-    }
-
-    /** Redraws the cell past the subclass invalidate() guards; spoiler animation ticks rely on it. */
-    public void invalidateLite() {
-        super.invalidate();
-    }
-
-    public static class RippleDrawableSafe extends RippleDrawable {
-        public RippleDrawableSafe(@NonNull ColorStateList color, @Nullable Drawable content, @Nullable Drawable mask) {
-            super(color, content, mask);
-        }
-
-        @Override
-        public void draw(@NonNull Canvas canvas) {
-            final int save = canvas.save();
-            try {
-                super.draw(canvas);
-            } catch (Exception e) {
-                FileLog.e("probably forgot to put setCallback", e);
-            } finally {
-                canvas.restoreToCount(save);
-            }
-        }
     }
 }

@@ -9,6 +9,7 @@ import org.telegram.messenger.FileLog;
 import org.telegram.messenger.SharedConfig;
 import org.telegram.messenger.UserConfig;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -28,7 +29,7 @@ public class MomoUpdater {
     static void retrieveUpdateMetadata(retrieveUpdateMetadataCallback callback) {
         final int localVersionCode = SharedConfig.buildVersion();
         AccountInstance accountInstance = AccountInstance.getInstance(UserConfig.selectedAccount);
-        TLRPC.TL_messages_getHistory req = new TLRPC.TL_messages_getHistory();
+        TLMethod_messages_getHistory req = new TLMethod_messages_getHistory();
         req.peer = accountInstance.getMessagesController().getInputPeer(-CHANNEL_ID);
         req.offset_id = 0;
         req.limit = MAX_READ_COUNT;
@@ -39,7 +40,7 @@ public class MomoUpdater {
                 return;
             }
             try {
-                TLRPC.messages_Messages res = (TLRPC.messages_Messages) response;
+                TLGen_messages_Messages res = (TLGen_messages_Messages) response;
                 List<UpdateMetadata> metas = new ArrayList<>();
                 for (TLRPC.Message message : res.messages) {
                     if (!(message instanceof TLRPC.TL_message)) continue;
@@ -68,7 +69,7 @@ public class MomoUpdater {
         });
         if (req.peer.access_hash != 0) sendReq.run();
         else {
-            TLRPC.TL_contacts_resolveUsername resolve = new TLRPC.TL_contacts_resolveUsername();
+            TLMethod_contacts_resolveUsername resolve = new TLMethod_contacts_resolveUsername();
             resolve.username = CHANNEL_NAME;
             accountInstance.getConnectionsManager().sendRequest(resolve, (response1, error1) -> {
                 if (error1 != null) {
@@ -76,12 +77,12 @@ public class MomoUpdater {
                     callback.apply(null, true);
                     return;
                 }
-                if (!(response1 instanceof TLRPC.TL_contacts_resolvedPeer)) {
+                if (!(response1 instanceof TLGen_contacts_ResolvedPeer)) {
                     Log.e("030-upd", "Error when checking update, unable to resolve metadata channel, unexpected responseType " + response1.getClass().getName());
                     callback.apply(null, true);
                     return;
                 }
-                TLRPC.TL_contacts_resolvedPeer resolvedPeer = (TLRPC.TL_contacts_resolvedPeer) response1;
+                TLGen_contacts_ResolvedPeer resolvedPeer = (TLGen_contacts_ResolvedPeer) response1;
                 accountInstance.getMessagesController().putUsers(resolvedPeer.users, false);
                 accountInstance.getMessagesController().putChats(resolvedPeer.chats, false);
                 accountInstance.getMessagesStorage().putUsersAndChats(resolvedPeer.users, resolvedPeer.chats, false, true);
@@ -90,7 +91,7 @@ public class MomoUpdater {
                     callback.apply(null, true);
                     return;
                 }
-                req.peer = new TLRPC.TL_inputPeerChannel();
+                req.peer = new TLGen_InputPeer_inputPeerChannel();
                 req.peer.channel_id = resolvedPeer.chats.get(0).id;
                 req.peer.access_hash = resolvedPeer.chats.get(0).access_hash;
                 sendReq.run();
@@ -108,7 +109,7 @@ public class MomoUpdater {
                 return;
             }
 
-            TLRPC.TL_messages_getHistory req = new TLRPC.TL_messages_getHistory();
+            TLMethod_messages_getHistory req = new TLMethod_messages_getHistory();
             req.peer = accountInstance.getMessagesController().getInputPeer(-CHANNEL_ID);
             req.min_id = metadata.messageID - 7;
             req.limit = MAX_READ_COUNT;
@@ -120,7 +121,7 @@ public class MomoUpdater {
                     return;
                 }
                 try {
-                    TLRPC.messages_Messages res = (TLRPC.messages_Messages) response;
+                    TLGen_messages_Messages res = (TLGen_messages_Messages) response;
                     Log.e("030-upd", "Retrieve update messages, size:" + res.messages.size());
                     final String arch = String.format("-%s", FileUtil.getAbi());
                     final String versionStr = String.format("%s-%s", metadata.versionName, metadata.versionHash);
@@ -133,7 +134,7 @@ public class MomoUpdater {
                         String fileName = apkDocument.attributes.size() == 0 ? "" : apkDocument.attributes.get(0).file_name;
                         if (!fileName.contains(versionStr) || !fileName.contains(arch))
                             continue;
-                        TLRPC.TL_help_appUpdate update = new TLRPC.TL_help_appUpdate();
+                        TLGen_help_AppUpdate_appUpdate update = new TLGen_help_AppUpdate_appUpdate();
                         update.version = metadata.versionName;
 //                        update.document = apkDocument;
                         update.url = String.format("https://t.me/%s/%d", CHANNEL_NAME, res.messages.get(i).id);
@@ -155,7 +156,7 @@ public class MomoUpdater {
             });
             if (req.peer.access_hash != 0) sendReq.run();
             else {
-                TLRPC.TL_contacts_resolveUsername resolve = new TLRPC.TL_contacts_resolveUsername();
+                TLMethod_contacts_resolveUsername resolve = new TLMethod_contacts_resolveUsername();
                 resolve.username = CHANNEL_NAME;
                 accountInstance.getConnectionsManager().sendRequest(resolve, (response1, error1) -> {
                     if (error1 != null) {
@@ -163,12 +164,12 @@ public class MomoUpdater {
                         callback.apply(null, true);
                         return;
                     }
-                    if (!(response1 instanceof TLRPC.TL_contacts_resolvedPeer)) {
+                    if (!(response1 instanceof TLGen_contacts_ResolvedPeer)) {
                         Log.e("030-upd", "Error when checking update, unable to resolve metadata channel, unexpected responseType " + response1.getClass().getName());
                         callback.apply(null, true);
                         return;
                     }
-                    TLRPC.TL_contacts_resolvedPeer resolvedPeer = (TLRPC.TL_contacts_resolvedPeer) response1;
+                    TLGen_contacts_ResolvedPeer resolvedPeer = (TLGen_contacts_ResolvedPeer) response1;
                     accountInstance.getMessagesController().putUsers(resolvedPeer.users, false);
                     accountInstance.getMessagesController().putChats(resolvedPeer.chats, false);
                     accountInstance.getMessagesStorage().putUsersAndChats(resolvedPeer.users, resolvedPeer.chats, false, true);
@@ -177,7 +178,7 @@ public class MomoUpdater {
                         callback.apply(null, true);
                         return;
                     }
-                    req.peer = new TLRPC.TL_inputPeerChannel();
+                    req.peer = new TLGen_InputPeer_inputPeerChannel();
                     req.peer.channel_id = resolvedPeer.chats.get(0).id;
                     req.peer.access_hash = resolvedPeer.chats.get(0).access_hash;
                     sendReq.run();
@@ -193,7 +194,7 @@ public class MomoUpdater {
     }
 
     public interface checkUpdateCallback {
-        void apply(TLRPC.TL_help_appUpdate resp, boolean error);
+        void apply(TLGen_help_AppUpdate_appUpdate resp, boolean error);
     }
 
     static class UpdateMetadata {

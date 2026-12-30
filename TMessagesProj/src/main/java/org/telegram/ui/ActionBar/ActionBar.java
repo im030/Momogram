@@ -68,6 +68,7 @@ import org.telegram.messenger.R;
 import org.telegram.messenger.SharedConfig;
 import org.telegram.messenger.UserConfig;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.Adapters.FiltersView;
 import org.telegram.ui.ChatActivity;
 import org.telegram.ui.DialogsActivity;
@@ -1937,7 +1938,7 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
         }
         if (title == null || R.string.AppName == titleId) {
             if (MomoConfig.nameAsTitleText.Bool()) {
-                TLRPC.User self = UserConfig.getInstance(UserConfig.selectedAccount).getCurrentUser();
+                TLGen_User self = UserConfig.getInstance(UserConfig.selectedAccount).getCurrentUser();
                 if (self != null && self.first_name != null) lastTitle = self.first_name;
             } else lastTitle = MomoConfig.customTitleText.String();
         }

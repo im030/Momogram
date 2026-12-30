@@ -71,6 +71,8 @@ public class MP4Builder {
     private ByteBuffer sizeBuffer = null;
     private boolean splitMdat;
     private boolean wasFirstVideoFrame;
+    // Readers of the growing file (upload while converting) live in this process and see written data at once;
+    // the one sync when the movie is finished only keeps the finished file through a power loss.
     private boolean allowSyncFiles = true;
 
     public MP4Builder createMovie(Mp4Movie mp4Movie, boolean split, boolean hevc) throws Exception {
@@ -100,10 +102,6 @@ public class MP4Builder {
         fc.position(oldPosition);
         mdat.setDataOffset(0);
         mdat.setContentSize(0);
-        fos.flush();
-        if (allowSyncFiles) {
-            fos.getFD().sync();
-        }
     }
 
     public long writeSampleData(int trackIndex, ByteBuffer byteBuf, MediaCodec.BufferInfo bufferInfo, boolean writeLength) throws Exception {
@@ -175,10 +173,6 @@ public class MP4Builder {
         dataOffset += bufferInfo.size;
 
         if (flush) {
-            fos.flush();
-            if (allowSyncFiles) {
-                fos.getFD().sync();
-            }
             return fc.position();
         }
         return 0;
@@ -208,7 +202,6 @@ public class MP4Builder {
 
         Box moov = createMovieBox(currentMp4Movie);
         moov.getBox(fc);
-        fos.flush();
         if (allowSyncFiles) {
             fos.getFD().sync();
         }
@@ -223,11 +216,7 @@ public class MP4Builder {
             return;
         }
 
-        fos.flush();
         final long wasPosition = fc.position();
-        if (allowSyncFiles) {
-            fos.getFD().sync();
-        }
 
         AndroidUtilities.copyFile(currentMp4Movie.getCacheFile(), into);
 

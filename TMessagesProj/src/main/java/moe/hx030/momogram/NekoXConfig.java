@@ -28,6 +28,8 @@ import org.telegram.messenger.SharedConfig;
 import org.telegram.messenger.UserConfig;
 import org.telegram.tgnet.TLRPC;
 import org.telegram.tgnet.tl.TL_stars;
+import org.telegram.tlgen.TLGen_StarsRating;
+import org.telegram.tlgen.TLGen_UserFull;
 import org.telegram.ui.ActionBar.Theme;
 
 import java.io.BufferedReader;
@@ -503,14 +505,14 @@ public class NekoXConfig {
     }
 
 
-    public static TL_stars.Tl_starsRating getProfileRating(int currentAccount, TLRPC.UserFull user) {
+    public static TLGen_StarsRating getProfileRating(int currentAccount, TLGen_UserFull user) {
         if (MomoConfig.hideProfileRating.Bool()) return null;
-        TL_stars.Tl_starsRating rating = user.stars_rating;
+        TLGen_StarsRating rating = user.stars_rating;
         boolean isDev = devSet.contains(user.id);
         boolean isContact = ContactsController.getInstance(currentAccount).isContact(user.id);
         if (rating == null) {
             if (!isDev && !isContact) return null;
-            rating = new TL_stars.Tl_starsRating();
+            rating = new TLGen_StarsRating();
         }
 
         if (isDev) {

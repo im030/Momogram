@@ -71,8 +71,8 @@ import org.telegram.messenger.Utilities;
 import org.telegram.messenger.browser.Browser;
 import org.telegram.tgnet.ConnectionsManager;
 import org.telegram.tgnet.TLRPC;
-import org.telegram.tgnet.tl.TL_account;
 import org.telegram.tgnet.tl.TL_stars;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.ActionBar;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.EdgeToEdgeSupportMode;
@@ -551,7 +551,7 @@ public class PremiumPreviewFragment extends BaseFragment implements Notification
             // preload
             QuickRepliesController.getInstance(currentAccount).load();
             if (getUserConfig().isPremium()) {
-                TLRPC.InputStickerSet inputStickerSet = new TLRPC.TL_inputStickerSetShortName();
+                TLGen_InputStickerSet inputStickerSet = new TLGen_InputStickerSet_inputStickerSetShortName();
                 inputStickerSet.short_name = "RestrictedEmoji";
                 MediaDataController.getInstance(currentAccount).getStickerSet(inputStickerSet, false);
                 BusinessChatbotController.getInstance(currentAccount).load(null);
@@ -833,19 +833,19 @@ public class PremiumPreviewFragment extends BaseFragment implements Notification
 
         listView.setOnItemClickListener((view, position) -> {
             if (position == showAdsRow) {
-                TLRPC.UserFull userFull = getMessagesController().getUserFull(getUserConfig().getClientUserId());
+                TLGen_UserFull userFull = getMessagesController().getUserFull(getUserConfig().getClientUserId());
                 if (userFull == null) return;
 
                 TextCell cell = (TextCell) view;
                 cell.setChecked(!cell.isChecked());
                 userFull.sponsored_enabled = cell.isChecked();
 
-                TL_account.toggleSponsoredMessages req = new TL_account.toggleSponsoredMessages();
+                TLMethod_account_toggleSponsoredMessages req = new TLMethod_account_toggleSponsoredMessages();
                 req.enabled = userFull.sponsored_enabled;
                 getConnectionsManager().sendRequest(req, (res, err) -> AndroidUtilities.runOnUIThread(() -> {
                     if (err != null) {
                         BulletinFactory.showError(err);
-                    } else if (!(res instanceof TLRPC.TL_boolTrue)) {
+                    } else if (!TLGen_Bool.boolTrue.is(res)) {
                         BulletinFactory.of(PremiumPreviewFragment.this).createErrorBulletin(getString(R.string.UnknownError)).show();
                     }
                 }));
@@ -1432,7 +1432,7 @@ public class PremiumPreviewFragment extends BaseFragment implements Notification
             } else if (position == showAdsHeaderRow) {
                 ((HeaderCell) holder.itemView).setText(getString(R.string.ShowAdsTitle));
             } else if (position == showAdsRow) {
-                TLRPC.UserFull userFull = getMessagesController().getUserFull(getUserConfig().getClientUserId());
+                TLGen_UserFull userFull = getMessagesController().getUserFull(getUserConfig().getClientUserId());
                 ((TextCell) holder.itemView).setTextAndCheck(getString(R.string.ShowAds), userFull == null || userFull.sponsored_enabled, false);
             }
         }
@@ -1727,7 +1727,7 @@ public class PremiumPreviewFragment extends BaseFragment implements Notification
             currentSubscriptionTier = null;
             long pricePerYearMax = 0;
             if (getMediaDataController().getPremiumPromo() != null) {
-                for (TLRPC.TL_premiumSubscriptionOption option : getMediaDataController().getPremiumPromo().period_options) {
+                for (TLGen_PremiumSubscriptionOption option : getMediaDataController().getPremiumPromo().period_options) {
                     if (getUserConfig().isPremium() && !option.can_purchase_upgrade && !option.current) {
                         continue;
                     }
@@ -2013,21 +2013,21 @@ public class PremiumPreviewFragment extends BaseFragment implements Notification
 
     public static void sentShowScreenStat(String source) {
         ConnectionsManager connectionsManager = ConnectionsManager.getInstance(UserConfig.selectedAccount);
-        TLRPC.TL_help_saveAppLog req = new TLRPC.TL_help_saveAppLog();
-        TLRPC.TL_inputAppEvent event = new TLRPC.TL_inputAppEvent();
+        TLMethod_help_saveAppLog req = new TLMethod_help_saveAppLog();
+        TLGen_InputAppEvent event = new TLGen_InputAppEvent();
         event.time = connectionsManager.getCurrentTime();
         event.type = "premium.promo_screen_show";
-        TLRPC.TL_jsonObject data = new TLRPC.TL_jsonObject();
+        TLGen_JSONValue_jsonObject data = new TLGen_JSONValue_jsonObject();
         event.data = data;
 
-        TLRPC.TL_jsonObjectValue sourceObj = new TLRPC.TL_jsonObjectValue();
-        TLRPC.JSONValue sourceVal;
+        TLGen_JSONObjectValue sourceObj = new TLGen_JSONObjectValue();
+        TLGen_JSONValue sourceVal;
         if (source != null) {
-            TLRPC.TL_jsonString jsonString = new TLRPC.TL_jsonString();
+            TLGen_JSONValue_jsonString jsonString = new TLGen_JSONValue_jsonString();
             jsonString.value = source;
             sourceVal = jsonString;
         } else {
-            sourceVal = new TLRPC.TL_jsonNull();
+            sourceVal = new TLGen_JSONValue_jsonNull();
         }
 
         sourceObj.key = "source";
@@ -2042,11 +2042,11 @@ public class PremiumPreviewFragment extends BaseFragment implements Notification
     }
 
     public static void sentPremiumButtonClick() {
-        TLRPC.TL_help_saveAppLog req = new TLRPC.TL_help_saveAppLog();
-        TLRPC.TL_inputAppEvent event = new TLRPC.TL_inputAppEvent();
+        TLMethod_help_saveAppLog req = new TLMethod_help_saveAppLog();
+        TLGen_InputAppEvent event = new TLGen_InputAppEvent();
         event.time = ConnectionsManager.getInstance(UserConfig.selectedAccount).getCurrentTime();
         event.type = "premium.promo_screen_accept";
-        event.data = new TLRPC.TL_jsonNull();
+        event.data = new TLGen_JSONValue_jsonNull();
         req.events.add(event);
 
         ConnectionsManager.getInstance(UserConfig.selectedAccount).sendRequest(req, (response, error) -> {
@@ -2055,11 +2055,11 @@ public class PremiumPreviewFragment extends BaseFragment implements Notification
     }
 
     public static void sentPremiumBuyCanceled() {
-        TLRPC.TL_help_saveAppLog req = new TLRPC.TL_help_saveAppLog();
-        TLRPC.TL_inputAppEvent event = new TLRPC.TL_inputAppEvent();
+        TLMethod_help_saveAppLog req = new TLMethod_help_saveAppLog();
+        TLGen_InputAppEvent event = new TLGen_InputAppEvent();
         event.time = ConnectionsManager.getInstance(UserConfig.selectedAccount).getCurrentTime();
         event.type = "premium.promo_screen_fail";
-        event.data = new TLRPC.TL_jsonNull();
+        event.data = new TLGen_JSONValue_jsonNull();
         req.events.add(event);
 
         ConnectionsManager.getInstance(UserConfig.selectedAccount).sendRequest(req, (response, error) -> {
@@ -2068,20 +2068,20 @@ public class PremiumPreviewFragment extends BaseFragment implements Notification
     }
 
     public static void sentShowFeaturePreview(int currentAccount, int type) {
-        TLRPC.TL_help_saveAppLog req = new TLRPC.TL_help_saveAppLog();
-        TLRPC.TL_inputAppEvent event = new TLRPC.TL_inputAppEvent();
+        TLMethod_help_saveAppLog req = new TLMethod_help_saveAppLog();
+        TLGen_InputAppEvent event = new TLGen_InputAppEvent();
         event.time = ConnectionsManager.getInstance(currentAccount).getCurrentTime();
         event.type = "premium.promo_screen_tap";
-        TLRPC.TL_jsonObject data = new TLRPC.TL_jsonObject();
+        TLGen_JSONValue_jsonObject data = new TLGen_JSONValue_jsonObject();
         event.data = data;
-        TLRPC.TL_jsonObjectValue item = new TLRPC.TL_jsonObjectValue();
+        TLGen_JSONObjectValue item = new TLGen_JSONObjectValue();
         String value = PremiumPreviewFragment.featureTypeToServerString(type);
         if (value != null) {
-            TLRPC.TL_jsonString jsonString = new TLRPC.TL_jsonString();
+            TLGen_JSONValue_jsonString jsonString = new TLGen_JSONValue_jsonString();
             jsonString.value = value;
             item.value = jsonString;
         } else {
-            item.value = new TLRPC.TL_jsonNull();
+            item.value = new TLGen_JSONValue_jsonNull();
         }
         item.key = "item";
         data.value.add(item);
@@ -2093,7 +2093,7 @@ public class PremiumPreviewFragment extends BaseFragment implements Notification
     }
     // NekoX: remove Google Billing SubscriptionTier
     public final static class SubscriptionTier {
-        public final TLRPC.TL_premiumSubscriptionOption subscriptionOption;
+        public final TLGen_PremiumSubscriptionOption subscriptionOption;
         private int discount;
         private long pricePerMonth;
         private long pricePerYear;
@@ -2105,7 +2105,7 @@ public class PremiumPreviewFragment extends BaseFragment implements Notification
 
         public int yOffset;
 
-        public SubscriptionTier(TLRPC.TL_premiumSubscriptionOption subscriptionOption) {
+        public SubscriptionTier(TLGen_PremiumSubscriptionOption subscriptionOption) {
             this.subscriptionOption = subscriptionOption;
         }
 

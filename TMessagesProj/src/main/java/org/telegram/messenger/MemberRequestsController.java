@@ -8,8 +8,7 @@ import androidx.annotation.Nullable;
 
 import org.telegram.tgnet.ConnectionsManager;
 import org.telegram.tgnet.RequestDelegate;
-import org.telegram.tgnet.TLRPC;
-import org.telegram.tgnet.tl.TL_update;
+import org.telegram.tlgen.*;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -38,33 +37,32 @@ public class MemberRequestsController extends BaseController {
         return local;
     }
 
-    private final LongSparseArray<TLRPC.TL_messages_chatInviteImporters> firstImportersCache = new LongSparseArray<>();
+    private final LongSparseArray<TLGen_messages_ChatInviteImporters> firstImportersCache = new LongSparseArray<>();
 
     public MemberRequestsController(int accountNum) {
         super(accountNum);
     }
 
     @Nullable
-    public TLRPC.TL_messages_chatInviteImporters getCachedImporters(long chatId) {
+    public TLGen_messages_ChatInviteImporters getCachedImporters(long chatId) {
         return ModUtil.filterJoinRequests(currentAccount, chatId, firstImportersCache.get(chatId));
     }
 
-    public int getImporters(final long chatId, final String query, TLRPC.TL_chatInviteImporter lastImporter, LongSparseArray<TLRPC.User> users, RequestDelegate onComplete) {
+    public int getImporters(final long chatId, final String query, TLGen_ChatInviteImporter lastImporter, LongSparseArray<TLGen_User> users, RequestDelegate onComplete) {
         return getImporters(chatId, query, lastImporter, users, onComplete, true);
     }
 
-    public int getImporters(final long chatId, final String query, TLRPC.TL_chatInviteImporter lastImporter, LongSparseArray<TLRPC.User> users, RequestDelegate onComplete, boolean filter) {
+    public int getImporters(final long chatId, final String query, TLGen_ChatInviteImporter lastImporter, LongSparseArray<TLGen_User> users, RequestDelegate onComplete, boolean filter) {
         boolean isEmptyQuery = TextUtils.isEmpty(query);
-        TLRPC.TL_messages_getChatInviteImporters req = new TLRPC.TL_messages_getChatInviteImporters();
+        TLMethod_messages_getChatInviteImporters req = new TLMethod_messages_getChatInviteImporters();
         req.peer = MessagesController.getInstance(currentAccount).getInputPeer(-chatId);
         req.requested = true;
         req.limit = LIMIT;
         if (!isEmptyQuery) {
             req.q = query;
-            req.flags |= 4;
         }
         if (lastImporter == null) {
-            req.offset_user = new TLRPC.TL_inputUserEmpty();
+            req.offset_user = new TLGen_InputUser_inputUserEmpty();
         } else {
             req.offset_user = getMessagesController().getInputUser(users.get(lastImporter.user_id));
             req.offset_date = lastImporter.date;
@@ -72,9 +70,9 @@ public class MemberRequestsController extends BaseController {
         return getConnectionsManager().sendRequest(req, (response, error) -> {
             AndroidUtilities.runOnUIThread(() -> {
                 if (error == null) {
-                    TLRPC.TL_messages_chatInviteImporters importers =
-                        filter ? ModUtil.filterJoinRequests(currentAccount, chatId, (TLRPC.TL_messages_chatInviteImporters) response)
-                            : (TLRPC.TL_messages_chatInviteImporters) response;
+                    TLGen_messages_ChatInviteImporters importers =
+                        filter ? ModUtil.filterJoinRequests(currentAccount, chatId, (TLGen_messages_ChatInviteImporters) response)
+                            : (TLGen_messages_ChatInviteImporters) response;
 
                     if (lastImporter == null && isEmptyQuery)
                         firstImportersCache.put(chatId, importers);
@@ -87,10 +85,10 @@ public class MemberRequestsController extends BaseController {
         });
     }
 
-    public void onPendingRequestsUpdated(TL_update.TL_updatePendingJoinRequests update) {
+    public void onPendingRequestsUpdated(TLGen_Update_updatePendingJoinRequests update) {
         long peerId = MessageObject.getPeerId(update.peer);
         firstImportersCache.put(-peerId, null);
-        TLRPC.ChatFull chatFull = getMessagesController().getChatFull(-peerId);
+        TLGen_ChatFull chatFull = getMessagesController().getChatFull(-peerId);
         if (chatFull != null) {
             chatFull.requests_pending = update.requests_pending;
             chatFull.recent_requesters = update.recent_requesters;

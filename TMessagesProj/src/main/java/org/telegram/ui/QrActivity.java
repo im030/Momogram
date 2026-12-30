@@ -87,6 +87,7 @@ import org.telegram.messenger.Utilities;
 import org.telegram.messenger.browser.Browser;
 import org.telegram.tgnet.ResultCallback;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.ActionBarLayout;
 import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.BaseFragment;
@@ -330,7 +331,7 @@ public class QrActivity extends BaseFragment {
         ImageLocation imageLocation = null;
         String link = null;
         if (userId != 0) {
-            TLRPC.User user = getMessagesController().getUser(userId);
+            TLGen_User user = getMessagesController().getUser(userId);
             if (user != null) {
                 username = UserObject.getPublicUsername(user);
                 if (username == null) {
@@ -350,7 +351,7 @@ public class QrActivity extends BaseFragment {
                 imageLocation = ImageLocation.getForUser(currentAccount, user, ImageLocation.TYPE_BIG);
             }
         } else if (chatId != 0) {
-            TLRPC.Chat chat = getMessagesController().getChat(chatId);
+            TLGen_Chat chat = getMessagesController().getChat(chatId);
             if (chat != null) {
                 username = ChatObject.getPublicUsername(chat);
                 avatarDrawable = new AvatarDrawable(chat);
@@ -476,20 +477,20 @@ public class QrActivity extends BaseFragment {
     }
 
     private boolean phoneIsPublic() {
-        ArrayList<TLRPC.PrivacyRule> privacyRules = ContactsController.getInstance(currentAccount).getPrivacyRules(ContactsController.PRIVACY_RULES_TYPE_PHONE);
+        ArrayList<TLGen_PrivacyRule> privacyRules = ContactsController.getInstance(currentAccount).getPrivacyRules(ContactsController.PRIVACY_RULES_TYPE_PHONE);
         if (privacyRules == null) {
             return false;
         }
         int type = 2;
         for (int i = 0; i < privacyRules.size(); ++i) {
-            TLRPC.PrivacyRule rule = privacyRules.get(i);
-            if (rule instanceof TLRPC.TL_privacyValueAllowAll) {
+            TLGen_PrivacyRule rule = privacyRules.get(i);
+            if (rule instanceof TLGen_PrivacyRule_privacyValueAllowAll) {
                 type = 0;
                 break;
-            } else if (rule instanceof TLRPC.TL_privacyValueDisallowAll) {
+            } else if (rule instanceof TLGen_PrivacyRule_privacyValueDisallowAll) {
                 type = 2;
                 break;
-            } else if (rule instanceof TLRPC.TL_privacyValueAllowContacts) {
+            } else if (rule instanceof TLGen_PrivacyRule_privacyValueAllowContacts) {
                 type = 1;
                 break;
             }
@@ -500,12 +501,12 @@ public class QrActivity extends BaseFragment {
                 return true;
             } else {
                 for (int a = 0; a < privacyRules.size(); a++) {
-                    TLRPC.PrivacyRule rule = privacyRules.get(a);
-                    if (rule instanceof TLRPC.TL_privacyValueAllowAll) {
+                    TLGen_PrivacyRule rule = privacyRules.get(a);
+                    if (rule instanceof TLGen_PrivacyRule_privacyValueAllowAll) {
                         return true;
-                    } else if (rule instanceof TLRPC.TL_privacyValueDisallowAll) {
+                    } else if (rule instanceof TLGen_PrivacyRule_privacyValueDisallowAll) {
                         return false;
-                    } else if (rule instanceof TLRPC.TL_privacyValueAllowContacts) {
+                    } else if (rule instanceof TLGen_PrivacyRule_privacyValueAllowContacts) {
                         return false;
                     }
                 }
@@ -662,7 +663,7 @@ public class QrActivity extends BaseFragment {
             currMotionDrawable.posAnimationProgress = prevMotionDrawable.posAnimationProgress;
         qrView.setPosAnimationProgress(currMotionDrawable.posAnimationProgress);
 
-        TLRPC.WallPaper wallPaper = currentTheme.getWallpaper(isDarkTheme ? 1 : 0);
+        TLGen_WallPaper wallPaper = currentTheme.getWallpaper(isDarkTheme ? 1 : 0);
         if (wallPaper != null) {
             currMotionDrawable.setPatternBitmap(wallPaper.settings.intensity);
             final long startedLoading = SystemClock.elapsedRealtime();
@@ -1139,7 +1140,7 @@ public class QrActivity extends BaseFragment {
             this.username = username;
             this.isPhone = isPhone;
             if (isTimer) {
-                TLRPC.TL_exportedContactToken token = MessagesController.getInstance(UserConfig.selectedAccount).getCachedContactToken();
+                TLGen_ExportedContactToken token = MessagesController.getInstance(UserConfig.selectedAccount).getCachedContactToken();
                 if (token != null) {
                     this.link = token.url;
                     this.linkExpires = token.expires;

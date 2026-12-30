@@ -44,6 +44,7 @@ import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
 import org.telegram.messenger.Utilities;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.tgnet.tl.TL_stories;
 import org.telegram.ui.ActionBar.ActionBar;
 import org.telegram.ui.ActionBar.BaseFragment;
@@ -96,8 +97,8 @@ public class MessageDetailsActivity extends BaseFragment implements Notification
     private MessageObject messageObject;
     private TL_stories.StoryItem storyItem;
     private TLRPC.MessageMedia media;
-    private TLRPC.Chat fromChat;
-    private TLRPC.User fromUser;
+    private TLGen_Chat fromChat;
+    private TLGen_User fromUser;
     private String filePath;
     private String fileName;
     private String messageDetailsJson;
@@ -405,7 +406,7 @@ public class MessageDetailsActivity extends BaseFragment implements Notification
 //        NotificationCenter.getGlobalInstance().removeObserver(this, NotificationCenter.emojiDidLoad);
     }
 
-    private void initFromPeer(TLRPC.Peer from_id) {
+    private void initFromPeer(TLGen_Peer from_id) {
         if (from_id != null && from_id.channel_id != 0) {
             fromChat = getMessagesController().getChat(from_id.channel_id);
         } else if (from_id != null && from_id.chat_id != 0) {
@@ -787,7 +788,7 @@ public class MessageDetailsActivity extends BaseFragment implements Notification
                             builder.append(messageObject.messageOwner.fwd_from.from_name).append('\n');
                         } else {
                             if (messageObject.messageOwner.fwd_from.from_id.channel_id != 0) {
-                                TLRPC.Chat chat = getMessagesController().getChat(messageObject.messageOwner.fwd_from.from_id.channel_id);
+                                TLGen_Chat chat = getMessagesController().getChat(messageObject.messageOwner.fwd_from.from_id.channel_id);
                                 builder.append(chat.title);
                                 builder.append("\n");
                                 if (!TextUtils.isEmpty(chat.username)) {
@@ -797,7 +798,7 @@ public class MessageDetailsActivity extends BaseFragment implements Notification
                                 }
                                 builder.append(chat.id);
                             } else if (messageObject.messageOwner.fwd_from.from_id.user_id != 0) {
-                                TLRPC.User user = getMessagesController().getUser(messageObject.messageOwner.fwd_from.from_id.channel_id);
+                                TLGen_User user = getMessagesController().getUser(messageObject.messageOwner.fwd_from.from_id.channel_id);
                                 if(user!=null){
                                     builder.append(ContactsController.formatName(user.first_name, user.last_name));
                                     builder.append("\n");

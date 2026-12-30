@@ -16,7 +16,7 @@ import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.FileLog;
 import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.R;
-import org.telegram.tgnet.tl.TL_stars;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.Theme;
 
 import moe.hx030.momogram.MomoConfig;
@@ -57,7 +57,7 @@ public class StarRatingView extends View implements Theme.Colorable {
         this.delegate = delegate;
     }
 
-    public void set(TL_stars.Tl_starsRating starsRating) {
+    public void set(TLGen_StarsRating starsRating) {
         if (MomoConfig.hideProfileRating.Bool())
             starsRating = null;
 

@@ -25,7 +25,7 @@ import org.telegram.messenger.MemberRequestsController;
 import org.telegram.messenger.R;
 import org.telegram.messenger.Utilities;
 import org.telegram.tgnet.RequestDelegate;
-import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.ActionBar.ThemeBind;
@@ -45,7 +45,7 @@ import moe.hx030.momogram.MomoConfig;
 public class ChatActivityMemberRequestsDelegate {
 
     private final BaseFragment fragment;
-    private TLRPC.Chat currentChat = null;
+    private TLGen_Chat currentChat = null;
     private final int currentAccount;
 
     public FrameLayout root;
@@ -57,11 +57,11 @@ public class ChatActivityMemberRequestsDelegate {
     @Nullable
     private MemberRequestsBottomSheet bottomSheet;
     @Nullable
-    private TLRPC.ChatFull chatInfo;
+    private TLGen_ChatFull chatInfo;
     private int pendingRequestsCount;
     private int closePendingRequestsCount = -1;
 
-    public ChatActivityMemberRequestsDelegate(BaseFragment fragment, TLRPC.Chat currentChat) {
+    public ChatActivityMemberRequestsDelegate(BaseFragment fragment, TLGen_Chat currentChat) {
         this.fragment = fragment;
         this.currentChat = currentChat;
         this.currentAccount = fragment.getCurrentAccount();
@@ -70,20 +70,20 @@ public class ChatActivityMemberRequestsDelegate {
             checkJoinRequests(null, null);
         }
     }
-    private final static HashMap<Long, LongSparseArray<TLRPC.User>> usersMap = new HashMap<>();
+    private final static HashMap<Long, LongSparseArray<TLGen_User>> usersMap = new HashMap<>();
 
     private final RequestDelegate onCheckedJoinRequests = (res, err) -> {
         if (err != null) {
             Log.e("030-joinreq", String.format("%d - %s", err.code, err.text));
         } else {
-            if (res instanceof TLRPC.TL_messages_chatInviteImporters importers) {
+            if (res instanceof TLGen_messages_ChatInviteImporters importers) {
                 if (importers.importers.size() < 30) return;
-                TLRPC.TL_chatInviteImporter lastInvitedUser = importers.importers.get(importers.importers.size() - 1);
-                LongSparseArray<TLRPC.User> users = null;
+                TLGen_ChatInviteImporter lastInvitedUser = importers.importers.get(importers.importers.size() - 1);
+                LongSparseArray<TLGen_User> users = null;
                 if (currentChat != null) {
                     users = usersMap.computeIfAbsent(currentChat.id, (x) -> new LongSparseArray<>());
                     for (int i = 0; i < importers.users.size(); ++i) {
-                        TLRPC.User user = importers.users.get(i);
+                        TLGen_User user = importers.users.get(i);
                         users.put(user.id, user);
                     }
 
@@ -94,7 +94,7 @@ public class ChatActivityMemberRequestsDelegate {
             }
         }
     };
-    private void checkJoinRequests(TLRPC.TL_chatInviteImporter lastImporter, LongSparseArray<TLRPC.User> users) {
+    private void checkJoinRequests(TLGen_ChatInviteImporter lastImporter, LongSparseArray<TLGen_User> users) {
         Utilities.stageQueue.postRunnable(() ->
                 MemberRequestsController.getInstance(currentAccount)
                         .getImporters(currentChat.id, null, lastImporter, users, onCheckedJoinRequests));
@@ -177,7 +177,7 @@ public class ChatActivityMemberRequestsDelegate {
         }
     }
 
-    public void setChatInfo(@Nullable TLRPC.ChatFull chatInfo, boolean animated) {
+    public void setChatInfo(@Nullable TLGen_ChatFull chatInfo, boolean animated) {
         this.chatInfo = chatInfo;
         if (chatInfo != null) {
             setPendingRequests((ChatActivity.DEBUG_TOP_PANELS ? 1 : 0) + chatInfo.requests_pending, chatInfo.recent_requesters, animated);
@@ -230,7 +230,7 @@ public class ChatActivityMemberRequestsDelegate {
             if (recentRequestersIdList != null && !recentRequestersIdList.isEmpty()) {
                 int usersCount = Math.min(3, recentRequestersIdList.size());
                 for (int i = 0; i < usersCount; ++i) {
-                    TLRPC.User user = fragment.getMessagesController().getUser(recentRequestersIdList.get(i));
+                    TLGen_User user = fragment.getMessagesController().getUser(recentRequestersIdList.get(i));
                     if (user != null) {
                         avatarsView.setObject(i, currentAccount, user);
                     }

@@ -38,6 +38,7 @@ import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
 import org.telegram.tgnet.TLObject;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.BottomSheet;
 import org.telegram.ui.ActionBar.Theme;
@@ -78,8 +79,8 @@ public class CustomChatListBottomSheet extends BottomSheet implements Notificati
         types = new int[recentChats.size()];
         for (int i = 0; i < recentChats.size(); ++i) {
             long id = recentChats.get(i);
-            TLRPC.Chat chat = baseFragment.getMessagesStorage().getChat(id);
-            TLRPC.User user = null;
+            TLGen_Chat chat = baseFragment.getMessagesStorage().getChat(id);
+            TLGen_User user = null;
             if (chat == null) {
                 chat = baseFragment.getMessagesStorage().getChat(-id);
                 user = baseFragment.getMessagesStorage().getUser(id);
@@ -240,7 +241,7 @@ public class CustomChatListBottomSheet extends BottomSheet implements Notificati
             if (position >= adapter.getItemCount()) return;
             TLObject o = adapter.getItem(position);
             if (o == null) return;
-            long id = (o instanceof TLRPC.Chat c) ? c.id : ((TLRPC.User) o).id;
+            long id = (o instanceof TLGen_Chat c) ? c.id : ((TLGen_User) o).id;
             delegate.didSelectDialog(id, types[position] == 1);
             dismiss();
         });
@@ -399,7 +400,7 @@ public class CustomChatListBottomSheet extends BottomSheet implements Notificati
                 ImageReceiver avatarImage = new ImageReceiver();
                 avatarDrawable.setInfo(currentAccount, chat);
                 avatarImage.setForUserOrChat(chat, avatarDrawable);
-                CharSequence title = (chat instanceof TLRPC.Chat c) ? c.title : ((TLRPC.User) chat).first_name;
+                CharSequence title = (chat instanceof TLGen_Chat c) ? c.title : ((TLGen_User) chat).first_name;
                 title = Emoji.replaceEmoji(title, cell.getTextView().getPaint().getFontMetricsInt(), false);
                 cell.setTextAndIcon(title, 0, avatarImage.getDrawable(), false);
                 cell.getTextView().setEmojiColor(Theme.getColor(Theme.key_featuredStickers_addButton, resourcesProvider));

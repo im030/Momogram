@@ -4,6 +4,7 @@ package moe.hx030.momogram.util;
 import android.text.TextUtils;
 
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.tgnet.tl.TL_iv;
 import org.telegram.tgnet.tl.TL_keyboard;
 import org.telegram.ui.iv.RichTextStyle;
@@ -13,7 +14,7 @@ import java.util.List;
 
 public class RichMessageMarkdown {
 
-    public static String toMarkdown(TL_iv.RichMessage msg) {
+    public static String toMarkdown(TLGen_RichMessage msg) {
         return toMarkdown(msg == null ? null : msg.blocks);
     }
 
@@ -167,7 +168,7 @@ public class RichMessageMarkdown {
         }
 
         if (block instanceof TL_iv.pageBlockChannel) {
-            final TLRPC.Chat channel = ((TL_iv.pageBlockChannel) block).channel;
+            final TLGen_Chat channel = ((TL_iv.pageBlockChannel) block).channel;
             return channel != null ? channel.title : null;
         }
 
@@ -177,7 +178,7 @@ public class RichMessageMarkdown {
             final String title = inlineMarkdown(related.title);
             if (!TextUtils.isEmpty(title)) parts.add(title);
             if (related.articles != null) {
-                for (TL_iv.pageRelatedArticle article : related.articles) {
+                for (TLGen_PageRelatedArticle article : related.articles) {
                     if (article == null || TextUtils.isEmpty(article.url)) continue;
                     final String text = !TextUtils.isEmpty(article.title) ? article.title : article.url;
                     parts.add('[' + text + "](" + article.url + ')');
@@ -198,10 +199,10 @@ public class RichMessageMarkdown {
         return sb.toString();
     }
 
-    private static String listMarkdown(ArrayList<TL_iv.PageListItem> items) {
+    private static String listMarkdown(ArrayList<TLGen_PageListItem> items) {
         if (items == null || items.isEmpty()) return null;
         final ArrayList<String> lines = new ArrayList<>();
-        for (TL_iv.PageListItem item : items) {
+        for (TLGen_PageListItem item : items) {
             final String text = listItemMarkdown(item);
             if (text == null) continue;
             final String prefix = item.checkbox ? (item.checked ? "- [x] " : "- [ ] ") : "- ";
@@ -214,7 +215,7 @@ public class RichMessageMarkdown {
         if (list.items == null || list.items.isEmpty()) return null;
         final ArrayList<String> lines = new ArrayList<>();
         int counter = list.start != 0 ? list.start : 1;
-        for (TL_iv.PageListOrderedItem item : list.items) {
+        for (TLGen_PageListOrderedItem item : list.items) {
             final String text = orderedItemMarkdown(item);
             if (text == null) {
                 counter++;
@@ -227,22 +228,22 @@ public class RichMessageMarkdown {
         return lines.isEmpty() ? null : joinLines(lines);
     }
 
-    private static String listItemMarkdown(TL_iv.PageListItem item) {
-        if (item instanceof TL_iv.TL_pageListItemText) {
-            return inlineMarkdown(((TL_iv.TL_pageListItemText) item).text);
+    private static String listItemMarkdown(TLGen_PageListItem item) {
+        if (item instanceof TLGen_PageListItem_pageListItemText) {
+            return inlineMarkdown(((TLGen_PageListItem_pageListItemText) item).text);
         }
-        if (item instanceof TL_iv.TL_pageListItemBlocks) {
-            return indentContinuation(joinMarkdown(((TL_iv.TL_pageListItemBlocks) item).blocks), "  ");
+        if (item instanceof TLGen_PageListItem_pageListItemBlocks) {
+            return indentContinuation(joinMarkdown(((TLGen_PageListItem_pageListItemBlocks) item).blocks), "  ");
         }
         return null;
     }
 
-    private static String orderedItemMarkdown(TL_iv.PageListOrderedItem item) {
-        if (item instanceof TL_iv.TL_pageListOrderedItemText) {
-            return inlineMarkdown(((TL_iv.TL_pageListOrderedItemText) item).text);
+    private static String orderedItemMarkdown(TLGen_PageListOrderedItem item) {
+        if (item instanceof TLGen_PageListOrderedItem_pageListOrderedItemText) {
+            return inlineMarkdown(((TLGen_PageListOrderedItem_pageListOrderedItemText) item).text);
         }
-        if (item instanceof TL_iv.TL_pageListOrderedItemBlocks) {
-            return indentContinuation(joinMarkdown(((TL_iv.TL_pageListOrderedItemBlocks) item).blocks), "  ");
+        if (item instanceof TLGen_PageListOrderedItem_pageListOrderedItemBlocks) {
+            return indentContinuation(joinMarkdown(((TLGen_PageListOrderedItem_pageListOrderedItemBlocks) item).blocks), "  ");
         }
         return null;
     }
@@ -251,7 +252,7 @@ public class RichMessageMarkdown {
         final ArrayList<String> rowLines = new ArrayList<>();
         if (table.rows != null) {
             boolean first = true;
-            for (TL_iv.pageTableRow row : table.rows) {
+            for (TLGen_PageTableRow row : table.rows) {
                 if (row.cells == null || row.cells.isEmpty()) continue;
                 final StringBuilder line = new StringBuilder();
                 for (int c = 0; c < row.cells.size(); c++) {
@@ -281,7 +282,7 @@ public class RichMessageMarkdown {
         return sb.toString();
     }
 
-    private static String tableCellMarkdown(TL_iv.pageTableCell cell) {
+    private static String tableCellMarkdown(TLGen_PageTableCell cell) {
         return inlineMarkdown(cell.text).replace("|", "\\|").replace("\n", " ");
     }
 
@@ -302,7 +303,7 @@ public class RichMessageMarkdown {
         return sb.toString();
     }
 
-    private static String captionMarkdown(TL_iv.PageCaption caption) {
+    private static String captionMarkdown(TLGen_PageCaption caption) {
         if (caption == null) return null;
         final String text = inlineMarkdown(caption.text);
         final String credit = inlineMarkdown(caption.credit);

@@ -21,6 +21,7 @@ import org.telegram.messenger.MessagesStorage;
 import org.telegram.messenger.NotificationCenter;
 import org.telegram.tgnet.NativeByteBuffer;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -1459,9 +1460,9 @@ public class SecretChatBackupManager {
 
         try {
             ArrayList<TLRPC.EncryptedChat> encryptedChats = new ArrayList<>();
-            ArrayList<TLRPC.User> users = new ArrayList<>();
-            ArrayList<TLRPC.Chat> chats = new ArrayList<>();
-            TLRPC.messages_Dialogs dialogs = storage.loadDialogsByIdsForCache(accumulator.restoredDialogIds, encryptedChats, users, chats);
+            ArrayList<TLGen_User> users = new ArrayList<>();
+            ArrayList<TLGen_Chat> chats = new ArrayList<>();
+            TLGen_messages_Dialogs dialogs = storage.loadDialogsByIdsForCache(accumulator.restoredDialogIds, encryptedChats, users, chats);
 
             AndroidUtilities.runOnUIThread(() -> {
                 MessagesController controller = MessagesController.getInstance(currentAccount);

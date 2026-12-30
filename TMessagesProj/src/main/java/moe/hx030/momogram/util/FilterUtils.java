@@ -15,6 +15,7 @@ import org.telegram.messenger.UserObject;
 import org.telegram.messenger.Utilities;
 import org.telegram.tgnet.TLObject;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ChatActivity;
 
 import java.util.ArrayList;
@@ -70,20 +71,20 @@ public class FilterUtils {
                     senderId, chatId, UserObject.isService(senderId),
                     contactsController.isContact(senderId)));
 
-        TLRPC.User currentUser = messagesStorage.getUserSync(chatId);
+        TLGen_User currentUser = messagesStorage.getUserSync(chatId);
 
         if (!UserObject.isService(senderId) && !contactsController.isContact(senderId)) {
             if (MessagesStorage.getInstance(currentAccount).isExistingChat(senderId)) return Result.Passed;
 
             if (currentUser == null) {
-                ArrayList<TLRPC.User> users = null;
+                ArrayList<TLGen_User> users = null;
                 if (diff != null) {
                     try {
                         Object us = ReflectUtil.getFieldValue(diff, "users");
-                        if (us instanceof ArrayList arr && !arr.isEmpty() && arr.get(0) instanceof TLRPC.User)
-                            users = (ArrayList<TLRPC.User>) us;
+                        if (us instanceof ArrayList arr && !arr.isEmpty() && arr.get(0) instanceof TLGen_User)
+                            users = (ArrayList<TLGen_User>) us;
 
-                        for (TLRPC.User u : users) {
+                        for (TLGen_User u : users) {
                             if (u.id == senderId) {
                                 currentUser = u;
                                 break;
@@ -234,9 +235,9 @@ public class FilterUtils {
         return true;
     }
 
-    private static void actOnSpam(int currentAccount, MessageObject messageObject, TLRPC.User user, long chatId, long dialogId) {
+    private static void actOnSpam(int currentAccount, MessageObject messageObject, TLGen_User user, long chatId, long dialogId) {
         int action = MomoConfig.filterBypassCharsAction.Int();
-        TLRPC.Chat chat = MessagesController.getInstance(currentAccount).getChat(chatId);
+        TLGen_Chat chat = MessagesController.getInstance(currentAccount).getChat(chatId);
         boolean canDelete = chat != null && ChatObject.canUserDoAdminAction(chat, ChatObject.ACTION_DELETE_MESSAGES);
         boolean canBan = chat != null && ChatObject.canUserDoAdminAction(chat, ChatObject.ACTION_BLOCK_USERS);
 
@@ -264,7 +265,7 @@ public class FilterUtils {
         }
     }
 
-    public static void filterGroupChars(int currentAccount, MessageObject messageObject, TLRPC.updates_Difference diff) {
+    public static void filterGroupChars(int currentAccount, MessageObject messageObject, TLGen_updates_Difference diff) {
         if (!MomoConfig.checkFilterBypassChars.Bool()) return;
         if (messageObject == null || messageObject.messageOwner == null) return;
 
@@ -273,15 +274,15 @@ public class FilterUtils {
 
         if (messageObject.isOutOwner()) return;
         if (messageObject.messageOwner.action != null) return;
-        if (!(messageObject.messageOwner.from_id instanceof TLRPC.TL_peerUser)) return;
+        if (!(messageObject.messageOwner.from_id instanceof TLGen_Peer_peerUser)) return;
 
-        long senderId = ((TLRPC.TL_peerUser) messageObject.messageOwner.from_id).user_id;
+        long senderId = ((TLGen_Peer_peerUser) messageObject.messageOwner.from_id).user_id;
         if (senderId <= 0) return;
 
         MessagesController messagesController = MessagesController.getInstance(currentAccount);
-        TLRPC.User user = messagesController.getUser(senderId);
+        TLGen_User user = messagesController.getUser(senderId);
         if (user == null && diff != null && diff.users != null) {
-            for (TLRPC.User u : diff.users) {
+            for (TLGen_User u : diff.users) {
                 if (u != null && u.id == senderId) {
                     user = u;
                     break;
@@ -289,7 +290,7 @@ public class FilterUtils {
             }
         }
         if (user == null) return;
-        final TLRPC.User senderUser = user;
+        final TLGen_User senderUser = user;
 
         long chatId = messageObject.getChatId();
         if (messagesController.isAdmin(chatId, senderId)) return;
@@ -304,7 +305,7 @@ public class FilterUtils {
                 || exceedsRatioField(charSet, senderUser.first_name, threshold)
                 || exceedsRatioField(charSet, senderUser.last_name, threshold);
 
-        TLRPC.UserFull uf = messagesController.getUserFull(senderId);
+        TLGen_UserFull uf = messagesController.getUserFull(senderId);
         if (uf != null) {
             if (syncSpam || exceedsRatioField(charSet, uf.about, threshold)) {
                 actOnSpam(currentAccount, messageObject, senderUser, chatId, dialogId);

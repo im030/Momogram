@@ -9,6 +9,7 @@ import org.telegram.messenger.MessagesController
 import org.telegram.messenger.R
 import org.telegram.tgnet.ConnectionsManager
 import org.telegram.tgnet.TLRPC
+import org.telegram.tlgen.*
 import org.telegram.tgnet.tl.TL_account
 import org.telegram.ui.ActionBar.AlertDialog
 import org.telegram.ui.ActionBar.Theme
@@ -48,13 +49,13 @@ object PrivacyUtil {
 
     private fun postCheckPhoneNumberVisible(ctx: Context, account: Int) {
 
-        ConnectionsManager.getInstance(account).sendRequest(TL_account.getPrivacy().apply {
+        ConnectionsManager.getInstance(account).sendRequest(TLMethod_account_getPrivacy().apply {
 
-            key = TLRPC.TL_inputPrivacyKeyPhoneNumber()
+            key = TLGen_InputPrivacyKey.inputPrivacyKeyPhoneNumber
 
         }, { response, _ ->
 
-            if (response is TL_account.privacyRules) {
+            if (response is TLGen_account_PrivacyRules) {
 
                 if (response.rules.isEmpty()) {
 
@@ -64,7 +65,7 @@ object PrivacyUtil {
 
                     response.rules.forEach {
 
-                        if (it is TLRPC.TL_privacyValueAllowAll) {
+                        if (it is TLGen_PrivacyRule_privacyValueAllowAll) {
 
                             showPrivacyAlert(ctx, account, 0)
 
@@ -84,13 +85,13 @@ object PrivacyUtil {
 
     private fun postCheckAddMeByPhone(ctx: Context, account: Int) {
 
-        ConnectionsManager.getInstance(account).sendRequest(TL_account.getPrivacy().apply {
+        ConnectionsManager.getInstance(account).sendRequest(TLMethod_account_getPrivacy().apply {
 
-            key = TLRPC.TL_inputPrivacyKeyAddedByPhone()
+            key = TLGen_InputPrivacyKey.inputPrivacyKeyAddedByPhone
 
         }, { response, _ ->
 
-            if (response is TL_account.privacyRules) {
+            if (response is TLGen_account_PrivacyRules) {
 
                 if (response.rules.isEmpty()) {
 
@@ -100,7 +101,7 @@ object PrivacyUtil {
 
                     response.rules.forEach {
 
-                        if (it is TLRPC.TL_privacyValueAllowAll) {
+                        if (it is TLGen_PrivacyRule_privacyValueAllowAll) {
 
                             showPrivacyAlert(ctx, account, 1)
 
@@ -120,13 +121,13 @@ object PrivacyUtil {
 
     private fun postCheckAllowP2p(ctx: Context, account: Int) {
 
-        ConnectionsManager.getInstance(account).sendRequest(TL_account.getPrivacy().apply {
+        ConnectionsManager.getInstance(account).sendRequest(TLMethod_account_getPrivacy().apply {
 
-            key = TLRPC.TL_inputPrivacyKeyPhoneP2P()
+            key = TLGen_InputPrivacyKey.inputPrivacyKeyPhoneP2P
 
         }, { response, _ ->
 
-            if (response is TL_account.privacyRules) {
+            if (response is TLGen_account_PrivacyRules) {
 
                 if (response.rules.isEmpty()) {
 
@@ -136,7 +137,7 @@ object PrivacyUtil {
 
                     response.rules.forEach {
 
-                        if (it is TLRPC.TL_privacyValueAllowAll) {
+                        if (it is TLGen_PrivacyRule_privacyValueAllowAll) {
 
                             showPrivacyAlert(ctx, account, 2)
 
@@ -156,9 +157,9 @@ object PrivacyUtil {
 
     private fun postCheckAllow2fa(ctx: Context, account: Int) {
 
-        ConnectionsManager.getInstance(account).sendRequest(TL_account.Password(), { response, _ ->
+        ConnectionsManager.getInstance(account).sendRequest(TLMethod_account_getPassword(), { response, _ ->
 
-            if (response is TL_account.Password) {
+            if (response is TLGen_account_Password) {
 
                 if (!response.has_password) {
 
@@ -185,21 +186,21 @@ object PrivacyUtil {
 
         builder.setPositiveButton(LocaleController.getString(R.string.ApplySuggestion)) { _, _ ->
 
-            ConnectionsManager.getInstance(account).sendRequest(TL_account.setPrivacy().apply {
+            ConnectionsManager.getInstance(account).sendRequest(TLMethod_account_setPrivacy().apply {
 
                 key = when (type) {
 
-                    0 -> TLRPC.TL_inputPrivacyKeyPhoneNumber()
-                    1 -> TLRPC.TL_inputPrivacyKeyAddedByPhone()
-                    else -> TLRPC.TL_inputPrivacyKeyPhoneP2P()
+                    0 -> TLGen_InputPrivacyKey.inputPrivacyKeyPhoneNumber
+                    1 -> TLGen_InputPrivacyKey.inputPrivacyKeyAddedByPhone
+                    else -> TLGen_InputPrivacyKey.inputPrivacyKeyPhoneP2P
 
                 }
 
                 rules = arrayListOf(when (type) {
 
-                    0 -> TLRPC.TL_inputPrivacyValueDisallowAll()
-                    1 -> TLRPC.TL_inputPrivacyValueAllowContacts()
-                    else -> TLRPC.TL_inputPrivacyValueDisallowAll()
+                    0 -> TLGen_InputPrivacyRule_inputPrivacyValueDisallowAll()
+                    1 -> TLGen_InputPrivacyRule_inputPrivacyValueAllowContacts()
+                    else -> TLGen_InputPrivacyRule_inputPrivacyValueDisallowAll()
 
                 })
 
@@ -230,7 +231,7 @@ object PrivacyUtil {
 
     }
 
-    private fun show2faAlert(ctx: Context, account: Int, password: TL_account.Password) {
+    private fun show2faAlert(ctx: Context, account: Int, password: TLGen_account_Password) {
 
         val builder = AlertDialog.Builder(ctx)
 

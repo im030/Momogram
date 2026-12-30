@@ -520,8 +520,6 @@ public class SpoilerEffect extends Drawable {
             View v = mParent;
             if (v.getParent() != null && invalidateParent) {
                 ((View) v.getParent()).invalidate();
-            } else if (v instanceof BaseCell) {
-                ((BaseCell) v).invalidateLite();
             } else if (v != null) {
                 v.invalidate();
             }

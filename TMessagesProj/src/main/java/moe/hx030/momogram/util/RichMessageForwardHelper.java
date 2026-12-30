@@ -14,6 +14,7 @@ import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.Utilities;
 import org.telegram.tgnet.TLObject;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.tgnet.tl.TL_iv;
 import org.telegram.tgnet.tl.TL_keyboard;
 
@@ -46,7 +47,7 @@ public class RichMessageForwardHelper {
             if (message == null || message.messageOwner == null || message.messageOwner.rich_message == null) {
                 return false;
             }
-            TL_iv.RichMessage richMessage = message.messageOwner.rich_message;
+            TLGen_RichMessage richMessage = message.messageOwner.rich_message;
             boolean hasMedia = (richMessage.photos != null && !richMessage.photos.isEmpty())
                     || (richMessage.documents != null && !richMessage.documents.isEmpty());
             if (hasMedia && ++mediaCount > 1) {
@@ -78,7 +79,7 @@ public class RichMessageForwardHelper {
         return anySent;
     }
 
-    private static boolean sendSingleRichMessage(int account, TL_iv.RichMessage richMessage, long peer, boolean notify,
+    private static boolean sendSingleRichMessage(int account, TLGen_RichMessage richMessage, long peer, boolean notify,
                                                  int scheduleDate, int scheduleRepeatPeriod, MessageObject replyToTopMsg,
                                                  long monoForumPeer, SendMessageChatArguments chatArguments,
                                                  MessageSuggestionParams suggestionParams) {
@@ -261,7 +262,7 @@ public class RichMessageForwardHelper {
         }
     }
 
-    private static ArrayList<MediaItem> collectMedia(int account, TL_iv.RichMessage richMessage) {
+    private static ArrayList<MediaItem> collectMedia(int account, TLGen_RichMessage richMessage) {
         ArrayList<MediaItem> items = new ArrayList<>();
         if (richMessage == null) {
             return items;
@@ -285,7 +286,7 @@ public class RichMessageForwardHelper {
         return items;
     }
 
-    private static FormattedText toFormattedText(TL_iv.RichMessage richMessage) {
+    private static FormattedText toFormattedText(TLGen_RichMessage richMessage) {
         if (richMessage == null) {
             return new FormattedText("", new ArrayList<>());
         }
@@ -388,7 +389,7 @@ public class RichMessageForwardHelper {
         } else if (block instanceof TL_iv.pageBlockThinking) {
             appendQuote(out, formatText(block.text), null, false);
         } else if (block instanceof TL_iv.pageBlockChannel) {
-            TLRPC.Chat channel = ((TL_iv.pageBlockChannel) block).channel;
+            TLGen_Chat channel = ((TL_iv.pageBlockChannel) block).channel;
             if (channel != null) {
                 out.append(channel.title);
                 out.blankLine();
@@ -437,14 +438,14 @@ public class RichMessageForwardHelper {
             return;
         }
         for (int i = 0; i < block.items.size(); i++) {
-            TL_iv.PageListItem item = block.items.get(i);
+            TLGen_PageListItem item = block.items.get(i);
             if (item == null) {
                 continue;
             }
-            FormattedText text = item instanceof TL_iv.TL_pageListItemText
-                    ? formatText(((TL_iv.TL_pageListItemText) item).text)
-                    : item instanceof TL_iv.TL_pageListItemBlocks
-                    ? formatBlocks(((TL_iv.TL_pageListItemBlocks) item).blocks)
+            FormattedText text = item instanceof TLGen_PageListItem_pageListItemText
+                    ? formatText(((TLGen_PageListItem_pageListItemText) item).text)
+                    : item instanceof TLGen_PageListItem_pageListItemBlocks
+                    ? formatBlocks(((TLGen_PageListItem_pageListItemBlocks) item).blocks)
                     : null;
             if (text == null || text.length() == 0) {
                 continue;
@@ -461,14 +462,14 @@ public class RichMessageForwardHelper {
         }
         int number = block.start > 0 ? block.start : 1;
         for (int i = 0; i < block.items.size(); i++) {
-            TL_iv.PageListOrderedItem item = block.items.get(i);
+            TLGen_PageListOrderedItem item = block.items.get(i);
             if (item == null) {
                 continue;
             }
-            FormattedText text = item instanceof TL_iv.TL_pageListOrderedItemText
-                    ? formatText(((TL_iv.TL_pageListOrderedItemText) item).text)
-                    : item instanceof TL_iv.TL_pageListOrderedItemBlocks
-                    ? formatBlocks(((TL_iv.TL_pageListOrderedItemBlocks) item).blocks)
+            FormattedText text = item instanceof TLGen_PageListOrderedItem_pageListOrderedItemText
+                    ? formatText(((TLGen_PageListOrderedItem_pageListOrderedItemText) item).text)
+                    : item instanceof TLGen_PageListOrderedItem_pageListOrderedItemBlocks
+                    ? formatBlocks(((TLGen_PageListOrderedItem_pageListOrderedItemBlocks) item).blocks)
                     : null;
             if (text == null || text.length() == 0) {
                 continue;
@@ -550,7 +551,7 @@ public class RichMessageForwardHelper {
         }
         int columns = 0;
         for (int i = 0; i < block.rows.size(); i++) {
-            TL_iv.pageTableRow row = block.rows.get(i);
+            TLGen_PageTableRow row = block.rows.get(i);
             if (row != null && row.cells != null) {
                 columns = Math.max(columns, row.cells.size());
             }
@@ -560,12 +561,12 @@ public class RichMessageForwardHelper {
             return;
         }
         for (int i = 0; i < block.rows.size(); i++) {
-            TL_iv.pageTableRow row = block.rows.get(i);
+            TLGen_PageTableRow row = block.rows.get(i);
             out.append('|');
             for (int j = 0; j < columns; j++) {
                 out.append(' ');
                 if (row != null && row.cells != null && j < row.cells.size()) {
-                    TL_iv.pageTableCell cell = row.cells.get(j);
+                    TLGen_PageTableCell cell = row.cells.get(j);
                     FormattedText cellText = formatText(cell == null ? null : cell.text);
                     if (cellText.text.indexOf('\n') >= 0 || cellText.text.indexOf('\r') >= 0) {
                         cellText = new FormattedText(cellText.text.replace('\n', ' ').replace('\r', ' '), cellText.entities);
@@ -617,7 +618,7 @@ public class RichMessageForwardHelper {
             return;
         }
         for (int i = 0; i < block.articles.size(); i++) {
-            TL_iv.pageRelatedArticle article = block.articles.get(i);
+            TLGen_PageRelatedArticle article = block.articles.get(i);
             if (article == null) {
                 continue;
             }
@@ -669,7 +670,7 @@ public class RichMessageForwardHelper {
         appendCaption(out, block.caption);
     }
 
-    private static void appendMediaGroup(TextBuilder out, List<TL_iv.PageBlock> items, TL_iv.PageCaption caption) {
+    private static void appendMediaGroup(TextBuilder out, List<TL_iv.PageBlock> items, TLGen_PageCaption caption) {
         if (items != null) {
             for (int i = 0; i < items.size(); i++) {
                 appendBlock(out, items.get(i));
@@ -699,7 +700,7 @@ public class RichMessageForwardHelper {
         }
     }
 
-    private static void appendCaption(TextBuilder out, TL_iv.PageCaption caption) {
+    private static void appendCaption(TextBuilder out, TLGen_PageCaption caption) {
         if (caption == null) {
             return;
         }

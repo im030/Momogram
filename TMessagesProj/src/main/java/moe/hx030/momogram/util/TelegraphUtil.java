@@ -15,6 +15,7 @@ import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.Utilities;
 import org.telegram.tgnet.TLObject;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.tgnet.tl.TL_iv;
 import org.telegram.tgnet.tl.TL_keyboard;
 import org.telegram.ui.iv.RichTextStyle;
@@ -68,14 +69,14 @@ public class TelegraphUtil {
     }
 
     /** Mirror the current instant view page (webPage.cached_page) to telegra.ph. */
-    public static void mirrorPage(TLRPC.WebPage webPage, int account, Progress progress, Result result) {
+    public static void mirrorPage(TLGen_WebPage webPage, int account, Progress progress, Result result) {
         if (webPage == null || webPage.cached_page == null ||
                 webPage.cached_page.blocks == null || webPage.cached_page.blocks.isEmpty()) {
             if (result != null) result.onResult(null, "empty");
             return;
         }
         final String title = resolveTitle(webPage);
-        final TL_iv.Page page = webPage.cached_page;
+        final TLGen_Page page = webPage.cached_page;
         new Thread(() -> {
             try {
                 Log.d("030-telegraph", "mirror: start");
@@ -151,7 +152,7 @@ public class TelegraphUtil {
         }).start();
     }
 
-    private static String resolveTitle(TLRPC.WebPage webPage) {
+    private static String resolveTitle(TLGen_WebPage webPage) {
         if (!TextUtils.isEmpty(webPage.title)) return webPage.title;
         if (!TextUtils.isEmpty(webPage.display_url)) return webPage.display_url;
         if (!TextUtils.isEmpty(webPage.url)) return webPage.url;
@@ -166,7 +167,7 @@ public class TelegraphUtil {
                 : LocaleController.getString(R.string.TelegraphStepUploadingFile);
     }
 
-    public static int countUncachedMedia(TLRPC.WebPage webPage, int account) {
+    public static int countUncachedMedia(TLGen_WebPage webPage, int account) {
         if (webPage == null || webPage.cached_page == null || webPage.cached_page.blocks == null) return 0;
         FileLoader fileLoader = FileLoader.getInstance(account);
         LinkedHashMap<String, ArrayList<TLObject>> media = new LinkedHashMap<>();
@@ -181,7 +182,7 @@ public class TelegraphUtil {
         return uncached;
     }
 
-    private static void collectMedia(ArrayList<TL_iv.PageBlock> blocks, TLRPC.WebPage webPage,
+    private static void collectMedia(ArrayList<TL_iv.PageBlock> blocks, TLGen_WebPage webPage,
                                      LinkedHashMap<String, ArrayList<TLObject>> media) {
         if (blocks == null) return;
         for (TL_iv.PageBlock block : blocks) {
@@ -213,11 +214,11 @@ public class TelegraphUtil {
         }
     }
 
-    private static void addDocumentCandidate(long id, TLRPC.WebPage webPage,
+    private static void addDocumentCandidate(long id, TLGen_WebPage webPage,
                                              LinkedHashMap<String, ArrayList<TLObject>> media) {
         String key = "doc:" + id;
         if (media.containsKey(key)) return;
-        TL_iv.Page page = webPage.cached_page;
+        TLGen_Page page = webPage.cached_page;
         if (page == null || page.documents == null) return;
         for (TLRPC.Document document : page.documents) {
             if (document != null && document.id == id) {
@@ -229,7 +230,7 @@ public class TelegraphUtil {
         }
     }
 
-    private static void addPhotoCandidates(long id, TLRPC.WebPage webPage,
+    private static void addPhotoCandidates(long id, TLGen_WebPage webPage,
                                            LinkedHashMap<String, ArrayList<TLObject>> media) {
         String key = "photo:" + id;
         if (media.containsKey(key)) return;
@@ -238,7 +239,7 @@ public class TelegraphUtil {
         if (webPage.photo != null && webPage.photo.id == id) {
             photo = webPage.photo;
         } else {
-            TL_iv.Page page = webPage.cached_page;
+            TLGen_Page page = webPage.cached_page;
             if (page != null && page.photos != null) {
                 for (TLRPC.Photo candidate : page.photos) {
                     if (candidate != null && candidate.id == id) {
@@ -550,7 +551,7 @@ public class TelegraphUtil {
         }
 
         if (block instanceof TL_iv.pageBlockChannel) {
-            TLRPC.Chat channel = ((TL_iv.pageBlockChannel) block).channel;
+            TLGen_Chat channel = ((TL_iv.pageBlockChannel) block).channel;
             if (channel == null || TextUtils.isEmpty(channel.title)) return null;
             return element("p", null, new JSONArray(channel.title));
         }
@@ -580,7 +581,7 @@ public class TelegraphUtil {
             JSONArray titleNodes = inlineToNodes(related.title);
             if (titleNodes.length() > 0) children.put(element("p", null, titleNodes));
             if (related.articles != null) {
-                for (TL_iv.pageRelatedArticle article : related.articles) {
+                for (TLGen_PageRelatedArticle article : related.articles) {
                     if (article == null || TextUtils.isEmpty(article.url)) continue;
                     String label = !TextUtils.isEmpty(article.title) ? article.title : article.url;
                     JSONObject attrs = new JSONObject();
@@ -609,7 +610,7 @@ public class TelegraphUtil {
             JSONArray titleNodes = inlineToNodes(table.title);
             if (titleNodes.length() > 0) children.put(element("p", null, titleNodes));
             if (table.rows != null) {
-                for (TL_iv.pageTableRow row : table.rows) {
+                for (TLGen_PageTableRow row : table.rows) {
                     if (row.cells == null || row.cells.isEmpty()) continue;
                     StringBuilder line = new StringBuilder();
                     for (int c = 0; c < row.cells.size(); c++) {
@@ -650,15 +651,15 @@ public class TelegraphUtil {
         return (slash >= 0 && slash < url.length() - 1) ? url.substring(slash + 1) : url;
     }
 
-    private static JSONArray listItems(java.util.ArrayList<TL_iv.PageListItem> items, HashMap<String, String> mediaMap) throws JSONException {
+    private static JSONArray listItems(java.util.ArrayList<TLGen_PageListItem> items, HashMap<String, String> mediaMap) throws JSONException {
         JSONArray out = new JSONArray();
         if (items == null) return out;
-        for (TL_iv.PageListItem item : items) {
+        for (TLGen_PageListItem item : items) {
             JSONArray children = new JSONArray();
-            if (item instanceof TL_iv.TL_pageListItemText) {
-                children = inlineToNodes(((TL_iv.TL_pageListItemText) item).text);
-            } else if (item instanceof TL_iv.TL_pageListItemBlocks) {
-                children = blocksToNodes(((TL_iv.TL_pageListItemBlocks) item).blocks, mediaMap);
+            if (item instanceof TLGen_PageListItem_pageListItemText) {
+                children = inlineToNodes(((TLGen_PageListItem_pageListItemText) item).text);
+            } else if (item instanceof TLGen_PageListItem_pageListItemBlocks) {
+                children = blocksToNodes(((TLGen_PageListItem_pageListItemBlocks) item).blocks, mediaMap);
             }
             if (children.length() == 0) continue;
             out.put(element("li", null, children));
@@ -669,12 +670,12 @@ public class TelegraphUtil {
     private static JSONArray orderedListItems(TL_iv.pageBlockOrderedList list, HashMap<String, String> mediaMap) throws JSONException {
         JSONArray out = new JSONArray();
         if (list.items == null) return out;
-        for (TL_iv.PageListOrderedItem item : list.items) {
+        for (TLGen_PageListOrderedItem item : list.items) {
             JSONArray children = new JSONArray();
-            if (item instanceof TL_iv.TL_pageListOrderedItemText) {
-                children = inlineToNodes(((TL_iv.TL_pageListOrderedItemText) item).text);
-            } else if (item instanceof TL_iv.TL_pageListOrderedItemBlocks) {
-                children = blocksToNodes(((TL_iv.TL_pageListOrderedItemBlocks) item).blocks, mediaMap);
+            if (item instanceof TLGen_PageListOrderedItem_pageListOrderedItemText) {
+                children = inlineToNodes(((TLGen_PageListOrderedItem_pageListOrderedItemText) item).text);
+            } else if (item instanceof TLGen_PageListOrderedItem_pageListOrderedItemBlocks) {
+                children = blocksToNodes(((TLGen_PageListOrderedItem_pageListOrderedItemBlocks) item).blocks, mediaMap);
             }
             if (children.length() == 0) continue;
             out.put(element("li", null, children));
@@ -692,7 +693,7 @@ public class TelegraphUtil {
         return out;
     }
 
-    private static void appendCaption(JSONArray children, TL_iv.PageCaption caption) throws JSONException {
+    private static void appendCaption(JSONArray children, TLGen_PageCaption caption) throws JSONException {
         if (caption == null) return;
         JSONArray combined = new JSONArray();
         JSONArray text = inlineToNodes(caption.text);
@@ -862,7 +863,7 @@ public class TelegraphUtil {
 
     private static String shortNameFor(int account) {
         try {
-            TLRPC.User user = UserConfig.getInstance(account).getCurrentUser();
+            TLGen_User user = UserConfig.getInstance(account).getCurrentUser();
             if (user != null) {
                 String name = user.username;
                 if (TextUtils.isEmpty(name)) name = user.first_name;
@@ -881,7 +882,7 @@ public class TelegraphUtil {
         if (MomoConfig.postToTelegraphAnonymously.Bool()) return "Shared via Momogram";
         String name = null;
         try {
-            TLRPC.User user = UserConfig.getInstance(account).getCurrentUser();
+            TLGen_User user = UserConfig.getInstance(account).getCurrentUser();
             if (user != null) name = user.first_name;
         } catch (Throwable ignored) {
         }
@@ -891,7 +892,7 @@ public class TelegraphUtil {
 
     private static String authorNameFor(int account) {
         try {
-            TLRPC.User user = UserConfig.getInstance(account).getCurrentUser();
+            TLGen_User user = UserConfig.getInstance(account).getCurrentUser();
             if (user != null) {
                 if (!TextUtils.isEmpty(user.first_name)) return user.first_name;
                 if (!TextUtils.isEmpty(user.username)) return user.username;

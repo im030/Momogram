@@ -16,6 +16,7 @@ import org.telegram.messenger.ApplicationLoader
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.R
 import org.telegram.tgnet.TLRPC
+import org.telegram.tlgen.TLGen_User
 import org.telegram.ui.ActionBar.AlertDialog
 import org.telegram.ui.Components.EditTextBoldCursor
 import org.telegram.ui.Components.NumberPicker
@@ -357,7 +358,7 @@ object AlertUtil {
     }
 
     @JvmStatic
-    fun showSecretChatConfirmation(user: TLRPC.User?, accept: Runnable) {
+    fun showSecretChatConfirmation(user: TLGen_User?, accept: Runnable) {
         val fragment = LaunchActivity.getSafeLastFragment()
         val context = fragment.parentActivity
         val userButton = FrameLayout(context)

@@ -14,6 +14,7 @@ import org.telegram.messenger.TranslateController
 import org.telegram.tgnet.ConnectionsManager
 import org.telegram.tgnet.TLObject
 import org.telegram.tgnet.TLRPC
+import org.telegram.tlgen.*
 import org.telegram.ui.ChatActivity
 import org.telegram.ui.Components.Bulletin
 import org.telegram.ui.Components.TranslateAlert2
@@ -515,7 +516,7 @@ interface Translator {
                 return
             }
 
-            val req: TLRPC.TL_messages_translateText = TLRPC.TL_messages_translateText()
+            val req: TLMethod_messages_translateText = TLMethod_messages_translateText()
             val textWithEntities: TLRPC.TL_textWithEntities = TLRPC.TL_textWithEntities()
             textWithEntities.text = text.toString()
             req.flags = req.flags or 2
@@ -526,13 +527,13 @@ interface Translator {
             ) { res: TLObject?, err: TLRPC.TL_error? ->
                 AndroidUtilities.runOnUIThread {
                     transReqId = null
-                    if (res != null && (res is TLRPC.TL_messages_translateResult &&
-                                !(res as TLRPC.TL_messages_translateResult).result.isEmpty()) &&
-                        (res as TLRPC.TL_messages_translateResult).result.get(0) != null &&
-                        ((res as TLRPC.TL_messages_translateResult).result.get(0).text != null)
+                    if (res != null && (res is TLGen_messages_TranslatedText &&
+                                !(res as TLGen_messages_TranslatedText).result.isEmpty()) &&
+                        (res as TLGen_messages_TranslatedText).result.get(0) != null &&
+                        ((res as TLGen_messages_TranslatedText).result.get(0).text != null)
                     ) {
                         val processedText: TLRPC.TL_textWithEntities = TranslateAlert2.preprocess(
-                            textWithEntities, (res as TLRPC.TL_messages_translateResult).result.get(0))
+                            textWithEntities, (res as TLGen_messages_TranslatedText).result.get(0))
                         val translated: CharSequence? = SpannableStringBuilder.valueOf(processedText.text)
                         MessageObject.addEntitiesToText(
                             translated,

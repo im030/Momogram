@@ -23,7 +23,7 @@ import org.telegram.messenger.Utilities;
 import org.telegram.tgnet.ConnectionsManager;
 import org.telegram.tgnet.TLObject;
 import org.telegram.tgnet.TLRPC;
-import org.telegram.tgnet.tl.TL_communities;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.Components.BulletinFactory;
 import org.telegram.ui.LaunchActivity;
@@ -84,7 +84,7 @@ public class ModUtil {
             });
             grp.forEach((currentAccount, chatIds) -> {
                 MemberRequestsController controller = MemberRequestsController.getInstance(currentAccount);
-                LongSparseArray<TLRPC.User> users = new LongSparseArray<>();
+                LongSparseArray<TLGen_User> users = new LongSparseArray<>();
                 for (long chatId : chatIds) {
                     getAllImporters(currentAccount, controller, chatId, users, null);
                 }
@@ -94,8 +94,8 @@ public class ModUtil {
         AndroidUtilities.runOnUIThread(() -> ModUtil.filterJoinRequestsJob(true), 30*60*1000);
     }
 
-    public static int getAllImporters(int currentAccount, MemberRequestsController controller, long chatId, LongSparseArray<TLRPC.User> users, TLRPC.TL_chatInviteImporter last) {
-        TLRPC.Chat chat = MessagesController.getInstance(currentAccount).getChat(chatId);
+    public static int getAllImporters(int currentAccount, MemberRequestsController controller, long chatId, LongSparseArray<TLGen_User> users, TLGen_ChatInviteImporter last) {
+        TLGen_Chat chat = MessagesController.getInstance(currentAccount).getChat(chatId);
         String title = (chat == null ? "''" : chat.title);
         Log.d("030-mod", String.format(Locale.US, "filterJoinRequestsJob: getAllImporters: acc=%d chat=%s(%d)",
                 currentAccount, title, chatId));
@@ -111,7 +111,7 @@ public class ModUtil {
                 }
                 return;
             }
-            TLRPC.TL_messages_chatInviteImporters importers = (TLRPC.TL_messages_chatInviteImporters) response;
+            TLGen_messages_ChatInviteImporters importers = (TLGen_messages_ChatInviteImporters) response;
             int origCount = importers.count;
 
             if (importers.count == 0 || importers.importers.isEmpty())
@@ -119,7 +119,7 @@ public class ModUtil {
 
             filterJoinRequests(currentAccount, chatId, importers);
             int newCount = importers.count;
-            TLRPC.TL_chatInviteImporter newLast = (newCount == 0 || importers.importers.isEmpty()) ? null
+            TLGen_ChatInviteImporter newLast = (newCount == 0 || importers.importers.isEmpty()) ? null
                     : Collections.min(importers.importers, Comparator.comparingInt(x -> x.date));
             count.addAndGet(newCount - origCount);
             if (origCount >= MemberRequestsController.LIMIT) {
@@ -130,7 +130,7 @@ public class ModUtil {
         return count.get();
     }
 
-    public static TLRPC.TL_messages_chatInviteImporters filterJoinRequests(int currentAccount, long chatId, TLRPC.TL_messages_chatInviteImporters importers) {
+    public static TLGen_messages_ChatInviteImporters filterJoinRequests(int currentAccount, long chatId, TLGen_messages_ChatInviteImporters importers) {
         if (importers == null || !MomoConfig.autoDismissJoinReq.Bool()) {
             Log.d("030-filterJoinReq", String.format("importers=%s autoDismiss=%s", importers != null , MomoConfig.autoDismissJoinReq.Bool()));
             return importers;
@@ -147,14 +147,14 @@ public class ModUtil {
         }
         Log.d("030-filterJoinReq", String.format("b4 | count=%d size=%d", importers.count, importers.importers.size()));
 
-        Map<Long, TLRPC.User> currentUsers = new HashMap<>(importers.users.size());
-        for (TLRPC.User u : importers.users) {
+        Map<Long, TLGen_User> currentUsers = new HashMap<>(importers.users.size());
+        for (TLGen_User u : importers.users) {
             currentUsers.put(u.id, u);
         }
 
-        final ArrayList<TLRPC.TL_chatInviteImporter> finalImporters = new ArrayList<>();
-        for (TLRPC.TL_chatInviteImporter i : importers.importers) {
-            TLRPC.User u = currentUsers.get(i.user_id);
+        final ArrayList<TLGen_ChatInviteImporter> finalImporters = new ArrayList<>();
+        for (TLGen_ChatInviteImporter i : importers.importers) {
+            TLGen_User u = currentUsers.get(i.user_id);
             switch (scanUser(currentAccount, chatId, u, i.about, dummy, regex, bio, useOpenCC)) {
                 case SCAN_PASS:
                     finalImporters.add(i);
@@ -185,13 +185,13 @@ public class ModUtil {
         return importers;
     }
 
-    public static int scanUser(int currentAccount, long chatId, TLRPC.User u, Consumer<Integer> callback) {
+    public static int scanUser(int currentAccount, long chatId, TLGen_User u, Consumer<Integer> callback) {
         if (u == null) return SCAN_PASS;
         final boolean bio = MomoConfig.autoDismissJoinReqBio.Bool();
         final boolean dummy = MomoConfig.autoDismissDummy.Bool();
         final boolean regex = MomoConfig.autoDismissRegexPattern != null;
         final boolean useOpenCC = MomoConfig.autoDismissNameUseOpenCC.Bool();
-        TLRPC.UserFull uf = MessagesController.getInstance(currentAccount).getUserFull(u.id);
+        TLGen_UserFull uf = MessagesController.getInstance(currentAccount).getUserFull(u.id);
         if (uf == null) {
             MessagesController.getInstance(currentAccount).loadFullUser(u, 0, true, (full) -> {
                 int res = scanUser(currentAccount, chatId, u, full.about, dummy, regex, bio, useOpenCC);
@@ -205,7 +205,7 @@ public class ModUtil {
         return r;
     }
 
-    public static int scanUser(int currentAccount, long chatId, TLRPC.User u, String bioStr, boolean dummy, boolean regex, boolean bio, boolean useOpenCC) {
+    public static int scanUser(int currentAccount, long chatId, TLGen_User u, String bioStr, boolean dummy, boolean regex, boolean bio, boolean useOpenCC) {
         if (u == null) return SCAN_PASS;
         if (dummy && TextUtils.isEmpty(u.username) && !ImageLocation.isUserHasPhoto(u)) {
             return SCAN_DISMISS;
@@ -218,8 +218,8 @@ public class ModUtil {
         }
     }
 
-    private static void dismissJoinRequest(int currentAccount, long chatId, TLRPC.TL_chatInviteImporter i, TLRPC.User u) {
-        TLRPC.TL_messages_hideChatJoinRequest req = new TLRPC.TL_messages_hideChatJoinRequest();
+    private static void dismissJoinRequest(int currentAccount, long chatId, TLGen_ChatInviteImporter i, TLGen_User u) {
+        TLMethod_messages_hideChatJoinRequest req = new TLMethod_messages_hideChatJoinRequest();
         req.approved = false;
         req.peer = MessagesController.getInstance(currentAccount).getInputPeer(-chatId);
         req.user_id = MessagesController.getInstance(currentAccount).getInputUser(u);
@@ -232,7 +232,7 @@ public class ModUtil {
     }
 
     public static void dismissAllJoinRequests(int currentAccount, long chatId) {
-        TLRPC.TL_messages_hideAllChatJoinRequests req = new TLRPC.TL_messages_hideAllChatJoinRequests();
+        TLMethod_messages_hideAllChatJoinRequests req = new TLMethod_messages_hideAllChatJoinRequests();
         req.approved = false;
         req.peer = MessagesController.getInstance(currentAccount).getInputPeer(-chatId);
         ConnectionsManager.getInstance(currentAccount).sendRequest(req, (response, error) -> {
@@ -247,14 +247,14 @@ public class ModUtil {
         AtomicInteger last = new AtomicInteger(0);
         MemberRequestsController.getInstance(currentAccount)
                 .getImporters(chatId, null, null, null, (obj, err) -> {
-                    TLRPC.TL_messages_chatInviteImporters importers = ((TLRPC.TL_messages_chatInviteImporters) obj);
-                    Map<Long, TLRPC.User> currentUsers = new HashMap<>(importers.users.size());
-                    for (TLRPC.User u : importers.users) {
+                    TLGen_messages_ChatInviteImporters importers = ((TLGen_messages_ChatInviteImporters) obj);
+                    Map<Long, TLGen_User> currentUsers = new HashMap<>(importers.users.size());
+                    for (TLGen_User u : importers.users) {
                         currentUsers.put(u.id, u);
                     }
 
-                    for (TLRPC.TL_chatInviteImporter i : importers.importers) {
-                        TLRPC.User u = currentUsers.get(i.user_id);
+                    for (TLGen_ChatInviteImporter i : importers.importers) {
+                        TLGen_User u = currentUsers.get(i.user_id);
                         if (u == null) continue;
                         if (bannedUserIds.contains(u.id)) continue;
                         bannedUserIds.add(u.id);
@@ -275,7 +275,7 @@ public class ModUtil {
                 });
     }
 
-    public static boolean maybeFilterChatSuggestion(int currentAccount, List<TL_communities.CommunityPeerRequest> reqs, BiConsumer<Long, Boolean> callback) {
+    public static boolean maybeFilterChatSuggestion(int currentAccount, List<TLGen_CommunityPeerRequest> reqs, BiConsumer<Long, Boolean> callback) {
         final int mode = MomoConfig.autoDismissSuggestedChats.Int();
         if (mode == MomoConfig.AUTO_DISMISS_DISABLED) return false;
         else if (mode == MomoConfig.AUTO_DISMISS_ALL) return true;
@@ -286,7 +286,7 @@ public class ModUtil {
         final boolean regex = MomoConfig.autoDismissRegexPattern != null;
         final boolean useOpenCC = MomoConfig.autoDismissNameUseOpenCC.Bool();
 
-        BiConsumer<TLRPC.User, TLRPC.ChatFull> handler = (user, chat) -> {
+        BiConsumer<TLGen_User, TLGen_ChatFull> handler = (user, chat) -> {
 
         };
 
@@ -298,9 +298,9 @@ public class ModUtil {
             long chatId = Math.abs(reqChatId);
 
 
-            TLRPC.User user = messagesController.getUser(req.requested_by);
-            TLRPC.Chat chat = messagesController.getChat(chatId);
-            TLRPC.ChatFull chatFull = messagesController.getChatFull(chatId);
+            TLGen_User user = messagesController.getUser(req.requested_by);
+            TLGen_Chat chat = messagesController.getChat(chatId);
+            TLGen_ChatFull chatFull = messagesController.getChatFull(chatId);
 
             if (user == null && chat == null) {
                 Log.w("030-filter", String.format("null user(%d) & chat(%d), skipping", req.requested_by, chatId));
@@ -317,7 +317,7 @@ public class ModUtil {
                     callback.accept(reqChatId, false);
                     return;
                 } else if (bio) {
-                    TLRPC.UserFull userFull = messagesController.getUserFull(req.requested_by);
+                    TLGen_UserFull userFull = messagesController.getUserFull(req.requested_by);
                     if (userFull == null) {
                         long finalReqChatId = reqChatId;
                         messagesController.loadFullUser(user, 0, true, u -> {
@@ -367,14 +367,14 @@ public class ModUtil {
         ApplicationLoader.applicationHandler.postDelayed(showStats, 1000);
     }
 
-    public static void bamHammer(int currentAccount, TLObject target, TLRPC.Chat currentChat, MessageObject selectedObject) {
+    public static void bamHammer(int currentAccount, TLObject target, TLGen_Chat currentChat, MessageObject selectedObject) {
         // ban
         if (target == null) {
             Log.e("030-mod", "no target");
             return;
         }
         if (currentChat == null) {
-            Log.e("030-mod", String.format("no chat for target %d", target instanceof TLRPC.User ? ((TLRPC.User) target).id : -1));
+            Log.e("030-mod", String.format("no chat for target %d", target instanceof TLGen_User ? ((TLGen_User) target).id : -1));
             return;
         }
         MessagesController.getInstance(currentAccount).banUserFromChat(currentChat.id, target, (r, e) -> {
@@ -384,12 +384,12 @@ public class ModUtil {
 
         // report
         if (selectedObject != null) {
-            TLRPC.TL_channels_reportSpam req = new TLRPC.TL_channels_reportSpam();
+            TLMethod_channels_reportSpam req = new TLMethod_channels_reportSpam();
             req.channel = MessagesController.getInputChannel(currentChat);
-            if (target instanceof TLRPC.User) {
-                req.participant = MessagesController.getInputPeer((TLRPC.User) target);
-            } else if (target instanceof TLRPC.Chat) {
-                req.participant = MessagesController.getInputPeer((TLRPC.Chat) target);
+            if (target instanceof TLGen_User) {
+                req.participant = MessagesController.getInputPeer((TLGen_User) target);
+            } else if (target instanceof TLGen_Chat) {
+                req.participant = MessagesController.getInputPeer((TLGen_Chat) target);
             }
             ArrayList<Integer> msgId = new ArrayList<>();
             msgId.add(selectedObject.getId());
@@ -401,19 +401,19 @@ public class ModUtil {
         }
 
         // delete all msgs + reactions
-        if (target instanceof TLRPC.User) {
+        if (target instanceof TLGen_User) {
             MessagesController.getInstance(currentAccount)
-                    .deleteUserChannelHistory(currentChat, (TLRPC.User) target, null, 0);
-        } else if (target instanceof TLRPC.Chat) {
+                    .deleteUserChannelHistory(currentChat, (TLGen_User) target, null, 0);
+        } else if (target instanceof TLGen_Chat) {
             MessagesController.getInstance(currentAccount)
-                    .deleteUserChannelHistory(currentChat, null, (TLRPC.Chat) target, 0);
+                    .deleteUserChannelHistory(currentChat, null, (TLGen_Chat) target, 0);
         }
-        if (target instanceof TLRPC.User) {
+        if (target instanceof TLGen_User) {
             MessagesController.getInstance(currentAccount)
-                    .deleteUserChannelAllReactions(currentChat, (TLRPC.User) target, null);
-        } else if (target instanceof TLRPC.Chat) {
+                    .deleteUserChannelAllReactions(currentChat, (TLGen_User) target, null);
+        } else if (target instanceof TLGen_Chat) {
             MessagesController.getInstance(currentAccount)
-                    .deleteUserChannelAllReactions(currentChat, null, (TLRPC.Chat) target);
+                    .deleteUserChannelAllReactions(currentChat, null, (TLGen_Chat) target);
         }
     }
 }

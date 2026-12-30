@@ -12,7 +12,7 @@ import org.telegram.messenger.SharedConfig;
 import org.telegram.messenger.UserConfig;
 import org.telegram.tgnet.ConnectionsManager;
 import org.telegram.tgnet.TLRPC;
-import org.telegram.tgnet.tl.TL_account;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.LaunchActivity;
 import org.telegram.ui.SessionsActivity;
@@ -41,7 +41,7 @@ public class SessionsUtil {
 
     private static CountDownLatch checking = new CountDownLatch(0);
     private static final ConcurrentHashMap<Integer, String> knownClientNames = new ConcurrentHashMap<>();
-    private static final ConcurrentHashMap<Integer, ArrayList<TLRPC.TL_authorization>> sessionMap = new ConcurrentHashMap<>();
+    private static final ConcurrentHashMap<Integer, ArrayList<TLGen_Authorization>> sessionMap = new ConcurrentHashMap<>();
     private static ArrayList<Integer> warnedClients = new ArrayList<>();
     private static boolean shownWarning = false;
 
@@ -69,7 +69,7 @@ public class SessionsUtil {
             for (MaliciousSessions warn : warnings) {
                 if (warn.account() == currentAccount) hasWarningForCurrentAccount = true;
                 long uid = UserConfig.getInstance(warn.account).getClientUserId();
-                TLRPC.User user = MessagesController.getInstance(warn.account).getUser(uid);
+                TLGen_User user = MessagesController.getInstance(warn.account).getUser(uid);
                 if (showNames) msg.append("\n").append(user.first_name).append(":\n");
                 else msg.append("\n");
                 for (SessionsUtil.MaliciousClient client : warn.clients()) {
@@ -138,11 +138,11 @@ public class SessionsUtil {
 
         ArrayList<MaliciousSessions> warnings = new ArrayList<>();
         getWarnedClientIds();
-        for (Map.Entry<Integer, ArrayList<TLRPC.TL_authorization>> e : sessionMap.entrySet()) {
+        for (Map.Entry<Integer, ArrayList<TLGen_Authorization>> e : sessionMap.entrySet()) {
             int acc = e.getKey();
             HashSet<Integer> added = new HashSet<>();
             ArrayList<MaliciousClient> clients = null;
-            for (TLRPC.TL_authorization auth : e.getValue()) {
+            for (TLGen_Authorization auth : e.getValue()) {
                 String name = knownClientNames.get(auth.api_id);
 
                 Log.d(TAG, String.format("acc %d - %d %s %s, official=%s", acc, auth.api_id, auth.app_name, auth.app_version, auth.official_app));
@@ -181,18 +181,18 @@ public class SessionsUtil {
     }
 
     private static void checkSessions(int currentAccount) {
-        TL_account.getAuthorizations req = new TL_account.getAuthorizations();
+        TLMethod_account_getAuthorizations req = new TLMethod_account_getAuthorizations();
 
         ConnectionsManager.getInstance(currentAccount).sendRequest(req, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
             if (error == null) {
-                TL_account.authorizations res = (TL_account.authorizations) response;
-                ArrayList<TLRPC.TL_authorization> list = sessionMap.get(currentAccount);
+                TLGen_account_Authorizations res = (TLGen_account_Authorizations) response;
+                ArrayList<TLGen_Authorization> list = sessionMap.get(currentAccount);
                 if (list == null) list = new ArrayList<>();
                 else list.clear();
                 list.addAll(res.authorizations);
                 sessionMap.put(currentAccount, list);
             } else {
-                ArrayList<TLRPC.TL_authorization> list = sessionMap.get(currentAccount);
+                ArrayList<TLGen_Authorization> list = sessionMap.get(currentAccount);
                 if (list != null) list.clear();
             }
             checking.countDown();
@@ -251,7 +251,7 @@ public class SessionsUtil {
             if (allSessions == null) continue;
             for (var authorization : allSessions) {
                 if (!authorization.current && targetApiIds.contains(authorization.api_id)) {
-                    TL_account.resetAuthorization req = new TL_account.resetAuthorization();
+                    TLMethod_account_resetAuthorization req = new TLMethod_account_resetAuthorization();
                     req.hash = authorization.hash;
                     final String targetAppName = authorization.app_name;
                     ConnectionsManager.getInstance(s.account).sendRequest(req, (response, error) -> AndroidUtilities.runOnUIThread(() -> {

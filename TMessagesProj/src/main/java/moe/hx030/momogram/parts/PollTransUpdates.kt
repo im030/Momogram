@@ -3,11 +3,12 @@ package moe.hx030.momogram.parts
 import org.telegram.messenger.MessageObject
 import org.telegram.messenger.TranslateController
 import org.telegram.tgnet.TLRPC
+import org.telegram.tlgen.*
 import moe.hx030.momogram.MomoConfig
 import moe.hx030.momogram.transtale.TranslateDb
 import moe.hx030.momogram.transtale.code2Locale
 
-fun postPollTrans(messageObject: MessageObject, media: TLRPC.TL_messageMediaPoll, poll: TLRPC.TL_poll) {
+fun postPollTrans(messageObject: MessageObject, media: TLRPC.TL_messageMediaPoll, poll: TLGen_Poll) {
     messageObject.translated = true
     poll.translatedQuestion = media.poll.translatedQuestion
     poll.answers.forEach { answer ->
