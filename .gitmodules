@@ -9,12 +9,12 @@
 [submodule "TMessagesProj/jni/dav1d"]
 	path = TMessagesProj/jni/third_party/dav1d
 	url = https://code.videolan.org/videolan/dav1d
-	branch = 1.5.4
+	branch = 1.5.5
 [submodule "TMessagesProj/jni/third_party/ffmpeg"]
 	path = TMessagesProj/jni/third_party/ffmpeg
 	url = https://github.com/FFmpeg/FFmpeg.git
 	ignore = dirty
-	branch = n8.1.2-30-g45f1910444
+	branch = n9.1-63-g97bfcd7fe3
 [submodule "TMessagesProj/lib/jlatexmath"]
 	path = TMessagesProj_Modules/jlatexmath
 	url = https://github.com/dkaraush/jlatexmath-android.git

@@ -169,7 +169,7 @@ jobs:
         run: |
           git submodule status TMessagesProj/jni/tlottie > tlottie_status
           git submodule status TMessagesProj/jni/tinyasr > tinyasr_status
-          git submodule status TMessagesProj/jni/tinylid > tinylid_status
+          git submodule status TMessagesProj/jni/third_party/libprisma > prisma_status
           git submodule status TMessagesProj/jni/mtproto-engine > mp_status
           git submodule status TMessagesProj/jni/twidget/twidget > twidget_status
           git submodule status TMessagesProj/jni/twidget/widget-sandbox > widget_sb_status
@@ -183,7 +183,7 @@ jobs:
             TMessagesProj/jni/prebuild/lib/armeabi-v7a/libtgrust.a
             TMessagesProj/jni/prebuild/lib/x86/libtgrust.a
             TMessagesProj/jni/prebuild/lib/x86_64/libtgrust.a
-          key: ${{ hashFiles('tlottie_status', 'tinyasr_status', 'tinylid_status', 'mp_status', 'twidget_status', 'widget_sb_status', 'twidget_client_status') }}
+          key: ${{ hashFiles('tlottie_status', 'tinyasr_status', 'prisma_status', 'mp_status', 'twidget_status', 'widget_sb_status', 'twidget_client_status') }}
       - name: Setup Android SDK Tools
         uses: android-actions/setup-android@v3
         if: steps.cache.outputs.cache-hit != 'true'
@@ -528,7 +528,6 @@ jobs:
           git submodule status TMessagesProj/jni/twidget/widget-sandbox > widget_sb_status
           git ls-files -s -- TMessagesProj/jni/twidget/rust TMessagesProj/jni/twidget/client > twidget_client_status
           git submodule status TMessagesProj/jni/tinyasr > tinyasr_status
-          git submodule status TMessagesProj/jni/tinylid > tinylid_status
           git submodule status TMessagesProj/jni/mtproto-engine > mp_status
       - name: Generate Native Cache Hash
         id: native-hash
@@ -541,7 +540,7 @@ jobs:
                 openh264_status boringssl_status tdlib_status \
                 tlottie_status we_status prisma_status \
                 sqlite_status nova_status tinyasr_status \
-                tinylid_status mp_status twidget_status \
+                mp_status twidget_status \
                 widget_sb_status
             } | sha256sum | cut -d' ' -f1
           )
@@ -608,7 +607,7 @@ jobs:
             TMessagesProj/jni/prebuild/lib/armeabi-v7a/libtgrust.a
             TMessagesProj/jni/prebuild/lib/x86/libtgrust.a
             TMessagesProj/jni/prebuild/lib/x86_64/libtgrust.a
-          key: ${{ hashFiles('tlottie_status', 'tinyasr_status', 'tinylid_status', 'mp_status', 'twidget_status', 'widget_sb_status', 'twidget_client_status') }}
+          key: ${{ hashFiles('tlottie_status', 'tinyasr_status', 'prisma_status', 'mp_status', 'twidget_status', 'widget_sb_status', 'twidget_client_status') }}
       - name: openh264 Cache
         uses: actions/cache@v5
         if: steps.cache.outputs.cache-hit != 'true'
@@ -742,7 +741,6 @@ jobs:
           git submodule status TMessagesProj/jni/third_party/sqlite > sqlite_status
           git submodule status TMessagesProj/jni/twidget/nova-safe > nova_status
           git submodule status TMessagesProj/jni/tinyasr > tinyasr_status
-          git submodule status TMessagesProj/jni/tinylid > tinylid_status
           git submodule status TMessagesProj/jni/mtproto-engine > mp_status
           git submodule status TMessagesProj/jni/twidget/twidget > twidget_status
           git submodule status TMessagesProj/jni/twidget/widget-sandbox > widget_sb_status
@@ -758,7 +756,7 @@ jobs:
                 openh264_status boringssl_status tdlib_status \
                 tlottie_status we_status prisma_status \
                 sqlite_status nova_status tinyasr_status \
-                tinylid_status mp_status twidget_status \
+                mp_status twidget_status \
                 widget_sb_status
             } | sha256sum | cut -d' ' -f1
           )
@@ -833,7 +831,7 @@ jobs:
             TMessagesProj/jni/prebuild/lib/armeabi-v7a/libtgrust.a
             TMessagesProj/jni/prebuild/lib/x86/libtgrust.a
             TMessagesProj/jni/prebuild/lib/x86_64/libtgrust.a
-          key: ${{ hashFiles('tlottie_status', 'tinyasr_status', 'tinylid_status', 'mp_status', 'twidget_status', 'widget_sb_status', 'twidget_client_status') }}
+          key: ${{ hashFiles('tlottie_status', 'tinyasr_status', 'prisma_status', 'mp_status', 'twidget_status', 'widget_sb_status', 'twidget_client_status') }}
       - name: Fix Gradle Memory
         run: |
           sed -i -e "s/16384/6144/g" gradle.properties
