@@ -5,6 +5,10 @@ source "bin/init/env.sh"
 OUT=TMessagesProj/build/intermediates/stripped_native_libs/release/stripReleaseDebugSymbols/out/lib
 DIR=TMessagesProj/src/main/libs
 
+rm -f $DIR/*/libtmessages*.so $DIR/*/libtwidget*.so
+rm -rf TMessagesProj/build/intermediates/merged_native_libs/release
+rm -rf TMessagesProj/build/intermediates/stripped_native_libs/release
+
 export COMPILE_NATIVE=1
 ./gradlew TMessagesProj:stripReleaseDebugSymbols || exit 1
 
